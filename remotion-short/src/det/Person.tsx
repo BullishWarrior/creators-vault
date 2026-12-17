@@ -12,7 +12,7 @@ export type Look = {
 export type Arm = [number, number, number, number];
 export type Pose = {
   walk?: number; walkAmt?: number; sit?: boolean; lean?: number;
-  headX?: number; headY?: number; eyeL?: number; eyeR?: number; brow?: number; smile?: number;
+  headX?: number; headY?: number; eyeL?: number; eyeR?: number; brow?: number; smile?: number; talk?: number;
   armL?: Arm; armR?: Arm;
 };
 
@@ -116,6 +116,7 @@ export const Person: React.FC<{look: Look; pose?: Pose; pos: V3; rotY?: number; 
               <torusGeometry args={[0.035, 0.008, 6, 16, Math.PI * (0.35 + Math.abs(pose.smile ?? 0.2) * 0.5)]} />
               <meshStandardMaterial color="#5a2418" />
             </mesh>
+            {(pose.talk ?? 0) > 0.02 && <mesh position={[0, -0.1, 0.168]} scale={[1, 0.25 + (pose.talk ?? 0) * 0.9, 0.35]}><sphereGeometry args={[0.032, 14, 10]} /><meshStandardMaterial color="#3a0e0a" /></mesh>}
             {look.mustache && <mesh position={[0, -0.06, 0.18]} rotation={[0, 0, Math.PI / 2]} scale={[0.6, 1, 0.6]}><capsuleGeometry args={[0.025, 0.09, 4, 10]} /><Mat c={look.hairColor} r={0.9} /></mesh>}
             {look.glasses && (
               <group position={[0, 0.03, 0.2]}>
