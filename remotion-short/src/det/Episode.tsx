@@ -65,7 +65,7 @@ const ShotView: React.FC<{shot: Shot}> = ({shot}) => {
   const C = shot.C;
   return (
     <AbsoluteFill style={{filter: 'contrast(1.06) saturate(1.12)'}}>
-      <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFSoftShadowMap}} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05}}>
+      <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05}}>
         <C t={t} />
       </ThreeCanvas>
     </AbsoluteFill>
@@ -103,7 +103,7 @@ const Frozen: React.FC<{T: number; dim?: number; blur?: number; zoom?: number; g
   const z = 1 + zoom * (f / Math.max(1, durationInFrames));
   return (
     <AbsoluteFill style={{transform: `scale(${z})`, filter: `blur(${blur}px) brightness(${1 - dim}) ${gray ? 'grayscale(.7)' : ''} contrast(1.06) saturate(1.12)`}}>
-      <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFSoftShadowMap}} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05}}>
+      <ThreeCanvas width={width} height={height} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05}}>
         <C t={T} />
       </ThreeCanvas>
     </AbsoluteFill>
