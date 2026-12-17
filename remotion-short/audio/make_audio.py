@@ -256,7 +256,22 @@ def heavy_step():
 def rattle():
     tt = t_(0.6); return bp(rng.standard_normal(len(tt)), 800, 3000) * (np.sin(2 * np.pi * 18 * tt) > 0) * np.exp(-tt * 3) * 0.7
 
-def build(L, music_parts, sfx_parts, vote_at, recap):
+import json, os
+VCUES = json.load(open('audio/voice_cues.json')) if os.path.exists('audio/voice_cues.json') else {}
+
+def voices(n_ep, n):
+    # ElevenLabs lines (see split_voices.py), RMS-matched, plus a smoothed envelope for ducking
+    v = np.zeros(n)
+    for c in VCUES.get(str(n_ep), []):
+        x = wavfile.read('public/audio/voice/' + c['file'])[1].astype(float) / 32767
+        act = x[np.abs(x) > 0.02]
+        x = x * (0.16 / max(1e-4, np.sqrt(np.mean(act ** 2)) if len(act) else 1))
+        add(v, x, c['at'], 1.0)
+    env = (np.abs(v) > 0.01).astype(float)
+    k = int(SR * 0.25); env = np.convolve(env, np.ones(k) / k, 'same'); env = np.clip(env * 3, 0, 1)
+    return v, env
+
+def build(L, music_parts, sfx_parts, vote_at, recap, n_ep=0):
     n = int(SR * L); mu = np.zeros(n); fx = np.zeros(n)
     global music
     for kind, a, b in music_parts:
@@ -272,9 +287,12 @@ def build(L, music_parts, sfx_parts, vote_at, recap):
     fx = reverb(fx, 0.8, 0.2)
     if recap: add(fx, whoosh(0.7), 0.0, 0.9); add(fx, sting() * 0.6, 0.55, 0.8)
     vote = wavfile.read('public/audio/vote.wav')[1][:, 0].astype(float) / 32767
-    out = mu * 0.75 + fx * 0.9
+    v, env = voices(n_ep, n)
+    out = mu * 0.75 * (1 - 0.6 * env) + fx * 0.9 * (1 - 0.3 * env)
     out[int(vote_at * SR):] *= 0.0
-    add(out, vote, vote_at, 0.85)
+    i = int(vote_at * SR); vt = vote[:n - i]
+    add(out, vt * (1 - 0.55 * env[i:i + len(vt)]), vote_at, 0.85)
+    out += v
     out = np.tanh(out * 1.1) / np.tanh(1.1); out /= max(1e-9, np.abs(out).max()) / 0.9
     out[-int(SR * 0.4):] *= np.linspace(1, 0, int(SR * 0.4))
     return out
@@ -293,7 +311,7 @@ ep[1] = build(62.1,
      (lambda: scrape(0.25), 13.6, 0.4), (whoosh, 29.6, 0.35), (lambda: scrape(), 38.5, 0.7)] +
     steps(39.9, 47.1, 0.62, 0.8, lambda: step_tile(True)) +
     [(pencil_crack, 47.3, 1.0), (lambda: sting() * 0.7, 47.45, 0.8), (lambda: heartbeat(6), 48.3, 1.0), (sting, 50.0, 0.9)],
-    55.3, False)
+    55.3, False, 1)
 # EP2: recap 0-2.5, class 2.5-17.5, corridor 17.5-55 (e = t-17.5), vote 55
 ep[2] = build(61.8,
     [('drone_low', 2.5, 9.0), ('sneaky_soft', 9.0, 17.5), ('sneaky', 17.5, 42.1), ('drone', 42.1, 55.0)],
@@ -302,7 +320,7 @@ ep[2] = build(61.8,
     [(lambda: beep(900, 0.08), 28.0, 0.4), (lambda: beep(900, 0.08), 29.0, 0.4)] + steps(32.1, 42.0, 0.48, 0.55) +
     [(creak, 41.8, 0.7), (sting, 42.1, 1.0), (lambda: heartbeat(8), 44.4, 1.0), (lambda: scrape(1.2), 44.8, 0.25), (lambda: scrape(1.2), 46.6, 0.25)] +
     steps(50.5, 55.0, 0.7, 0.8, heavy_step) + [(whoosh, 52.6, 0.5)],
-    55.0, True)
+    55.0, True, 2)
 # EP3: recap, corridor 2.5-18 (h = t-2.5), closet 18-41.5 (k = t-18), yard 41.5-56 (y = t-41.5), vote 56
 ep[3] = build(62.8,
     [('drone_low', 2.5, 18.0), ('drone', 18.0, 32.0), ('drone_low', 32.0, 38.4), ('chase', 38.5, 48.2), ('drone', 48.3, 56.0)],
@@ -312,7 +330,7 @@ ep[3] = build(62.8,
      (lambda: keys(1.8), 35.9, 0.8), (lambda: beep(1500, 0.25), 37.9, 1.0)] + steps(38.4, 40.5, 0.45, 1.0, heavy_step) +
     [(rattle, 39.0, 0.9), (door_bar, 40.0, 0.9), (whoosh, 41.3, 0.7)] + steps(41.8, 48.0, 0.3, 0.55) +
     [(sting, 48.3, 1.0), (lambda: heartbeat(7), 49.5, 0.9)],
-    56.0, True)
+    56.0, True, 3)
 for k, x in ep.items():
     wavfile.write(f'public/audio/ep{k}.wav', SR, (np.stack([x, x], 1) * 32767).astype(np.int16))
 print('wrote ep1-3.wav')

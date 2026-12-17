@@ -1,0 +1,238 @@
+{
+ "1": [
+  {
+   "at": 0.3,
+   "file": "principal_00.wav",
+   "text": "Going somewhere?"
+  },
+  {
+   "at": 4.5,
+   "file": "ep1_nar_00.wav",
+   "text": "Detention. Two hours."
+  },
+  {
+   "at": 8.5,
+   "file": "ep1_nar_01.wav",
+   "text": "Mr. Grimes is asleep."
+  },
+  {
+   "at": 12.7,
+   "file": "ep1_nar_02.wav",
+   "text": "For something I didn't do."
+  },
+  {
+   "at": 17.1,
+   "file": "dev_00.wav",
+   "text": "The janitor's CCTV saw who REALLY did it."
+  },
+  {
+   "at": 21.2,
+   "file": "dev_01.wav",
+   "text": "But the footage gets wiped at five."
+  },
+  {
+   "at": 25.5,
+   "file": "ep1_nar_03.wav",
+   "text": "Two hours in here... we'll be too late."
+  },
+  {
+   "at": 29.9,
+   "file": "ep1_nar_04.wav",
+   "text": "Kai is awake..."
+  },
+  {
+   "at": 33.0,
+   "file": "kai_00.wav",
+   "text": "Go. I won't tell."
+  },
+  {
+   "at": 37.1,
+   "file": "ep1_nar_05.wav",
+   "text": "Don't. Make. A sound."
+  },
+  {
+   "at": 41.5,
+   "file": "ep1_nar_06.wav",
+   "text": "Tiptoe. Slowly."
+  },
+  {
+   "at": 49.9,
+   "file": "ep1_nar_07.wav",
+   "text": "His eye opens..."
+  },
+  {
+   "at": 55.6,
+   "file": "ep1_nar_08.wav",
+   "text": "Freeze... or run for the door? Comment A or B."
+  }
+ ],
+ "2": [
+  {
+   "at": 2.7,
+   "file": "ep2_nar_00.wav",
+   "text": "Don't. Move."
+  },
+  {
+   "at": 6.6,
+   "file": "ep2_nar_01.wav",
+   "text": "...he's still asleep."
+  },
+  {
+   "at": 9.3,
+   "file": "ep2_nar_02.wav",
+   "text": "The door. Now."
+  },
+  {
+   "at": 13.3,
+   "file": "ep2_nar_03.wav",
+   "text": "The door creaks..."
+  },
+  {
+   "at": 17.7,
+   "file": "ep2_nar_04.wav",
+   "text": "Corridor's clear."
+  },
+  {
+   "at": 22.7,
+   "file": "ep2_nar_05.wav",
+   "text": "The trophy case I \"broke\"."
+  },
+  {
+   "at": 27.7,
+   "file": "ep2_nar_06.wav",
+   "text": "A camera... pointing right at it."
+  },
+  {
+   "at": 32.2,
+   "file": "ep2_nar_07.wav",
+   "text": "Its cable runs to the janitor's room."
+  },
+  {
+   "at": 37.2,
+   "file": "ep2_nar_08.wav",
+   "text": "The CCTV room. Right there."
+  },
+  {
+   "at": 42.2,
+   "file": "ep2_nar_09.wav",
+   "text": "JANITOR!"
+  },
+  {
+   "at": 44.7,
+   "file": "ep2_nar_10.wav",
+   "text": "He hasn't seen me... yet."
+  },
+  {
+   "at": 48.7,
+   "file": "ep2_nar_11.wav",
+   "text": "Footsteps. Coming this way."
+  },
+  {
+   "at": 52.6,
+   "file": "ep2_nar_12.wav",
+   "text": "Hide... or bluff?"
+  },
+  {
+   "at": 55.4,
+   "file": "ep2_nar_13.wav",
+   "text": "You decide. Comment A or B."
+  }
+ ],
+ "3": [
+  {
+   "at": 2.7,
+   "file": "ep3_nar_00.wav",
+   "text": "Into the alcove."
+  },
+  {
+   "at": 4.8,
+   "file": "ep3_nar_01.wav",
+   "text": "Hold your breath."
+  },
+  {
+   "at": 7.4,
+   "file": "ep3_nar_02.wav",
+   "text": "He stopped."
+  },
+  {
+   "at": 9.3,
+   "file": "ep3_nar_03.wav",
+   "text": "...and keeps walking."
+  },
+  {
+   "at": 12.2,
+   "file": "ep3_nar_04.wav",
+   "text": "He left the door open."
+  },
+  {
+   "at": 14.7,
+   "file": "ep3_nar_05.wav",
+   "text": "The CCTV room."
+  },
+  {
+   "at": 18.2,
+   "file": "ep3_nar_06.wav",
+   "text": "Monitors... everywhere."
+  },
+  {
+   "at": 21.2,
+   "file": "ep3_nar_07.wav",
+   "text": "Cam 3. Trophy case."
+  },
+  {
+   "at": 25.2,
+   "file": "ep3_nar_08.wav",
+   "text": "Lunchtime. 12:41."
+  },
+  {
+   "at": 28.5,
+   "file": "ep3_nar_09.wav",
+   "text": "Someone smashes it..."
+  },
+  {
+   "at": 32.1,
+   "file": "ep3_nar_10.wav",
+   "text": "KAI?!"
+  },
+  {
+   "at": 35.6,
+   "file": "ep3_nar_11.wav",
+   "text": "Save it. NOW."
+  },
+  {
+   "at": 38.4,
+   "file": "ep3_nar_12.wav",
+   "text": "Footsteps. He's back!"
+  },
+  {
+   "at": 40.1,
+   "file": "ep3_nar_13.wav",
+   "text": "The exit!"
+  },
+  {
+   "at": 41.8,
+   "file": "ep3_nar_14.wav",
+   "text": "RUN."
+  },
+  {
+   "at": 45.0,
+   "file": "ep3_nar_15.wav",
+   "text": "The gate. Almost there..."
+  },
+  {
+   "at": 48.6,
+   "file": "principal_00.wav",
+   "text": "Going somewhere?"
+  },
+  {
+   "at": 52.1,
+   "file": "ep3_nar_16.wav",
+   "text": "The proof is in my hand."
+  },
+  {
+   "at": 56.4,
+   "file": "ep3_nar_17.wav",
+   "text": "Show her the tape... or run for it? Comment A or B."
+  }
+ ]
+}
