@@ -1,68 +1,147 @@
 {
  "1": [
   {
-   "at": 0.3,
+   "at": 3.55,
    "file": "principal_00.wav",
+   "dur": 1.34,
    "text": "Going somewhere?"
   },
   {
-   "at": 4.5,
+   "at": 5.75,
+   "file": "ep1b_nar_00.wav",
+   "dur": 3.76,
+   "text": "Yep... that's me. How did I even GET here?"
+  },
+  {
+   "at": 9.4,
    "file": "ep1_nar_00.wav",
+   "dur": 2.52,
    "text": "Detention. Two hours."
   },
   {
-   "at": 8.5,
+   "at": 13.4,
    "file": "ep1_nar_01.wav",
+   "dur": 1.72,
    "text": "Mr. Grimes is asleep."
   },
   {
-   "at": 12.7,
+   "at": 17.6,
    "file": "ep1_nar_02.wav",
+   "dur": 1.92,
    "text": "For something I didn't do."
   },
   {
-   "at": 17.1,
+   "at": 22,
    "file": "dev_00.wav",
+   "dur": 3.68,
    "text": "The janitor's CCTV saw who REALLY did it."
   },
   {
-   "at": 21.2,
+   "at": 26.1,
    "file": "dev_01.wav",
+   "dur": 2.09,
    "text": "But the footage gets wiped at five."
   },
   {
-   "at": 25.5,
+   "at": 30.1,
+   "file": "dev_b_00.wav",
+   "dur": 1.44,
+   "text": "Psst. Take this."
+  },
+  {
+   "at": 33.8,
+   "file": "ep1b_nar_01.wav",
+   "dur": 1.51,
+   "text": "A note from Dev."
+  },
+  {
+   "at": 35.2,
+   "file": "ep1b_nar_02.wav",
+   "dur": 4.17,
+   "text": "CCTV room... end of the hall. Go when he snores."
+  },
+  {
+   "at": 39.4,
+   "file": "ep1b_nar_03.wav",
+   "dur": 1.72,
+   "text": "Too loud..."
+  },
+  {
+   "at": 40.8,
+   "file": "ep1b_nar_04.wav",
+   "dur": 1.0,
+   "text": "Oh no."
+  },
+  {
+   "at": 42.2,
+   "file": "grimes_00.wav",
+   "dur": 3.67,
+   "text": "Mmh... no talking... in my detention..."
+  },
+  {
+   "at": 48,
+   "file": "ep1b_nar_05.wav",
+   "dur": 1.09,
+   "text": "...false alarm."
+  },
+  {
+   "at": 51.4,
    "file": "ep1_nar_03.wav",
+   "dur": 2.57,
    "text": "Two hours in here... we'll be too late."
   },
   {
-   "at": 29.9,
+   "at": 55.8,
    "file": "ep1_nar_04.wav",
+   "dur": 1.64,
    "text": "Kai is awake..."
   },
   {
-   "at": 33.0,
+   "at": 58.9,
    "file": "kai_00.wav",
+   "dur": 1.82,
    "text": "Go. I won't tell."
   },
   {
-   "at": 37.1,
+   "at": 63,
    "file": "ep1_nar_05.wav",
+   "dur": 2.37,
    "text": "Don't. Make. A sound."
   },
   {
-   "at": 41.5,
+   "at": 67.4,
    "file": "ep1_nar_06.wav",
+   "dur": 1.92,
    "text": "Tiptoe. Slowly."
   },
   {
-   "at": 49.9,
+   "at": 69.3,
+   "file": "ep1b_nar_06.wav",
+   "dur": 1.89,
+   "text": "The floor creaked..."
+  },
+  {
+   "at": 71.6,
+   "file": "ep1b_nar_07.wav",
+   "dur": 0.94,
+   "text": "...is he awake?"
+  },
+  {
+   "at": 74.7,
+   "file": "ep1b_nar_08.wav",
+   "dur": 1.7,
+   "text": "Still asleep. Keep going."
+  },
+  {
+   "at": 84.8,
    "file": "ep1_nar_07.wav",
+   "dur": 1.33,
    "text": "His eye opens..."
   },
   {
-   "at": 55.6,
+   "at": 90.1,
    "file": "ep1_nar_08.wav",
+   "dur": 3.74,
    "text": "Freeze... or run for the door? Comment A or B."
   }
  ],
@@ -70,71 +149,139 @@
   {
    "at": 2.7,
    "file": "ep2_nar_00.wav",
+   "dur": 1.83,
    "text": "Don't. Move."
   },
   {
    "at": 6.6,
    "file": "ep2_nar_01.wav",
+   "dur": 1.32,
    "text": "...he's still asleep."
   },
   {
    "at": 9.3,
    "file": "ep2_nar_02.wav",
+   "dur": 1.28,
    "text": "The door. Now."
   },
   {
    "at": 13.3,
    "file": "ep2_nar_03.wav",
+   "dur": 1.51,
    "text": "The door creaks..."
   },
   {
    "at": 17.7,
    "file": "ep2_nar_04.wav",
+   "dur": 1.16,
    "text": "Corridor's clear."
   },
   {
    "at": 22.7,
    "file": "ep2_nar_05.wav",
+   "dur": 2.14,
    "text": "The trophy case I \"broke\"."
   },
   {
    "at": 27.7,
    "file": "ep2_nar_06.wav",
+   "dur": 2.17,
    "text": "A camera... pointing right at it."
   },
   {
-   "at": 32.2,
+   "at": 32.5,
+   "file": "ep2b_nar_00.wav",
+   "dur": 1.63,
+   "text": "Wait... it MOVED."
+  },
+  {
+   "at": 33.9,
+   "file": "ep2b_nar_01.wav",
+   "dur": 0.96,
+   "text": "Get DOWN."
+  },
+  {
+   "at": 35.5,
+   "file": "ep2b_nar_02.wav",
+   "dur": 1.01,
+   "text": "...it's scanning."
+  },
+  {
+   "at": 38.7,
+   "file": "ep2b_nar_03.wav",
+   "dur": 1.79,
+   "text": "Okay... it's looking away."
+  },
+  {
+   "at": 43.2,
    "file": "ep2_nar_07.wav",
+   "dur": 1.99,
    "text": "Its cable runs to the janitor's room."
   },
   {
-   "at": 37.2,
+   "at": 51,
+   "file": "ep2b_nar_04.wav",
+   "dur": 1.24,
+   "text": "...just a locker."
+  },
+  {
+   "at": 52.5,
+   "file": "ep2b_nar_05.wav",
+   "dur": 1.09,
+   "text": "Breathe."
+  },
+  {
+   "at": 58.5,
    "file": "ep2_nar_08.wav",
+   "dur": 2.44,
    "text": "The CCTV room. Right there."
   },
   {
-   "at": 42.2,
+   "at": 67,
+   "file": "ep2b_nar_06.wav",
+   "dur": 1.0,
+   "text": "Locked."
+  },
+  {
+   "at": 69,
+   "file": "ep2b_nar_07.wav",
+   "dur": 2.2,
+   "text": "Monitors... I can see them."
+  },
+  {
+   "at": 71.8,
+   "file": "ep2b_nar_08.wav",
+   "dur": 2.06,
+   "text": "Wait\u2014 someone's INSIDE."
+  },
+  {
+   "at": 76.2,
    "file": "ep2_nar_09.wav",
+   "dur": 0.79,
    "text": "JANITOR!"
   },
   {
-   "at": 44.7,
+   "at": 78.7,
    "file": "ep2_nar_10.wav",
+   "dur": 1.92,
    "text": "He hasn't seen me... yet."
   },
   {
-   "at": 48.7,
+   "at": 82.7,
    "file": "ep2_nar_11.wav",
+   "dur": 1.88,
    "text": "Footsteps. Coming this way."
   },
   {
-   "at": 52.6,
+   "at": 86.6,
    "file": "ep2_nar_12.wav",
+   "dur": 1.72,
    "text": "Hide... or bluff?"
   },
   {
-   "at": 55.4,
+   "at": 89.0,
    "file": "ep2_nar_13.wav",
+   "dur": 2.86,
    "text": "You decide. Comment A or B."
   }
  ],
@@ -142,96 +289,181 @@
   {
    "at": 2.7,
    "file": "ep3_nar_00.wav",
+   "dur": 1.64,
    "text": "Into the alcove."
   },
   {
    "at": 4.8,
    "file": "ep3_nar_01.wav",
+   "dur": 1.24,
    "text": "Hold your breath."
   },
   {
    "at": 7.4,
    "file": "ep3_nar_02.wav",
+   "dur": 0.92,
    "text": "He stopped."
   },
   {
-   "at": 9.3,
+   "at": 9,
+   "file": "ep3b_nar_00.wav",
+   "dur": 1.4,
+   "text": "Don't breathe..."
+  },
+  {
+   "at": 11.1,
+   "file": "ep3b_nar_01.wav",
+   "dur": 1.96,
+   "text": "He's looking right at me..."
+  },
+  {
+   "at": 16.3,
    "file": "ep3_nar_03.wav",
+   "dur": 1.42,
    "text": "...and keeps walking."
   },
   {
-   "at": 12.2,
+   "at": 19.2,
    "file": "ep3_nar_04.wav",
+   "dur": 1.81,
    "text": "He left the door open."
   },
   {
-   "at": 14.7,
+   "at": 21.7,
    "file": "ep3_nar_05.wav",
+   "dur": 1.63,
    "text": "The CCTV room."
   },
   {
-   "at": 18.2,
+   "at": 25.2,
    "file": "ep3_nar_06.wav",
+   "dur": 2.28,
    "text": "Monitors... everywhere."
   },
   {
-   "at": 21.2,
+   "at": 30.6,
+   "file": "ep3b_nar_02.wav",
+   "dur": 1.96,
+   "text": "CAM 1... gym."
+  },
+  {
+   "at": 33.6,
+   "file": "ep3b_nar_03.wav",
+   "dur": 2.28,
+   "text": "CAM 2... cafeteria."
+  },
+  {
+   "at": 37,
    "file": "ep3_nar_07.wav",
+   "dur": 2.48,
    "text": "Cam 3. Trophy case."
   },
   {
-   "at": 25.2,
+   "at": 42.2,
    "file": "ep3_nar_08.wav",
+   "dur": 2.08,
    "text": "Lunchtime. 12:41."
   },
   {
-   "at": 28.5,
+   "at": 45.5,
    "file": "ep3_nar_09.wav",
+   "dur": 1.44,
    "text": "Someone smashes it..."
   },
   {
-   "at": 32.1,
+   "at": 49.1,
    "file": "ep3_nar_10.wav",
+   "dur": 0.75,
    "text": "KAI?!"
   },
   {
-   "at": 35.6,
+   "at": 52.6,
    "file": "ep3_nar_11.wav",
+   "dur": 1.35,
    "text": "Save it. NOW."
   },
   {
-   "at": 38.4,
+   "at": 55,
+   "file": "ep3b_nar_04.wav",
+   "dur": 1.48,
+   "text": "No no no..."
+  },
+  {
+   "at": 56.6,
+   "file": "ep3b_nar_05.wav",
+   "dur": 1.4,
+   "text": "Transfer ERROR?!"
+  },
+  {
+   "at": 58.8,
+   "file": "ep3b_nar_06.wav",
+   "dur": 1.77,
+   "text": "Come on... COME ON."
+  },
+  {
+   "at": 61,
+   "file": "ep3b_nar_07.wav",
+   "dur": 1.0,
+   "text": "Retry."
+  },
+  {
+   "at": 66.4,
    "file": "ep3_nar_12.wav",
+   "dur": 1.68,
    "text": "Footsteps. He's back!"
   },
   {
-   "at": 40.1,
+   "at": 68.1,
    "file": "ep3_nar_13.wav",
+   "dur": 0.92,
    "text": "The exit!"
   },
   {
-   "at": 41.8,
+   "at": 69.8,
    "file": "ep3_nar_14.wav",
+   "dur": 0.8,
    "text": "RUN."
   },
   {
-   "at": 45.0,
+   "at": 71.9,
+   "file": "janitor_00.wav",
+   "dur": 1.96,
+   "text": "HEY! STOP RIGHT THERE!"
+  },
+  {
+   "at": 74.1,
+   "file": "ep3b_nar_08.wav",
+   "dur": 1.85,
+   "text": "Don't look back. Just RUN!"
+  },
+  {
+   "at": 77.8,
+   "file": "janitor_01.wav",
+   "dur": 0.99,
+   "text": "Get BACK here!"
+  },
+  {
+   "at": 79,
    "file": "ep3_nar_15.wav",
+   "dur": 1.84,
    "text": "The gate. Almost there..."
   },
   {
-   "at": 48.6,
+   "at": 81.3,
    "file": "principal_00.wav",
+   "dur": 1.34,
    "text": "Going somewhere?"
   },
   {
-   "at": 52.1,
+   "at": 84.8,
    "file": "ep3_nar_16.wav",
+   "dur": 1.84,
    "text": "The proof is in my hand."
   },
   {
-   "at": 56.4,
+   "at": 88.2,
    "file": "ep3_nar_17.wav",
+   "dur": 4.19,
    "text": "Show her the tape... or run for it? Comment A or B."
   }
  ]

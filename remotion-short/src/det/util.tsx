@@ -74,3 +74,21 @@ export const NameTag: React.FC<{text: string; y: number; opacity?: number; color
 };
 
 export const SHADOW = {'shadow-mapSize': [2048, 2048], 'shadow-bias': -0.0004, 'shadow-normalBias': 0.03} as const;
+
+// Insert new beats into an existing keyframed timeline.
+// ins: [oldTime, duration][] (sorted). remap(newT) -> {o: old time (frozen during an insert), i: insert index or -1, u: time inside insert}
+export type Ins = [number, number][];
+export const remap = (t: number, ins: Ins) => {
+  let off = 0;
+  for (let i = 0; i < ins.length; i++) {
+    const [at, d] = ins[i];
+    if (t < at + off) return {o: t - off, i: -1, u: 0};
+    if (t < at + off + d) return {o: at, i, u: t - at - off};
+    off += d;
+  }
+  return {o: t - off, i: -1, u: 0};
+};
+// old time -> new time (events at or after an insert point move past it)
+export const fwd = (o: number, ins: Ins) => o + ins.reduce((s, [at, d]) => (o >= at ? s + d : s), 0);
+// new-time start of insert i
+export const insStart = (i: number, ins: Ins) => ins[i][0] + ins.slice(0, i).reduce((s, [, d]) => s + d, 0);

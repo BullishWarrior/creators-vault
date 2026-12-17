@@ -1,0 +1,442 @@
+{
+ "zXyMYy7F0DwSiFd2QSjv": {
+  "name": "ep1_nar",
+  "segs": [
+   [
+    0.16,
+    2.4,
+    "Detention. Two hours."
+   ],
+   [
+    3.32,
+    4.76,
+    "Mr. Grimes is asleep."
+   ],
+   [
+    5.44,
+    7.08,
+    "For something I didn't do."
+   ],
+   [
+    7.968,
+    10.26,
+    "Two hours in here... we'll be too late."
+   ],
+   [
+    11.12,
+    12.64,
+    "Kai is awake..."
+   ],
+   [
+    12.72,
+    14.813,
+    "Don't. Make. A sound."
+   ],
+   [
+    15.507,
+    17.147,
+    "Tiptoe. Slowly."
+   ],
+   [
+    17.84,
+    18.893,
+    "His eye opens..."
+   ],
+   [
+    19.6,
+    23.36,
+    "Freeze... or run for the door? Comment A or B."
+   ]
+  ]
+ },
+ "Jxeml0Yv3cnXFbf8L0vr": {
+  "name": "ep2_nar",
+  "segs": [
+   [
+    0.16,
+    1.707,
+    "Don't. Move."
+   ],
+   [
+    2.56,
+    3.6,
+    "...he's still asleep."
+   ],
+   [
+    4.464,
+    5.46,
+    "The door. Now."
+   ],
+   [
+    6.293,
+    7.52,
+    "The door creaks..."
+   ],
+   [
+    8.24,
+    9.12,
+    "Corridor's clear."
+   ],
+   [
+    9.817,
+    11.68,
+    "The trophy case I \"broke\"."
+   ],
+   [
+    12.507,
+    14.4,
+    "A camera... pointing right at it."
+   ],
+   [
+    15.086,
+    16.8,
+    "Its cable runs to the janitor's room."
+   ],
+   [
+    17.36,
+    19.52,
+    "The CCTV room. Right there."
+   ],
+   [
+    20.08,
+    20.587,
+    "JANITOR!"
+   ],
+   [
+    21.333,
+    22.971,
+    "He hasn't seen me... yet."
+   ],
+   [
+    23.68,
+    25.28,
+    "Footsteps. Coming this way."
+   ],
+   [
+    26,
+    27.44,
+    "Hide... or bluff?"
+   ],
+   [
+    28.16,
+    31.04,
+    "You decide. Comment A or B."
+   ]
+  ]
+ },
+ "nbhEZ1awAEe62JBBCiTS": {
+  "name": "ep3_nar",
+  "segs": [
+   [
+    0.08,
+    1.44,
+    "Into the alcove."
+   ],
+   [
+    2.24,
+    3.2,
+    "Hold your breath."
+   ],
+   [
+    4.12,
+    4.76,
+    "He stopped."
+   ],
+   [
+    5.52,
+    6.66,
+    "...and keeps walking."
+   ],
+   [
+    7.52,
+    9.053,
+    "He left the door open."
+   ],
+   [
+    9.968,
+    11.32,
+    "The CCTV room."
+   ],
+   [
+    11.76,
+    13.76,
+    "Monitors... everywhere."
+   ],
+   [
+    14.16,
+    16.36,
+    "Cam 3. Trophy case."
+   ],
+   [
+    16.72,
+    18.52,
+    "Lunchtime. 12:41."
+   ],
+   [
+    19.36,
+    20.52,
+    "Someone smashes it..."
+   ],
+   [
+    21.253,
+    21.72,
+    "KAI?!"
+   ],
+   [
+    22.48,
+    23.547,
+    "Save it. NOW."
+   ],
+   [
+    24.16,
+    25.56,
+    "Footsteps. He's back!"
+   ],
+   [
+    26.147,
+    26.787,
+    "The exit!"
+   ],
+   [
+    27.28,
+    27.8,
+    "RUN."
+   ],
+   [
+    28.4,
+    29.96,
+    "The gate. Almost there..."
+   ],
+   [
+    30.48,
+    32.04,
+    "The proof is in my hand."
+   ],
+   [
+    32.827,
+    37.04,
+    "Show her the tape... or run for it? Comment A or B."
+   ]
+  ]
+ },
+ "uujcv8QkI9gvbyCn5mmU": {
+  "name": "dev",
+  "segs": [
+   [
+    0.08,
+    3.48,
+    "The janitor's CCTV saw who REALLY did it."
+   ],
+   [
+    4.613,
+    6.72,
+    "But the footage gets wiped at five."
+   ]
+  ]
+ },
+ "CIDyIGlMw2kU0Fp8zEbP": {
+  "name": "kai",
+  "segs": [
+   [
+    0.24,
+    2,
+    "Go. I won't tell."
+   ]
+  ]
+ },
+ "HzYlZUy5yK7XphWNezVU": {
+  "name": "principal",
+  "segs": [
+   [
+    0.24,
+    1.52,
+    "Going somewhere?"
+   ]
+  ]
+ },
+ "zQMvVVO4yig7vDjwZOTP": {
+  "name": "ep1b_nar",
+  "segs": [
+   [
+    0.16,
+    3.64,
+    "Yep... that's me. How did I even GET here?"
+   ],
+   [
+    4.787,
+    6.02,
+    "A note from Dev."
+   ],
+   [
+    7.12,
+    11.009,
+    "CCTV room... end of the hall. Go when he snores."
+   ],
+   [
+    12.0,
+    13.52,
+    "Too loud..."
+   ],
+   [
+    13.68,
+    14.4,
+    "Oh no."
+   ],
+   [
+    15.267,
+    16.08,
+    "...false alarm."
+   ],
+   [
+    16.773,
+    18.48,
+    "The floor creaked..."
+   ],
+   [
+    18.623,
+    19.28,
+    "...is he awake?"
+   ],
+   [
+    20.28,
+    22.0,
+    "Still asleep. Keep going."
+   ]
+  ]
+ },
+ "zofzEnziDSwRYQBmMffP": {
+  "name": "ep2b_nar",
+  "segs": [
+   [
+    0.371,
+    1.72,
+    "Wait... it MOVED."
+   ],
+   [
+    2.64,
+    3.32,
+    "Get DOWN."
+   ],
+   [
+    4.754,
+    5.48,
+    "...it's scanning."
+   ],
+   [
+    6.973,
+    8.48,
+    "Okay... it's looking away."
+   ],
+   [
+    9.2,
+    10.16,
+    "...just a locker."
+   ],
+   [
+    10.867,
+    11.68,
+    "Breathe."
+   ],
+   [
+    12.56,
+    13.28,
+    "Locked."
+   ],
+   [
+    14.0,
+    15.92,
+    "Monitors... I can see them."
+   ],
+   [
+    16.64,
+    18.72,
+    "Wait\u2014 someone's INSIDE."
+   ]
+  ]
+ },
+ "MwqNfh1o3mUphuUlB7i2": {
+  "name": "ep3b_nar",
+  "segs": [
+   [
+    0.16,
+    1.28,
+    "Don't breathe..."
+   ],
+   [
+    2.08,
+    3.76,
+    "He's looking right at me..."
+   ],
+   [
+    4.56,
+    6.24,
+    "CAM 1... gym."
+   ],
+   [
+    7.04,
+    9.04,
+    "CAM 2... cafeteria."
+   ],
+   [
+    9.6,
+    10.96,
+    "No no no..."
+   ],
+   [
+    11.04,
+    12.16,
+    "Transfer ERROR?!"
+   ],
+   [
+    12.64,
+    14.128,
+    "Come on... COME ON."
+   ],
+   [
+    14.64,
+    15.36,
+    "Retry."
+   ],
+   [
+    15.893,
+    17.76,
+    "Don't look back. Just RUN!"
+   ]
+  ]
+ },
+ "XXzNlclPX0R7qV8bd1y9": {
+  "name": "dev_b",
+  "segs": [
+   [
+    0.137,
+    1.6,
+    "Psst. Take this."
+   ]
+  ]
+ },
+ "rL9tfvn8sLU3NyEtq4kK": {
+  "name": "grimes",
+  "segs": [
+   [
+    0.231,
+    3.84,
+    "Mmh... no talking... in my detention..."
+   ]
+  ]
+ },
+ "FuYZuBvli01OGdbx8A9R": {
+  "name": "janitor",
+  "segs": [
+   [
+    0.08,
+    1.76,
+    "HEY! STOP RIGHT THERE!"
+   ],
+   [
+    3.547,
+    4.56,
+    "Get BACK here!"
+   ]
+  ]
+ }
+}

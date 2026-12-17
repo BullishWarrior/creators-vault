@@ -171,16 +171,43 @@ const TrophyCase: React.FC = () => {
   );
 };
 
-const CCTVCam: React.FC<{t: number}> = ({t}) => (
-  <group position={[-0.6, 2.9, -10.5]} rotation={[0.45, -0.55, 0]}>
+const CCTVCam: React.FC<{t: number; yaw?: number; scan?: number}> = ({t, yaw = 0, scan = 0}) => (
+  <group position={[-0.6, 2.9, -10.5]} rotation={[0.45, -0.55 + yaw, 0, 'YXZ']}>
+    {scan > 0.01 && <mesh position={[0, 0, 1.7]} rotation={[-Math.PI / 2, 0, 0]}><coneGeometry args={[0.75, 3.0, 24, 1, true]} /><meshBasicMaterial color="#ff3030" transparent opacity={0.13 * scan} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} /></mesh>}
     <mesh position={[0, 0.12, 0]}><cylinderGeometry args={[0.03, 0.03, 0.2, 8]} /><meshStandardMaterial color="#ddd" /></mesh>
     <RoundedBox args={[0.18, 0.16, 0.36]} radius={0.04}><meshStandardMaterial color="#eeeeee" roughness={0.4} /></RoundedBox>
     <mesh position={[0, 0, 0.19]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.06, 0.06, 0.04, 16]} /><meshStandardMaterial color="#111" roughness={0.1} /></mesh>
-    <mesh position={[0.06, 0.05, 0.19]}><sphereGeometry args={[0.014, 8, 6]} /><meshBasicMaterial color={Math.floor(t * 2) % 2 ? '#ff2020' : '#550000'} /></mesh>
+    <mesh position={[0.06, 0.05, 0.19]}><sphereGeometry args={[0.014, 8, 6]} /><meshBasicMaterial color={scan > 0.5 || Math.floor(t * 2) % 2 ? '#ff2020' : '#550000'} /></mesh>
   </group>
 );
 
-export const CorridorSet: React.FC<{t: number; closet?: number; children?: React.ReactNode}> = ({t, closet = 0, children}) => {
+export const CorridorSet: React.FC<{t: number; closet?: number; camYaw?: number; camScan?: number; lockerOpen?: number; winShadow?: number; children?: React.ReactNode}> = ({t, closet = 0, camYaw = 0, camScan = 0, lockerOpen = 0, winShadow = 0, children}) => {
+  const roomTex = useCanvasTex(256, 336, (g) => {
+    g.fillStyle = '#06121c'; g.fillRect(0, 0, 256, 336);
+    const glow = g.createRadialGradient(128, 190, 10, 128, 190, 200); glow.addColorStop(0, 'rgba(60,150,220,0.55)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 256, 336);
+    const mons: [number, number, number, number][] = [[18, 120, 104, 74], [134, 120, 104, 74], [60, 34, 136, 76]];
+    mons.forEach(([x, y, w, h], m) => {
+      g.fillStyle = '#0b0f14'; g.fillRect(x - 6, y - 6, w + 12, h + 12);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+        const cx = x + c * w / 2 + 2, cy = y + r * h / 2 + 2, cw = w / 2 - 4, ch = h / 2 - 4;
+        const gr = g.createLinearGradient(0, cy, 0, cy + ch); gr.addColorStop(0, ['#7fd4ff', '#9ff0c0', '#b8e0ff'][m]); gr.addColorStop(1, '#2a6a90');
+        g.fillStyle = gr; g.fillRect(cx, cy, cw, ch);
+        g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(cx + cw * 0.15, cy + ch * 0.55, cw * 0.7, ch * 0.3);
+        g.fillStyle = '#ff3030'; g.fillRect(cx + 3, cy + 3, 4, 4);
+      }
+    });
+    g.fillStyle = '#1a2a36'; g.fillRect(0, 214, 256, 20);
+    g.fillStyle = '#0a0e12'; g.fillRect(0, 234, 256, 102);
+    g.fillStyle = '#04070a'; g.beginPath(); g.ellipse(200, 270, 34, 50, 0, 0, Math.PI * 2); g.fill(); g.fillRect(186, 300, 28, 40);
+    g.fillStyle = 'rgba(160,220,255,0.18)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(90, 0); g.lineTo(0, 140); g.fill();
+  });
+  const silTex = useCanvasTex(128, 256, (g) => {
+    g.fillStyle = '#020406';
+    g.beginPath(); g.arc(64, 70, 30, 0, Math.PI * 2); g.fill();
+    g.fillRect(52, 95, 24, 20);
+    g.beginPath(); g.moveTo(4, 256); g.quadraticCurveTo(10, 120, 64, 112); g.quadraticCurveTo(118, 120, 124, 256); g.fill();
+  });
   const sign = useCanvasTex(256, 96, (g) => {
     g.fillStyle = '#1d2a3a'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#fff'; g.font = '900 34px Inter'; g.textAlign = 'center';
     g.fillText('JANITOR', 128, 42); g.fillStyle = '#ff5a4a'; g.font = '800 26px Inter'; g.fillText('CCTV ROOM', 128, 78);
@@ -226,7 +253,14 @@ export const CorridorSet: React.FC<{t: number; closet?: number; children?: React
       <LockerRun x={-1.95} z0={-1} z1={-6.2} tex={locker} side={1} />
       <LockerRun x={-1.95} z0={-8.8} z1={-19.6} tex={locker} side={1} />
       <TrophyCase />
-      <CCTVCam t={t} />
+      <CCTVCam t={t} yaw={camYaw} scan={camScan} />
+      {/* one locker that swings open */}
+      <mesh position={[-1.722, 1.05, -14.2]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.5, 1.82]} /><meshStandardMaterial color="#0e1a26" /></mesh>
+      <group position={[-1.71, 0, -13.94]} rotation={[0, -lockerOpen * 1.7, 0]}>
+        <mesh position={[0.012, 1.05, -0.26]} castShadow><boxGeometry args={[0.024, 1.82, 0.5]} /><meshStandardMaterial color="#2f6fa8" roughness={0.45} metalness={0.2} /></mesh>
+        {[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[0.026, 1.8 - i * 0.04, -0.26]}><boxGeometry args={[0.004, 0.015, 0.28]} /><meshStandardMaterial color="#1c4570" /></mesh>)}
+        <mesh position={[0.03, 1.0, -0.44]}><boxGeometry args={[0.01, 0.12, 0.025]} /><meshStandardMaterial color="#c8ccd2" metalness={0.7} /></mesh>
+      </group>
       <mesh position={[-2.12, 3.0, -15.6]}><boxGeometry args={[0.03, 0.03, 10.2]} /><meshStandardMaterial color="#111" /></mesh>
       <mesh position={[-1.35, 3.03, -10.5]}><boxGeometry args={[1.55, 0.03, 0.03]} /><meshStandardMaterial color="#111" /></mesh>
       <mesh position={[-2.18, 2.6, -21]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[1.1, 0.42]} /><meshStandardMaterial map={sign} emissive="#ffffff" emissiveIntensity={0.15} emissiveMap={sign} /></mesh>
@@ -238,6 +272,12 @@ export const CorridorSet: React.FC<{t: number; closet?: number; children?: React
       <mesh position={[-2.25, 1.15, -21]} ><boxGeometry args={[0.12, 2.3, 1.1]} /><meshStandardMaterial color="#7a8a96" /></mesh>
       <group position={[-2.2, 0, -20.45]} rotation={[0, -closet * 1.4, 0]}>
         <RoundedBox args={[0.06, 2.2, 1.0]} radius={0.02} position={[0, 1.1, -0.5]}><meshStandardMaterial color="#5a6f80" /></RoundedBox>
+        <mesh position={[0.035, 1.6, -0.5]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.32, 0.42]} /><meshBasicMaterial map={roomTex} color={new THREE.Color(1, 1, 1).multiplyScalar((0.92 + Math.sin(t * 7) * 0.08) * (1 - winShadow * 0.55))} /></mesh>
+        {winShadow > 0.01 && <mesh position={[0.037, 1.58, -0.5 + (1 - winShadow) * 0.12]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[0.2, 0.42]} /><meshBasicMaterial map={silTex} transparent opacity={Math.min(1, winShadow * 1.4)} /></mesh>}
+        {[[0, 0.23, 0.4, 0.04], [0, -0.23, 0.4, 0.04], [0.18, 0, 0.04, 0.5], [-0.18, 0, 0.04, 0.5]].map(([z, y, w, h], i) => (
+          <mesh key={i} position={[0.04, 1.6 + y, -0.5 + z]}><boxGeometry args={[0.02, h, w]} /><meshStandardMaterial color="#2a3238" metalness={0.5} /></mesh>
+        ))}
+        <mesh position={[0.07, 1.05, -0.88]}><boxGeometry args={[0.05, 0.04, 0.16]} /><meshStandardMaterial color="#c8ccd2" metalness={0.8} roughness={0.3} /></mesh>
       </group>
       <mesh position={[-4, 1.5, -21]}><boxGeometry args={[3, 3, 1.2]} /><meshBasicMaterial color="#1a1c22" /></mesh>
       {/* end doors glowing with daylight */}
@@ -267,11 +307,68 @@ const Bench: React.FC<{pos: V3; rotY?: number}> = ({pos, rotY = 0}) => (
 );
 
 
-export const YardSet: React.FC<{children?: React.ReactNode}> = ({children}) => {
-  const sky = useCanvasTex(16, 512, (g) => {
+const SUN: V3 = [14, 34, -200];
+const seeded = (n: number) => { let x = n * 9301 + 49297; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); };
+
+const radial = (g: CanvasRenderingContext2D, S: number, stops: [number, string][]) => {
+  const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+};
+
+const Dust: React.FC<{t: number}> = ({t}) => {
+  const dot = useCanvasTex(32, 32, (g) => radial(g, 32, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,240,210,.6)'], [1, 'rgba(255,220,180,0)']]));
+  const base = React.useMemo(() => { const r = seeded(3); return Array.from({length: 520}, () => [r() * 9 - 4.5, r() * 3.4 + 0.2, -12 - r() * 20, r() * 6.28]); }, []);
+  const geo = React.useMemo(() => new THREE.BufferGeometry(), []);
+  const arr = new Float32Array(base.length * 3);
+  base.forEach(([x, y, z, ph], i) => {
+    arr[i * 3] = x + Math.sin(t * 0.4 + ph) * 0.25; arr[i * 3 + 1] = 0.2 + ((y + t * 0.06 + Math.sin(t * 0.7 + ph) * 0.1) % 3.6); arr[i * 3 + 2] = z + Math.cos(t * 0.3 + ph) * 0.2;
+  });
+  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  return <points geometry={geo}><pointsMaterial map={dot} size={0.045} color="#ffe0b0" transparent opacity={0.85} depthWrite={false} blending={THREE.AdditiveBlending} /></points>;
+};
+
+const Tufts: React.FC = () => {
+  const ref = React.useRef<THREE.InstancedMesh>(null!);
+  const N = 900;
+  React.useLayoutEffect(() => {
+    const r = seeded(11), m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      let x = r() * 16 - 8; const z = -10 - r() * 22; if (Math.abs(x) < 1.6) x += Math.sign(x || 1) * 1.6;
+      const h = 0.08 + r() * 0.14;
+      q.setFromEuler(new THREE.Euler((r() - 0.5) * 0.5, r() * 6, (r() - 0.5) * 0.5));
+      m.compose(new THREE.Vector3(x, h / 2, z), q, new THREE.Vector3(1, h / 0.15, 1));
+      ref.current.setMatrixAt(i, m); ref.current.setColorAt(i, c.set(['#4f8f36', '#6aa83e', '#8aa83a', '#3f7a2e'][i % 4]));
+    }
+    ref.current.instanceMatrix.needsUpdate = true; if (ref.current.instanceColor) ref.current.instanceColor.needsUpdate = true;
+  }, []);
+  return <instancedMesh ref={ref} args={[undefined, undefined, N]} castShadow><coneGeometry args={[0.035, 0.15, 4]} /><meshStandardMaterial roughness={1} /></instancedMesh>;
+};
+
+export const YardSet: React.FC<{t?: number; exitDoor?: number; children?: React.ReactNode}> = ({t = 0, exitDoor = 0, children}) => {
+  const sky = useCanvasTex(1024, 512, (g) => {
     const gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, '#2c4a8e'); gr.addColorStop(0.45, '#7a8ad0'); gr.addColorStop(0.7, '#ff9e6a'); gr.addColorStop(1, '#ffd49a');
-    g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
+    gr.addColorStop(0, '#1b2350'); gr.addColorStop(0.28, '#4a3f86'); gr.addColorStop(0.4, '#b4567a'); gr.addColorStop(0.47, '#ff8a5a'); gr.addColorStop(0.505, '#ffc27a'); gr.addColorStop(1, '#ffd9a0');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    const r = seeded(5);
+    for (let i = 0; i < 60; i++) {
+      const x = r() * 1024, y = 120 + r() * 120, w = 60 + r() * 180, h = 6 + r() * 16;
+      for (let k = 0; k < 6; k++) {
+        const cx = x + (r() - 0.5) * w, cy = y + (r() - 0.5) * h;
+        const cg = g.createRadialGradient(cx, cy, 0, cx, cy, w * 0.35);
+        const lit = y > 190 ? '255,170,120' : '235,120,140';
+        cg.addColorStop(0, `rgba(${lit},${0.32 + r() * 0.2})`); cg.addColorStop(1, `rgba(${lit},0)`);
+        g.save(); g.translate(cx, cy); g.scale(1, h / (w * 0.35)); g.translate(-cx, -cy); g.fillStyle = cg; g.fillRect(cx - w, cy - w, w * 2, w * 2); g.restore();
+      }
+    }
+  });
+  const halo = useCanvasTex(256, 256, (g) => radial(g, 256, [[0, 'rgba(255,250,225,1)'], [0.08, 'rgba(255,235,180,.95)'], [0.25, 'rgba(255,170,90,.35)'], [0.6, 'rgba(255,120,70,.08)'], [1, 'rgba(255,100,60,0)']]));
+  const rays = useCanvasTex(512, 512, (g) => {
+    const r = seeded(9); g.translate(256, 256);
+    for (let i = 0; i < 26; i++) {
+      const a = r() * Math.PI * 2, w = 0.02 + r() * 0.06;
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,225,170,.5)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 256, a, a + w); g.closePath(); g.fill();
+    }
   });
   const grass = useCanvasTex(256, 256, (g) => {
     g.fillStyle = '#5a9a40'; g.fillRect(0, 0, 256, 256);
@@ -284,18 +381,29 @@ export const YardSet: React.FC<{children?: React.ReactNode}> = ({children}) => {
     g.fillStyle = '#8a3a2a'; g.fillRect(0, 0, 128, 256); g.fillStyle = '#c8b8a0';
     for (let y = 0; y < 256; y += 16) { g.fillRect(0, y, 128, 2); for (let x = (y / 16) % 2 ? 0 : 32; x < 128; x += 64) g.fillRect(x, y, 2, 16); }
   });
+  const sign = useCanvasTex(512, 96, (g) => {
+    g.fillStyle = '#123a2a'; g.fillRect(0, 0, 512, 96); g.strokeStyle = '#d8b24a'; g.lineWidth = 6; g.strokeRect(6, 6, 500, 84);
+    g.fillStyle = '#f0cf6a'; g.font = '900 50px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NORTHGATE ACADEMY', 256, 50);
+  });
 
   return (
     <>
-      <mesh><sphereGeometry args={[220, 32, 16]} /><meshBasicMaterial map={sky} side={THREE.BackSide} fog={false} /></mesh>
-      <fog attach="fog" args={['#ffc69a', 45, 200]} />
-      <hemisphereLight args={['#ffd8b8', '#4a5a3a', 0.8]} />
-      <directionalLight position={[3, 6, 20]} intensity={1.3} color="#ffe6cc" />
-      <mesh position={[-20, 12, -180]}><sphereGeometry args={[12, 24, 16]} /><meshBasicMaterial color="#fff0c0" fog={false} /></mesh>
-      <directionalLight position={[-12, 9, -60]} intensity={2.8} color="#ffc890" castShadow {...SHADOW}
-        shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={20} shadow-camera-bottom={-20} shadow-camera-far={120} />
+      <mesh rotation={[0, -1.2, 0]}><sphereGeometry args={[220, 48, 24]} /><meshBasicMaterial map={sky} side={THREE.BackSide} fog={false} /></mesh>
+      <fog attach="fog" args={['#f2a07a', 40, 190]} />
+      <hemisphereLight args={['#ffb898', '#3a4a30', 0.75]} />
+      <directionalLight position={[2, 5, 12]} intensity={1.7} color="#ffb48a" />
+      <directionalLight position={[0, -2, 10]} intensity={0.6} color="#ffd0b0" />
+      <group position={SUN}>
+        <mesh><sphereGeometry args={[7, 24, 16]} /><meshBasicMaterial color="#fff4d8" fog={false} /></mesh>
+        <sprite scale={[110, 110, 1]}><spriteMaterial map={halo} fog={false} depthWrite={false} blending={THREE.AdditiveBlending} transparent /></sprite>
+        <sprite scale={[260, 260, 1]}><spriteMaterial map={rays} rotation={t * 0.05} fog={false} depthWrite={false} opacity={0.55} blending={THREE.AdditiveBlending} transparent /></sprite>
+      </group>
+      <directionalLight position={[SUN[0] * 0.35, SUN[1] * 0.35, SUN[2] * 0.35]} intensity={3.2} color="#ffc488" castShadow {...SHADOW}
+        shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-camera-far={160} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -30]} receiveShadow><planeGeometry args={[200, 200]} /><meshStandardMaterial map={grass} roughness={1} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, -16]} receiveShadow><planeGeometry args={[3, 34]} /><meshStandardMaterial map={path} roughness={0.9} /></mesh>
+      <Tufts />
+      <Dust t={t} />
       {/* fence with the gate */}
       {Array.from({length: 26}).map((_, i) => {
         const x = -26 + i * 2.08; if (Math.abs(x) < 1.6) return null;
@@ -304,24 +412,39 @@ export const YardSet: React.FC<{children?: React.ReactNode}> = ({children}) => {
       {[-1, 1].map((s) => (
         <group key={s}>
           {[0.4, 1.0, 1.6].map((y) => <mesh key={y} position={[s * 14, y, -30.4]}><boxGeometry args={[24.8, 0.04, 0.04]} /><meshStandardMaterial color="#2e3238" metalness={0.5} /></mesh>)}
-          <mesh position={[s * 1.55, 1.15, -30.4]} castShadow><boxGeometry args={[0.55, 2.3, 0.55]} /><meshStandardMaterial map={brick} /></mesh>
-          <mesh position={[s * 1.55, 2.35, -30.4]}><boxGeometry args={[0.65, 0.12, 0.65]} /><meshStandardMaterial color="#d8d0c0" /></mesh>
+          <mesh position={[s * 1.55, 1.3, -30.4]} castShadow><boxGeometry args={[0.55, 2.6, 0.55]} /><meshStandardMaterial map={brick} /></mesh>
+          <mesh position={[s * 1.55, 2.65, -30.4]}><boxGeometry args={[0.65, 0.12, 0.65]} /><meshStandardMaterial color="#d8d0c0" /></mesh>
+          <mesh position={[s * 1.55, 2.83, -30.4]}><sphereGeometry args={[0.16, 16, 12]} /><meshStandardMaterial color="#d8d0c0" /></mesh>
           <group position={[s * 1.25, 0, -30.4]} rotation={[0, s * 1.2, 0]}>
-            <mesh position={[-s * 0.6, 0.9, 0]}><boxGeometry args={[1.2, 1.6, 0.04]} /><meshStandardMaterial color="#2e3238" wireframe /></mesh>
+            {Array.from({length: 7}).map((_, i) => <mesh key={i} position={[-s * (0.08 + i * 0.17), 0.9, 0]} castShadow><cylinderGeometry args={[0.025, 0.025, 1.6, 6]} /><meshStandardMaterial color="#22262c" metalness={0.6} roughness={0.35} /></mesh>)}
+            {[0.25, 1.55].map((y) => <mesh key={y} position={[-s * 0.6, y, 0]}><boxGeometry args={[1.2, 0.05, 0.04]} /><meshStandardMaterial color="#22262c" metalness={0.6} /></mesh>)}
           </group>
         </group>
       ))}
+      {/* arch + school sign */}
+      <mesh position={[0, 2.75, -30.4]}><torusGeometry args={[1.55, 0.045, 8, 40, Math.PI]} /><meshStandardMaterial color="#22262c" metalness={0.6} roughness={0.35} /></mesh>
+      <mesh position={[0, 3.55, -30.38]}><planeGeometry args={[2.4, 0.45]} /><meshStandardMaterial map={sign} roughness={0.6} side={THREE.DoubleSide} /></mesh>
       <RoundedBox args={[3.4, 1.9, 0.9]} radius={0.35} position={[3.6, 0.95, -29.6]} castShadow><meshStandardMaterial color="#2f6a30" roughness={1} /></RoundedBox>
       <RoundedBox args={[3.4, 1.7, 0.9]} radius={0.35} position={[-3.8, 0.85, -29.6]} castShadow><meshStandardMaterial color="#2f6a30" roughness={1} /></RoundedBox>
       <Tree pos={[-6, 0, -8]} /><Tree pos={[7, 0, -14]} s={1.2} /><Tree pos={[-8, 0, -22]} s={1.1} /><Tree pos={[9, 0, -26]} />
-      <Tree pos={[-14, 0, -40]} s={1.4} /><Tree pos={[12, 0, -44]} s={1.3} /><Tree pos={[3, 0, -52]} s={1.5} />
+      <Tree pos={[-14, 0, -40]} s={1.4} /><Tree pos={[12, 0, -44]} s={1.3} /><Tree pos={[3, 0, -52]} s={1.5} /><Tree pos={[-5, 0, -48]} s={1.6} />
       <Bench pos={[-3.2, 0, -12]} rotY={Math.PI / 2} /><Bench pos={[3.2, 0, -19]} rotY={-Math.PI / 2} />
       {[-1.6, -0.8, 0, 0.8].map((x) => <mesh key={x} position={[5 + x, 0.45, -5]}><torusGeometry args={[0.35, 0.03, 8, 20, Math.PI]} /><meshStandardMaterial color="#888" metalness={0.6} /></mesh>)}
+      {/* back of the school, with the exit door you escape through */}
+      <mesh position={[0, 4, 16.2]} receiveShadow><boxGeometry args={[44, 8, 1]} /><meshStandardMaterial map={brick} color="#d8a890" /></mesh>
+      {[-15, -10, -5, 5, 10, 15].map((x) => [2.6, 5.6].map((y) => <mesh key={x + '' + y} position={[x, y, 15.68]} rotation={[0, Math.PI, 0]}><planeGeometry args={[2.4, 1.6]} /><meshStandardMaterial color="#3a5068" roughness={0.1} metalness={0.4} /></mesh>))}
+      <mesh position={[0, 1.2, 15.68]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.3, 2.4]} /><meshBasicMaterial color="#10141a" /></mesh>
+      <group position={[0.6, 0, 15.62]} rotation={[0, Math.PI + exitDoor * 1.6, 0]}>
+        <mesh position={[0.6, 1.2, 0]}><boxGeometry args={[1.2, 2.35, 0.06]} /><meshStandardMaterial color="#5a6f80" /></mesh>
+        <mesh position={[0.15, 1.1, -0.06]}><boxGeometry args={[0.5, 0.06, 0.06]} /><meshStandardMaterial color="#c8ccd2" metalness={0.8} /></mesh>
+      </group>
+      <mesh position={[0, 2.75, 15.6]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.7, 0.26]} /><meshBasicMaterial color="#19c04a" /></mesh>
       {/* houses beyond the fence */}
       {[-12, 0, 13].map((x, i) => (
         <group key={x} position={[x, 0, -62 - i * 4]}>
           <mesh position={[0, 2.5, 0]}><boxGeometry args={[7, 5, 5]} /><meshStandardMaterial color={['#e8d8c0', '#d8c8e0', '#c8e0d8'][i]} /></mesh>
           <mesh position={[0, 6, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[5.2, 2.6, 4]} /><meshStandardMaterial color="#8a4a3a" /></mesh>
+          {[-1.8, 1.8].map((wx) => <mesh key={wx} position={[wx, 2.8, 2.51]}><planeGeometry args={[1, 1.1]} /><meshBasicMaterial color="#ffd27a" /></mesh>)}
         </group>
       ))}
       {children}
@@ -330,7 +453,7 @@ export const YardSet: React.FC<{children?: React.ReactNode}> = ({children}) => {
 };
 
 // ---------------- CCTV closet ----------------
-export type ScreenMode = {mode: 'idle' | 'tape' | 'footage' | 'zoom' | 'save'; p?: number; t: number};
+export type ScreenMode = {mode: 'idle' | 'cams' | 'tape' | 'footage' | 'zoom' | 'save'; p?: number; t: number; err?: number};
 
 const drawScreen = (g: CanvasRenderingContext2D, s: ScreenMode) => {
   const W = 640, H = 400, p = s.p ?? 0;
@@ -344,6 +467,20 @@ const drawScreen = (g: CanvasRenderingContext2D, s: ScreenMode) => {
       g.fillStyle = 'rgba(255,255,255,.12)'; for (let k = 0; k < 6; k++) g.fillRect(x + 20 + k * 48, y + 60, 30, 110);
       g.fillStyle = '#fff'; g.fillText(`CAM ${i + 1}`, x + 14, y + 30);
     }
+  } else if (s.mode === 'cams') {
+    if (p < 1) { // gym
+      g.fillStyle = '#b8864a'; g.fillRect(0, 160, W, H - 160); g.fillStyle = '#c8d0d8'; g.fillRect(0, 0, W, 160);
+      g.strokeStyle = '#f2f2f2'; g.lineWidth = 4; g.beginPath(); g.ellipse(320, 300, 150, 50, 0, 0, 7); g.stroke();
+      g.fillStyle = '#e8402e'; g.fillRect(520, 60, 70, 50); g.strokeStyle = '#e86a2e'; g.beginPath(); g.ellipse(555, 125, 26, 8, 0, 0, 7); g.stroke();
+      g.fillStyle = '#fff'; g.fillText('CAM 1  GYM   15:41', 16, 30);
+    } else { // cafeteria
+      g.fillStyle = '#d8d0b8'; g.fillRect(0, 0, W, H); g.fillStyle = '#a8a090'; g.fillRect(0, 0, W, 150);
+      g.fillStyle = '#e8e4dc'; for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(60 + i * 190, 190 + j * 100, 150, 46);
+      g.fillStyle = '#4a6a8a'; for (let i = 0; i < 8; i++) g.fillRect(40 + i * 75, 40, 50, 70);
+      g.fillStyle = '#222'; g.fillText('CAM 2  CANTEEN   15:41', 16, 30);
+    }
+    g.fillStyle = 'rgba(255,0,0,.9)'; g.beginPath(); g.arc(W - 30, 28, 9, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,255,255,${0.15 * Math.abs(Math.sin(s.t * 40))})`; g.fillRect(0, (s.t * 300) % H, W, 30);
   } else if (s.mode === 'tape') {
     g.fillStyle = '#9fe0ff'; g.font = '900 30px "DejaVu Sans Mono", monospace'; g.fillText('RECORDINGS', 24, 50);
     g.font = '700 24px "DejaVu Sans Mono", monospace';
@@ -385,6 +522,14 @@ const drawScreen = (g: CanvasRenderingContext2D, s: ScreenMode) => {
     g.strokeStyle = '#9fe0ff'; g.lineWidth = 4; g.strokeRect(100, 190, 440, 50);
     g.fillStyle = '#3ad070'; g.fillRect(106, 196, 428 * Math.min(1, p), 38);
     g.fillStyle = '#fff'; g.fillText(`${Math.floor(Math.min(1, p) * 100)}%`, 280, 300);
+    const e = s.err ?? 0;
+    if (e > 0.01) {
+      g.globalAlpha = Math.min(1, e); g.fillStyle = '#b01818'; g.fillRect(70, 90, 500, 230); g.strokeStyle = '#fff'; g.lineWidth = 4; g.strokeRect(70, 90, 500, 230);
+      g.fillStyle = '#fff'; g.font = '900 40px "DejaVu Sans Mono", monospace'; g.fillText('TRANSFER ERROR', 140, 160);
+      g.font = '700 24px "DejaVu Sans Mono", monospace'; g.fillText('USB device not responding', 135, 210);
+      g.fillStyle = Math.floor(s.t * 3) % 2 ? '#fff' : '#ffd0d0'; g.fillRect(230, 245, 180, 50); g.fillStyle = '#b01818'; g.font = '900 30px "DejaVu Sans Mono", monospace'; g.fillText('RETRY', 272, 281);
+      g.globalAlpha = 1;
+    }
   }
   g.fillStyle = 'rgba(255,255,255,.05)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
 };

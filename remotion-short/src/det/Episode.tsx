@@ -2,16 +2,17 @@ import React from 'react';
 import {AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, interpolate, spring, Audio, staticFile} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import * as THREE from 'three';
-import {yardHook, ep1Class, ep2Class, ep2Hall, ep3Hall, ep3Closet, ep3Yard} from './eps';
+import {coldOpen, COLD_LEN, ep1Class, ep2Class, ep2Hall, ep3Hall, ep3Closet, ep3Yard, S1, EP1_INS, EP2_INS, EP3H_INS, EP3C_INS, H3_LEN, C3_START, Y3_START, Y3_LEN, Y_SH} from './eps';
+import {fwd, insStart, Ins} from './util';
 
 export const FPS = 30;
 type Render = (t: number) => React.ReactNode;
-type Shot = {from: number; to: number; r: Render};
+type Shot = {from: number; to: number; r: Render; grade?: boolean};
 type Vote = {T: number; r: Render; q: string; a: string; b: string};
 export type Ep = {
   n: number; title: string; length: number; shots: Shot[]; subs: [number, number, string][];
   hud: [number, number, number]; // [from, to, seconds-left at "from"]
-  recap?: {choice: string; T: number; r: Render}; vote: Vote; flashes?: [number, string?][]; earlier?: [number, number];
+  recap?: {choice: string; T: number; r: Render}; vote: Vote; flashes?: [number, string?][]; earlier?: [number, number]; freeze?: [number, number];
 };
 
 const font = 'Inter, sans-serif';
@@ -26,9 +27,64 @@ const Canvas3D: React.FC<{children: React.ReactNode}> = ({children}) => {
   );
 };
 
+// warm sunset grade for the yard shots
+const Grade: React.FC = () => (
+  <>
+    <AbsoluteFill style={{background: 'linear-gradient(to bottom, rgba(255,150,70,.32), rgba(255,120,80,.1) 55%, rgba(30,50,110,.28))', mixBlendMode: 'soft-light'}} />
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 78% 18%, rgba(255,205,140,.38), rgba(255,160,90,.12) 30%, transparent 55%)', mixBlendMode: 'screen'}} />
+  </>
+);
+
 const ShotView: React.FC<{shot: Shot}> = ({shot}) => {
   const f = useCurrentFrame();
-  return <AbsoluteFill style={{filter: 'contrast(1.06) saturate(1.12)'}}><Canvas3D>{shot.r(shot.from + f / FPS)}</Canvas3D></AbsoluteFill>;
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{filter: shot.grade ? 'contrast(1.12) saturate(1.2)' : 'contrast(1.06) saturate(1.12)'}}><Canvas3D>{shot.r(shot.from + f / FPS)}</Canvas3D></AbsoluteFill>
+      {shot.grade && <Grade />}
+    </AbsoluteFill>
+  );
+};
+
+// anime speed lines while sprinting
+const SpeedLines: React.FC<{until: number}> = ({until}) => {
+  const f = useCurrentFrame();
+  const o = interpolate(f, [0, 6, until - 8, until], [0, 0.55, 0.55, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  if (o <= 0) return null;
+  let x = (f + 1) * 7919;
+  const r = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+  const lines = Array.from({length: 46}, () => {
+    const a = r() * Math.PI * 2, r0 = 520 + r() * 260, r1 = r0 + 260 + r() * 500, w = 2 + r() * 7;
+    return {a, r0, r1, w};
+  });
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', opacity: o}}>
+      {lines.map((l, i) => (
+        <line key={i} x1={540 + Math.cos(l.a) * l.r0} y1={1000 + Math.sin(l.a) * l.r0 * 1.5} x2={540 + Math.cos(l.a) * l.r1} y2={1000 + Math.sin(l.a) * l.r1 * 1.5}
+          stroke="#fff" strokeWidth={l.w} strokeLinecap="round" opacity={0.5 + (i % 3) * 0.2} />
+      ))}
+    </svg>
+  );
+};
+
+// freeze-frame after the hook: "how did I get here?"
+const HookFreeze: React.FC = () => {
+  const f = useCurrentFrame();
+  const a = spring({frame: f - 4, fps: FPS, config: {damping: 9, stiffness: 260}});
+  const b = spring({frame: f - 22, fps: FPS, config: {damping: 11, stiffness: 200}});
+  return (
+    <AbsoluteFill>
+      <Frozen r={coldOpen} T={COLD_LEN - 0.05} dim={0.2} gray zoom={0.06} />
+      <Grade />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.65) 100%)'}} />
+      <AbsoluteFill style={{fontFamily: font, textAlign: 'center', paddingTop: 1180}}>
+        <div style={{display: 'inline-block', alignSelf: 'center', background: '#e8402e', color: '#fff', fontWeight: 900, fontSize: 64, padding: '8px 40px', borderRadius: 14,
+          transform: `rotate(-4deg) scale(${a})`, letterSpacing: 6}}>WAIT.</div>
+        <div style={{marginTop: 30, color: '#fff', fontSize: 104, fontWeight: 900, lineHeight: 1.02, opacity: b, transform: `translateY(${(1 - b) * 40}px)`, ...stroke}}>
+          HOW DID I <span style={{color: '#ffd23a'}}>GET HERE?</span>
+        </div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
 };
 
 const Frozen: React.FC<{r: Render; T: number; dim?: number; blur?: number; gray?: boolean; zoom?: number}> = ({r, T, dim = 0, blur = 0, gray, zoom = 0.05}) => {
@@ -156,6 +212,8 @@ export const EpisodeComp: React.FC<{e: Ep}> = ({e}) => {
       <Audio src={staticFile(`audio/ep${e.n}.wav`)} />
       {e.recap && <Sequence durationInFrames={F(2.5)}><Recap r={e.recap.r} T={e.recap.T} choice={e.recap.choice} /></Sequence>}
       {e.shots.map((s, i) => <Sequence key={i} from={F(s.from)} durationInFrames={F(s.to) - F(s.from)}><ShotView shot={s} /></Sequence>)}
+      {e.freeze && <Sequence from={F(e.freeze[0])} durationInFrames={F(e.freeze[1]) - F(e.freeze[0])}><HookFreeze /></Sequence>}
+      {e.freeze && <Sequence durationInFrames={F(2.6)}><SpeedLines until={F(2.6)} /></Sequence>}
       {e.earlier && <Sequence from={F(e.earlier[0])} durationInFrames={F(e.earlier[1] - e.earlier[0])}><Earlier /></Sequence>}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.5) 100%)'}} />
       <Sequence from={F(e.hud[0])} durationInFrames={F(e.hud[1] - e.hud[0])}><Hud left0={e.hud[2]} /></Sequence>
@@ -167,49 +225,84 @@ export const EpisodeComp: React.FC<{e: Ep}> = ({e}) => {
   );
 };
 
+type Sub = [number, number, string];
+// old-timeline subs -> new timeline (an end landing on an insert point stays before it)
+const mapSubs = (subs: Sub[], f: (x: number) => number): Sub[] => subs.map(([a, b, x]) => [f(a), f(b - 0.01), x]);
+const insSubs = (k: number, ins: Ins, base: number, subs: Sub[]): Sub[] => subs.map(([a, b, x]) => [base + insStart(k, ins) + a, base + insStart(k, ins) + b, x]);
+
+// EP1: old absolute time (story started at 4.3) -> new
+const o1 = (a: number) => S1 + fwd(a - 4.3, EP1_INS);
+const EP1_END = S1 + 51 + EP1_INS.reduce((s, [, d]) => s + d, 0);
+// EP2: hall started at 17.5
+const o2 = (a: number) => (a < 17.5 ? a : 17.5 + fwd(a - 17.5, EP2_INS));
+const EP2_END = 17.5 + 37.5 + EP2_INS.reduce((s, [, d]) => s + d, 0);
+// EP3
+const o3h = (a: number) => 2.5 + fwd(a - 2.5, EP3H_INS);
+const o3c = (a: number) => C3_START + fwd(a - 18, EP3C_INS);
+const EP3_END = Y3_START + Y3_LEN;
+
+const EP1_VOTE_T = o1(54.9), EP2_VOTE_T = o2(54.6), EP3_VOTE_T = Y3_START + 13.6 + Y_SH;
+
 export const SERIES: Ep[] = [
   {
-    n: 1, title: 'THE NAP', length: 62.1, earlier: [2.8, 4.3], hud: [4.3, 55.3, 7199],
-    shots: [{from: 0, to: 2.8, r: yardHook}, {from: 4.3, to: 55.3, r: ep1Class}],
+    n: 1, title: 'THE NAP', length: EP1_END + VOTE_LEN, freeze: [COLD_LEN, COLD_LEN + 2.6], earlier: [COLD_LEN + 2.6, S1], hud: [S1, EP1_END, 7199],
+    shots: [{from: 0, to: COLD_LEN, r: coldOpen, grade: true}, {from: S1, to: EP1_END, r: ep1Class}],
     subs: [
-      [0.3, 2.7, '"Going *somewhere?*"'],
-      [4.5, 8.2, '*Detention.* Two hours.'], [8.5, 12.2, 'Mr. Grimes is *asleep.*'],
-      [12.7, 16.7, 'For something I *didn\'t do.*'],
-      [17.1, 20.9, 'DEV|"The janitor\'s CCTV saw who *really* did it."'],
-      [21.2, 24.9, 'DEV|"But the footage gets *wiped at 5.*"'],
-      [25.5, 29.1, 'Two hours in here. We\'ll be *too late.*'],
-      [29.9, 32.7, '*Kai* is awake...'], [33.0, 36.5, 'KAI|"Go. I won\'t *tell.*"'],
-      [37.1, 41.2, 'Don\'t. Make. A *sound.*'], [41.5, 47.0, 'Tiptoe. *Slowly.*'],
-      [47.3, 49.0, '*CRACK.*'], [49.9, 55.2, 'His *eye* opens...'],
+      [3.55, 5.3, '"Going *somewhere?*"'],
+      ...mapSubs([
+        [4.5, 8.2, '*Detention.* Two hours.'], [8.5, 12.2, 'Mr. Grimes is *asleep.*'],
+        [12.7, 16.7, 'For something I *didn\'t do.*'],
+        [17.1, 20.9, 'DEV|"The janitor\'s CCTV saw who *really* did it."'],
+        [21.2, 24.9, 'DEV|"But the footage gets *wiped at 5.*"'],
+        [25.5, 29.1, 'Two hours in here. We\'ll be *too late.*'],
+        [29.9, 32.7, '*Kai* is awake...'], [33.0, 36.5, 'KAI|"Go. I won\'t *tell.*"'],
+        [37.1, 41.2, 'Don\'t. Make. A *sound.*'], [41.5, 42.9, 'Tiptoe. *Slowly.*'],
+        [47.3, 49.0, '*CRACK.*'], [49.9, 55.2, 'His *eye* opens...'],
+      ], o1),
+      ...insSubs(0, EP1_INS, S1, [
+        [0.3, 2.2, 'DEV|"Psst. *Take this.*"'], [4.0, 5.3, 'A *note* from Dev.'], [5.4, 9.3, '"CCTV room... end of the hall. Go when he *snores.*"'],
+        [9.6, 10.9, '*Too loud...*'], [11.0, 12.2, '*Oh no.*'], [12.4, 16.3, 'MR. GRIMES|"...no talking... in my *detention*..."'], [18.2, 20.4, '...*false alarm.*'],
+      ]),
+      ...insSubs(1, EP1_INS, S1, [[0.5, 2.6, 'The floor *creaked...*'], [2.8, 4.9, '...is he *awake?*'], [5.9, 8.6, 'Still asleep. *Keep going.*']]),
     ],
-    flashes: [[2.8], [47.3, '#ffd23a']],
-    vote: {T: 54.9, r: ep1Class, q: 'His eye is OPEN.', a: 'FREEZE', b: 'RUN FOR THE DOOR'},
+    flashes: [[o1(47.3), '#ffd23a']],
+    vote: {T: EP1_VOTE_T, r: ep1Class, q: 'His eye is OPEN.', a: 'FREEZE', b: 'RUN FOR THE DOOR'},
   },
   {
-    n: 2, title: 'THE HALLWAY', length: 61.8, hud: [2.5, 55.0, 7148],
-    recap: {choice: 'FREEZE', T: 54.9, r: ep1Class},
-    shots: [{from: 2.5, to: 17.5, r: ep2Class}, {from: 17.5, to: 55.0, r: ep2Hall}],
+    n: 2, title: 'THE HALLWAY', length: EP2_END + VOTE_LEN, hud: [2.5, EP2_END, 7148],
+    recap: {choice: 'FREEZE', T: EP1_VOTE_T, r: ep1Class},
+    shots: [{from: 2.5, to: 17.5, r: ep2Class}, {from: 17.5, to: EP2_END, r: ep2Hall}],
     subs: [
-      [2.7, 6.4, 'Don\'t. *Move.*'], [6.6, 9.0, '...he\'s still *asleep.*'], [9.3, 12.9, 'The door. *Now.*'], [13.3, 17.3, 'The door *creaks...*'],
-      [17.7, 22.3, 'Corridor\'s *clear.*'], [22.7, 27.3, 'The trophy case I "*broke*."'], [27.7, 31.9, 'A *camera*... pointing right at it.'],
-      [32.2, 36.9, 'Its cable runs to the *janitor\'s* room.'], [37.2, 41.9, 'The *CCTV room.* Right there.'],
-      [42.2, 44.5, '*JANITOR!*'], [44.7, 48.5, 'He hasn\'t *seen* me... yet.'], [48.7, 52.3, '*Footsteps.* Coming this way.'], [52.6, 54.9, 'Hide... or *bluff?*'],
+      ...mapSubs([
+        [2.7, 6.4, 'Don\'t. *Move.*'], [6.6, 9.0, '...he\'s still *asleep.*'], [9.3, 12.9, 'The door. *Now.*'], [13.3, 17.3, 'The door *creaks...*'],
+        [17.7, 22.3, 'Corridor\'s *clear.*'], [22.7, 27.3, 'The trophy case I "*broke*."'], [27.7, 31.9, 'A *camera*... pointing right at it.'],
+        [32.2, 36.9, 'Its cable runs to the *janitor\'s* room.'], [37.5, 41.8, 'The *CCTV room.* Right there.'],
+        [42.2, 44.5, '*JANITOR!*'], [44.7, 48.5, 'He hasn\'t *seen* me... yet.'], [48.7, 52.3, '*Footsteps.* Coming this way.'], [52.6, 54.9, 'Hide... or *bluff?*'],
+      ], o2),
+      ...insSubs(0, EP2_INS, 17.5, [[0.6, 1.9, 'Wait... it *MOVED.*'], [2.0, 3.4, 'Get *DOWN.*'], [3.6, 6.3, '...it\'s *scanning.*'], [6.8, 9.0, 'Okay... it\'s *looking away.*']]),
+      ...insSubs(1, EP2_INS, 17.5, [[0.2, 1.6, '*BANG!*'], [2.5, 3.8, '...just a *locker.*'], [4.0, 5.6, '*Breathe.*']]),
+      ...insSubs(2, EP2_INS, 17.5, [[4.2, 5.6, '*Locked.*'], [6.2, 8.3, '*Monitors...* I can see them.'], [9.0, 11.4, 'Wait— someone\'s *INSIDE.*']]),
     ],
     flashes: [[17.5]],
-    vote: {T: 54.6, r: ep2Hall, q: 'The janitor is coming.', a: 'HIDE', b: 'ACT NORMAL'},
+    vote: {T: EP2_VOTE_T, r: ep2Hall, q: 'The janitor is coming.', a: 'HIDE', b: 'ACT NORMAL'},
   },
   {
-    n: 3, title: 'THE TAPE', length: 62.8, hud: [2.5, 56.0, 7095],
-    recap: {choice: 'HIDE', T: 54.6, r: ep2Hall},
-    shots: [{from: 2.5, to: 18.0, r: ep3Hall}, {from: 18.0, to: 41.5, r: ep3Closet}, {from: 41.5, to: 56.0, r: ep3Yard}],
+    n: 3, title: 'THE TAPE', length: EP3_END + VOTE_LEN, hud: [2.5, EP3_END, 7095],
+    recap: {choice: 'HIDE', T: EP2_VOTE_T, r: ep2Hall},
+    shots: [{from: 2.5, to: C3_START, r: ep3Hall}, {from: C3_START, to: Y3_START, r: ep3Closet}, {from: Y3_START, to: EP3_END, r: ep3Yard, grade: true}],
     subs: [
-      [2.7, 4.6, 'Into the *alcove.*'], [4.8, 7.2, 'Hold your *breath.*'], [7.4, 9.1, 'He *stopped.*'], [9.3, 12.0, '...and *keeps walking.*'],
-      [12.2, 14.5, 'He left the door *open.*'], [14.7, 17.9, 'The *CCTV room.*'],
-      [18.2, 21.0, 'Monitors... *everywhere.*'], [21.2, 24.9, 'CAM 3. *Trophy case.*'], [25.2, 28.4, 'Lunchtime. *12:41.*'], [28.5, 31.8, 'Someone *smashes* it...'],
-      [32.1, 35.4, '*KAI?!*'], [35.6, 38.4, 'Save it. *NOW.*'], [38.6, 40.0, 'Footsteps. He\'s *back!*'], [40.1, 41.4, 'The *exit!*'],
-      [41.8, 44.8, '*RUN.*'], [45.0, 47.9, 'The gate. *Almost there...*'], [48.6, 51.9, '"Going *somewhere?*"'], [52.1, 55.9, 'The *proof* is in my hand.'],
+      ...mapSubs([[2.7, 4.6, 'Into the *alcove.*'], [4.8, 7.2, 'Hold your *breath.*'], [7.4, 8.5, 'He *stopped.*'], [9.3, 12.0, '...and *keeps walking.*'],
+        [12.2, 14.5, 'He left the door *open.*'], [14.7, 17.9, 'The *CCTV room.*']], o3h),
+      ...insSubs(0, EP3H_INS, 2.5, [[0.5, 2.3, 'Don\'t *breathe...*'], [2.6, 5.0, 'He\'s looking *right at me...*']]),
+      ...mapSubs([[18.2, 21.0, 'Monitors... *everywhere.*'], [25.2, 28.4, 'Lunchtime. *12:41.*'], [28.5, 31.8, 'Someone *smashes* it...'],
+        [32.1, 35.4, '*KAI?!*'], [35.6, 37.4, 'Save it. *NOW.*'], [38.4, 40.0, 'Footsteps. He\'s *back!*'], [40.1, 41.4, 'The *exit!*']], o3c),
+      ...insSubs(0, EP3C_INS, C3_START, [[0.6, 3.1, '*CAM 1...* gym.'], [3.6, 6.3, '*CAM 2...* cafeteria.'], [7.0, 9.9, 'CAM 3. *Trophy case.*']]),
+      ...insSubs(1, EP3C_INS, C3_START, [[0.6, 2.0, 'No no *no...*'], [2.2, 4.2, 'Transfer *ERROR?!*'], [4.4, 6.4, 'Come on... *COME ON.*'], [6.6, 8.0, '*Retry.*']]),
+      ...([[0.3, 2.3, '*RUN.*'], [2.4, 4.3, 'JANITOR|"HEY! *STOP RIGHT THERE!*"'], [4.6, 6.8, 'Don\'t look back. *Just RUN!*'], [8.3, 9.4, 'JANITOR|"Get *BACK* here!"'],
+        [9.5, 11.4, 'The gate. *Almost there...*'], [11.8, 15.1, '"Going *somewhere?*"'], [15.3, 19.1, 'The *proof* is in my hand.']] as Sub[]).map(([a, b, x]): Sub => [Y3_START + a, Y3_START + b, x]),
     ],
-    flashes: [[18.0], [41.5], [48.3, '#ffd23a']],
-    vote: {T: 55.1, r: ep3Yard, q: 'The principal caught you.', a: 'SHOW HER THE TAPE', b: 'RUN FOR IT'},
+    flashes: [[C3_START], [Y3_START], [Y3_START + 6.8 + Y_SH, '#ffd23a']],
+    vote: {T: EP3_VOTE_T, r: ep3Yard, q: 'The principal caught you.', a: 'SHOW HER THE TAPE', b: 'RUN FOR IT'},
   },
 ];
+export {H3_LEN};
