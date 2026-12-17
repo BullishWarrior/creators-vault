@@ -206,3 +206,24 @@ fade = int(SR * 0.6); mix[-fade:] *= np.linspace(1, 0, fade)
 os.makedirs('public/audio', exist_ok=True)
 wavfile.write('public/audio/mix.wav', SR, (np.stack([mix, mix], 1) * 32767).astype(np.int16))
 print('wrote public/audio/mix.wav', DUR, 's')
+
+# ---------------- vote card (end of every episode) + recap opener ----------------
+def write(name, x):
+    x = np.tanh(x * 1.1) / np.tanh(1.1); x /= max(1e-9, np.abs(x).max()) / 0.9
+    wavfile.write(f'public/audio/{name}.wav', SR, (np.stack([x, x], 1) * 32767).astype(np.int16))
+
+vote = np.zeros(int(SR * 6.5))
+add(vote, sting(), 0.0, 0.9)
+add(vote, drone(midi(38), 6.3), 0.1, 1.4)
+k = 0.0; gap = 0.5
+while k < 6.2:
+    add(vote, tick() * 1.5, k + 0.4, 0.7); add(vote, pluck(midi(62 if int(k * 2) % 2 else 69), 0.2, 0.2), k + 0.4, 0.25)
+    k += gap; gap = max(0.18, gap * 0.93)
+fade = int(SR * 0.3); vote[-fade:] *= np.linspace(1, 0, fade)
+write('vote', reverb(vote, 1.0, 0.2))
+
+recap = np.zeros(int(SR * 2.6))
+add(recap, whoosh(0.7), 0.0, 0.9); add(recap, sting() * 0.6, 0.55, 0.8)
+recap[-int(SR * 0.4):] *= np.linspace(1, 0, int(SR * 0.4))
+write('recap', recap)
+print('wrote vote.wav, recap.wav')
