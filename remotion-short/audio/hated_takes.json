@@ -1,18 +1,41 @@
-{"ceau_nar": {"file": "nar.mp3", "segs": [
- [0.0, 2.96, "December twenty-first, nineteen eighty-nine.", 1.0],
- [4.8, 6.64, "You didn't choose to be here.", 4.6],
- [7.68, 10.24, "They bused you in... to cheer for him.", 8.0],
- [11.12, 13.52, "So you clap. Everyone claps.", 12.2],
- [14.64, 16.0, "Someone just shouted.", 28.6],
- [17.08, 18.88, "Now... the boos start.", 31.0],
- [19.6, 21.44, "In front of everyone.", 35.6],
- [22.24, 23.6, "He doesn't understand.", 40.0],
- [24.28, 25.68, "The guards pull him off.", 47.8],
- [26.24, 27.2, "He runs.", 52.3],
- [27.84, 28.48, "Caught.", 54.4],
- [29.04, 31.12, "Executed. Christmas Day.", 56.6],
- [32.2, 34.16, "Twenty-four years in power.", 59.0],
- [35.04, 38.72, "That's number four. Who's number three? Guess in the comments.", 62.3]]},
- "ceau_shout": {"file": "shout.mp3", "segs": [
- [0.067, 1.04, "Timisoara!", 26.5],
- [3.16, 5.76, "Timisoara! Timisoara!", 33.0]]}}
+{
+ "ceau_A": {
+  "file": "A.mp3",
+  "segs": [
+   [
+    0.0,
+    69.12,
+    "narration A",
+    0.4
+   ]
+  ]
+ },
+ "ceau_B": {
+  "file": "B.mp3",
+  "segs": [
+   [
+    0.0,
+    35.7,
+    "narration B",
+    71.56
+   ]
+  ]
+ },
+ "ceau_shout": {
+  "file": "shout.mp3",
+  "segs": [
+   [
+    0.067,
+    1.04,
+    "Timisoara!",
+    70.16
+   ],
+   [
+    3.16,
+    5.76,
+    "Timisoara! Timisoara!",
+    74.56
+   ]
+  ]
+ }
+}

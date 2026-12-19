@@ -1,0 +1,389 @@
+{
+ "t": {
+  "shout": 70.16,
+  "boo": 73.88,
+  "guard": 85.32,
+  "off": 86.44,
+  "cut": 87.43,
+  "runs": 87.8,
+  "caught": 89.8,
+  "exec": 91.08,
+  "inst": 94.68,
+  "decree": 99.68,
+  "vote": 103.54,
+  "end": 108.64,
+  "A_off": 0.4,
+  "B_off": 71.56,
+  "shout2": 74.56,
+  "cards": {
+   "years": [
+    5.54,
+    10.64
+   ],
+   "debt": [
+    11.12,
+    18.71
+   ],
+   "ration": [
+    18.71,
+    24.87
+   ],
+   "heat": [
+    24.87,
+    32.77
+   ],
+   "living": [
+    32.77,
+    38.41
+   ],
+   "sec": [
+    38.41,
+    46.37
+   ],
+   "decree": [
+    46.37,
+    59.59
+   ],
+   "tim": [
+    59.59,
+    64.85
+   ],
+   "today": [
+    64.85,
+    69.96
+   ]
+  }
+ },
+ "subs": [
+  [
+   0.5,
+   1.61,
+   "December *21st*,"
+  ],
+  [
+   1.88,
+   2.87,
+   "*1989*."
+  ],
+  [
+   3.44,
+   4.58,
+   "You're a factory worker in"
+  ],
+  [
+   4.6,
+   6.91,
+   "*Bucharest*, and for *24* years,"
+  ],
+  [
+   7.24,
+   8.440000000000001,
+   "one man has ruled your"
+  ],
+  [
+   8.46,
+   10.67,
+   "country, Nicolae *Ceaușescu*."
+  ],
+  [
+   11.22,
+   12.21,
+   "In *1981*,"
+  ],
+  [
+   12.48,
+   13.58,
+   "he vowed to pay off"
+  ],
+  [
+   13.6,
+   15.29,
+   "Romania's foreign debt in just"
+  ],
+  [
+   15.32,
+   16.13,
+   "*10* years."
+  ],
+  [
+   16.66,
+   18.15,
+   "The price was you."
+  ],
+  [
+   18.76,
+   20.27,
+   "Food was exported for cash,"
+  ],
+  [
+   20.56,
+   21.11,
+   "and bread,"
+  ],
+  [
+   21.42,
+   22.59,
+   "milk, cooking oil,"
+  ],
+  [
+   22.84,
+   24.49,
+   "sugar, and meat were *rationed*."
+  ],
+  [
+   24.92,
+   26.5,
+   "Heating and electricity were cut"
+  ],
+  [
+   26.52,
+   27.95,
+   "off in the freezing winters."
+  ],
+  [
+   28.44,
+   30.2,
+   "One historian says hospitals got"
+  ],
+  [
+   30.22,
+   31.75,
+   "only *four* hours of power"
+  ],
+  [
+   31.8,
+   32.31,
+   "a day."
+  ],
+  [
+   32.82,
+   33.89,
+   "By *1983*,"
+  ],
+  [
+   34.24,
+   35.63999999999999,
+   "living standards had fallen an"
+  ],
+  [
+   35.66,
+   38.01,
+   "estimated *19%* to *40%*."
+  ],
+  [
+   38.46,
+   39.43,
+   "His secret police,"
+  ],
+  [
+   39.64,
+   40.55,
+   "the *Securitate*,"
+  ],
+  [
+   40.86,
+   42.4,
+   "ran hundreds of thousands of"
+  ],
+  [
+   42.42,
+   44.75,
+   "*informers*, and archives show even"
+  ],
+  [
+   44.8,
+   45.97,
+   "*children* were recruited."
+  ],
+  [
+   46.42,
+   49.36,
+   "And *Decree* *770* banned abortion"
+  ],
+  [
+   49.38,
+   50.17,
+   "for most women."
+  ],
+  [
+   50.6,
+   51.67,
+   "By *1989*,"
+  ],
+  [
+   51.92,
+   53.63,
+   "Romania had the highest maternal"
+  ],
+  [
+   53.68,
+   54.71,
+   "death rate in Europe,"
+  ],
+  [
+   54.96,
+   57.69,
+   "and up to *170,000* *children*"
+  ],
+  [
+   57.72,
+   59.09,
+   "lived in state orphanages."
+  ],
+  [
+   59.64,
+   60.35,
+   "*Four* days ago,"
+  ],
+  [
+   60.62,
+   61.37,
+   "in *Timișoara*,"
+  ],
+  [
+   61.72,
+   63.63999999999999,
+   "the *Securitate* opened fire on"
+  ],
+  [
+   63.66,
+   64.41,
+   "protesters."
+  ],
+  [
+   64.9,
+   66.66000000000001,
+   "Today, he has called everyone"
+  ],
+  [
+   66.68,
+   67.33,
+   "to the square."
+  ],
+  [
+   67.78,
+   68.86,
+   "They bust you in to"
+  ],
+  [
+   68.88,
+   69.51,
+   "cheer for him"
+  ],
+  [
+   71.96,
+   73.38000000000001,
+   "Someone 0 just *shouted* it."
+  ],
+  [
+   73.4,
+   75.3,
+   "Now the *booing* starts."
+  ],
+  [
+   75.32,
+   76.98,
+   "These speeches were scripted to"
+  ],
+  [
+   77.0,
+   78.74000000000001,
+   "show the people loved him."
+  ],
+  [
+   78.76,
+   80.9,
+   "Instead, the crowd chants:"
+  ],
+  [
+   80.92,
+   82.58,
+   "Down with *Ceaușescu*."
+  ],
+  [
+   82.6,
+   83.94,
+   "He argues with hecklers he"
+  ],
+  [
+   83.96,
+   84.98,
+   "can't see."
+  ],
+  [
+   85.0,
+   86.42,
+   "Then his *guards* pull him"
+  ],
+  [
+   86.44,
+   87.7,
+   "off the balcony."
+  ],
+  [
+   87.72,
+   88.7,
+   "The next day,"
+  ],
+  [
+   88.72,
+   89.78,
+   "he runs."
+  ],
+  [
+   89.8,
+   90.74000000000001,
+   "He's caught,"
+  ],
+  [
+   90.76,
+   92.02000000000001,
+   "and on *Christmas* Day,"
+  ],
+  [
+   92.04,
+   93.34,
+   "nineteen eighty-nine,"
+  ],
+  [
+   93.36,
+   94.66000000000001,
+   "he's *executed*."
+  ],
+  [
+   94.68,
+   97.14,
+   "Romania's own revolution institute counts"
+  ],
+  [
+   97.16,
+   99.38000000000001,
+   "more than eleven hundred *dead*."
+  ],
+  [
+   99.4,
+   100.34,
+   "The first thing the new"
+  ],
+  [
+   100.36,
+   103.62,
+   "leaders *cancelled* was *Decree* *770*."
+  ],
+  [
+   103.64,
+   104.82000000000001,
+   "That's number *four*."
+  ],
+  [
+   104.84,
+   106.02000000000001,
+   "Who's number three?"
+  ],
+  [
+   106.04,
+   107.29,
+   "Guess in the comments."
+  ]
+ ]
+}
