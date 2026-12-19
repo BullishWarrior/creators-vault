@@ -7,6 +7,8 @@ import {Hand, HandP, DOWN} from '../det/Hands';
 import {CamRig, useCanvasTex, key, ramp, V3} from '../det/util';
 import {Board} from './Hated';
 import {VIGS} from './Vignettes';
+import {Toon} from './Toon';
+import CHARS from './ceau_chars.json';
 import DATA from './ceau_data.json';
 
 const FPS = 30;
@@ -277,6 +279,20 @@ const Reveal: React.FC = () => {
   );
 };
 
+const CharCaption: React.FC<{t: number}> = ({t}) => {
+  const c = (CHARS as unknown as [number, number, string, string, string][]).find(([a, b]) => t >= a && t < b + 0.2);
+  if (!c) return null;
+  const k = Math.min(1, (t - c[0]) / 0.15);
+  return (
+    <div style={{position: 'absolute', left: 60, right: 60, top: 1010, opacity: k, transform: `translateY(${(1 - k) * 16}px)`}}>
+      <div style={{display: 'inline-block', background: 'rgba(10,10,16,.88)', border: `4px solid ${c[4]}`, borderRadius: 18, padding: '14px 24px', boxShadow: '0 6px 0 #000'}}>
+        <div style={{fontFamily: 'Arial Black, Arial, sans-serif', fontSize: 26, letterSpacing: 3, color: c[4], marginBottom: 4}}>{c[2]}</div>
+        <div style={{fontFamily: 'Arial, sans-serif', fontWeight: 800, fontSize: 44, color: '#fff', lineHeight: 1.12}}>“{c[3]}”</div>
+      </div>
+    </div>
+  );
+};
+
 export const CeauEp: React.FC<{audio?: string}> = ({audio}) => {
   const f = useCurrentFrame(); const {width, height} = useVideoConfig(); const t = f / FPS;
   const o = oMap(t);
@@ -297,18 +313,21 @@ export const CeauEp: React.FC<{audio?: string}> = ({audio}) => {
       <Sequence from={0} durationInFrames={sceneF}>
         <AbsoluteFill style={{filter: 'saturate(0.82) contrast(1.05)'}}>
           <ThreeCanvas width={width} height={height} shadows={false} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0}}>
+            <Toon>
             {vig ? (
               <CamRig t={t} pos={vc!.pos} look={vc!.look} fov={vc!.fov} roll={0}>{vig.hands?.(vu)}</CamRig>
             ) : (
               <CamRig t={t} pos={c.pos} look={c.look} fov={c.fov} roll={c.roll}><YourHands t={t} o={o} /></CamRig>
             )}
             {vig ? <vig.Scene u={vu} at={t} /> : <Bucharest t={t} o={o} />}
+            </Toon>
           </ThreeCanvas>
         </AbsoluteFill>
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%)'}} />
         {dip > 0 && <AbsoluteFill style={{background: '#000', opacity: dip}} />}
         <Cards f={f} />
         <InfoCards t={t} />
+        <CharCaption t={t} />
         {CEAU_SUBS.filter(([a]) => a < CEAU_SCENE_LEN).map(([a, b, txt], i) => <Sequence key={i} from={Math.round(a * FPS)} durationInFrames={Math.max(3, Math.round((b - a) * FPS))}><Subtitle text={txt} len={Math.max(3, Math.round((b - a) * FPS))} /></Sequence>)}
       </Sequence>
       <Sequence from={sceneF} durationInFrames={Math.round((CEAU_VOTE_AT - CEAU_SCENE_LEN) * FPS)}><AfterCards /></Sequence>

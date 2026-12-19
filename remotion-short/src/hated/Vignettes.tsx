@@ -2,6 +2,7 @@ import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {Person, Look} from '../det/Person';
 import {Hand, HandP} from '../det/Hands';
+import {Truck, Bus as BusModel} from './Vehicles';
 import {NameTag, useCanvasTex, key, ramp, V3} from '../det/util';
 
 type P3 = V3;
@@ -69,9 +70,7 @@ const Depot: Vig = {
       <B p={[-6, 2.5, -8]} s={[0.3, 5, 14]} c="#8a8478" /><B p={[0, 4.5, -14]} s={[16, 9, 0.3]} c="#8a8478" />
       {[0, 1, 2].map((x) => [0, 1, 2].map((y) => <Crate key={`${x}${y}`} p={[-4.3 + x * 0.7, y * 0.6, -5]} />))}
       {/* truck */}
-      <group position={[3.2, 0, -5.5]}><B p={[0, 1.5, 0]} s={[2.4, 2.4, 5.5]} c="#d8d4c8" /><B p={[0, 1.2, 3.5]} s={[2.3, 1.9, 1.6]} c="#2f5a7a" />
-        {[[-1.2, 2.2], [1.2, 2.2], [-1.2, -1.8], [1.2, -1.8]].map(([x, z], i) => <mesh key={i} position={[x, 0.45, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.45, 0.45, 0.3, 14]} /><meshStandardMaterial color="#1a1a1e" /></mesh>)}
-        <Lbl text="EXPORT" w={2.2} h={0.7} p={[-1.21, 2.0, 0]} rot={[0, -Math.PI / 2, 0]} size={120} /></group>
+      <group position={[2.0, 0, -7.5]} rotation={[0, Math.PI, 0]}><Truck label="EXPORT" /></group>
       {[0, 1, 2].map((k) => { const ph = ((at * 0.22 + k / 3) % 1); const x = -3.5 + ph * 5.8; const back = ph > 0.5;
         return <Person key={k} look={look(20 + k, {top: '#5a5240'})} pos={[x, 0, -4 + (k - 1) * 0.5]} rotY={Math.PI / 2} pose={{walk: at * 6 + k, walkAmt: 0.5, armL: [-1.1, 0, 0.1, -1.4], armR: [-1.1, 0, 0.1, -1.4]}} prop={!back ? <B p={[0, 0.5, 0.3]} s={[0.4, 0.4, 0.4]} c="#b88a4a" /> : undefined} />; })}
       {[0, 1, 2].map((k) => <Person key={`w${k}`} look={look(40 + k)} pos={[-3.5 + k * 1.1, 0, 0.5]} rotY={0.6} pose={{walkAmt: 0}} />)}
@@ -224,7 +223,7 @@ const Timisoara: Vig = {
         <hemisphereLight args={['#4a5a88', '#1a1c24', 0.8 + flash * 1.5]} /><pointLight position={[0, 3, -9]} intensity={flash * 600} distance={40} color="#fff2cf" />
         <Ground c="#3a3d48" />
         {/* the Securitate trucks: headlights */}
-        {[-3.5, 3.5].map((x) => <group key={x} position={[x, 0, -22]}><B p={[0, 1.2, 0]} s={[2.6, 2.4, 5]} c="#2a3a2a" />{[-0.8, 0.8].map((dx) => <mesh key={dx} position={[dx, 1.0, 2.55]}><sphereGeometry args={[0.2, 10, 8]} /><meshBasicMaterial color="#fffbe0" /></mesh>)}<spotLight position={[0, 1.1, 2.6]} angle={0.5} penumbra={0.5} intensity={900} distance={40} color="#fff6d8" target-position={[0, 1, 20]} /></group>)}
+        {[-3.5, 3.5].map((x) => <group key={x} position={[x, 0, -22]} rotation={[0, x < 0 ? 0.12 : -0.12, 0]}><Truck body="#3a4a38" cab="#2a3a2a" /><spotLight position={[0, 1.5, 4.3]} angle={0.5} penumbra={0.5} intensity={900} distance={40} color="#fff6d8" target-position={[0, 1, 20]} /></group>)}
         {Array.from({length: 30}, (_, i) => { const r = seeded(i + 200); const x = (r() - 0.5) * 11, z = -2.5 - r() * 9; return (
           <group key={i}><Person look={look(210 + i, {top: ['#2a2a30', '#3a3a42', '#32303a'][i % 3]})} pos={[x, 0, z]} rotY={Math.PI} pose={{headX: -0.05, lean: duck * 0.35 * (i % 3 ? 1 : 0.5), armL: i % 4 === 0 ? [-2.4, 0, 0.3, -0.6] : undefined}} />
             {i % 5 === 0 && <><pointLight position={[x + 0.3, 1.1, z - 0.3]} intensity={3} distance={3} color="#ffb060" /><mesh position={[x + 0.3, 1.0, z - 0.3]}><sphereGeometry args={[0.04, 6, 6]} /><meshBasicMaterial color="#ffd080" /></mesh></>}</group>); })}
@@ -241,9 +240,7 @@ const Buses: Vig = {
       <Fog c="#a2a8b5" n={14} f={80} />
       <hemisphereLight args={['#d6dcea', '#4a4540', 1.1]} /><directionalLight position={[8, 12, 6]} intensity={2.0} color="#ffe6c4" />
       <Ground />
-      {[-9, -17].map((z, bi) => <group key={z} position={[-3.8, 0, z]}><B p={[0, 1.7, 0]} s={[2.5, 2.7, 8]} c={bi ? '#c8c0a0' : '#b0a880'} />
-        {[-3, -1.5, 0, 1.5, 3].map((dz) => <B key={dz} p={[1.26, 2.1, dz]} s={[0.04, 0.8, 1.0]} c="#2a3446" />)}
-        {[-2.8, 2.8].map((dz) => [-1.25, 1.25].map((dx) => <mesh key={`${dz}${dx}`} position={[dx, 0.5, dz]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.5, 0.5, 0.3, 14]} /><meshStandardMaterial color="#1a1a1e" /></mesh>))}</group>)}
+      {[-9, -19].map((z, bi) => <group key={z} position={[-3.8, 0, z]}><BusModel body={bi ? '#c8c0a0' : '#b0a880'} /></group>)}
       {Array.from({length: 10}, (_, i) => { const ph = ((at * 0.16 + i / 10) % 1); return <Person key={i} look={look(240 + i)} pos={[-2.2 + ph * 4.2, 0, -8 + ph * 8 - (i % 2) * 1.0]} rotY={0.4} pose={{walk: at * 5 + i, walkAmt: 0.45}} />; })}
       <Person look={look(260, {top: '#26262c', hair: 'cap', height: 1.1})} pos={[-0.9, 0, -3.2]} rotY={1.0} pose={{armR: [-1.4, 0.3, 0.3, -0.3], talk: 0.5 + 0.3 * Math.abs(Math.sin(at * 6))}} />
     </>
