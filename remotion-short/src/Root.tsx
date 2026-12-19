@@ -12,6 +12,8 @@ import {CeauEp, CEAU_LEN} from './hated/Ceau';
 import {PovStill} from './hated/World';
 import {CastSheet} from './hated/Cast';
 import {Board, Reveal} from './hated/Hated';
+import {DennisProof} from './jd/Proof';
+import {JewelDirectorDay1, JD1_LEN} from './jd/Day1';
 import {EpisodeComp, SERIES, FPS} from './det/Episode';
 
 export const Root: React.FC = () => (
@@ -40,5 +42,7 @@ export const Root: React.FC = () => (
     <Composition id="hated-board0" component={() => <Board reveal={0} />} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="hated-board1" component={() => <Board reveal={1} />} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="hated-reveal" component={Reveal} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="jewel-director-day1" component={JewelDirectorDay1} durationInFrames={Math.round(JD1_LEN * 30)} fps={30} width={1080} height={1920} />
+    {[0, 1, 2, 3, 4, 5].map((v) => <Composition key={'dp' + v} id={`jd-proof${v}`} component={() => <DennisProof v={v} />} durationInFrames={1} fps={30} width={1080} height={1920} />)}
   </>
 );

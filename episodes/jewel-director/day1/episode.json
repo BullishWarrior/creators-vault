@@ -1,0 +1,57 @@
+{
+  "day": 1,
+  "duration_seconds": 70,
+  "character": {
+    "name": "Dennis",
+    "age": 48,
+    "build": "stocky, sloping shoulders",
+    "face": "long nose, heavy brows, tired hazel eyes, salt-and-pepper stubble",
+    "hair": "receding brown with grey temples",
+    "costume": "charcoal coat, wine waistcoat, ivory shirt, gold D pin, straight trousers, brown lace-ups",
+    "disguise": "black knitted robber mask with eye holes",
+    "height_cm": 178,
+    "head_cm": 24,
+    "hip_cm": 92,
+    "knee_cm": 51,
+    "shoulder_width_cm": 49
+  },
+  "plot": {
+    "location": "your house",
+    "theft": "a tray of jewels",
+    "ordeal": "the room that repeats every lie",
+    "private_answer": [
+      "UNDER",
+      "THE",
+      "OLD",
+      "BLUE",
+      "SOFA"
+    ],
+    "reveal_order_this_episode": [
+      1
+    ],
+    "vote": {
+      "A": "the mirror room",
+      "B": "the endless lift"
+    }
+  },
+  "opening_state": {
+    "masked": true,
+    "known_slots": []
+  },
+  "events_seconds": {
+    "mask_pull": 6.1,
+    "mask_clear": 7.0,
+    "challenge_start": 8.67,
+    "word_reveals": [
+      64.22
+    ]
+  },
+  "closing_state": {
+    "masked": false,
+    "mask_location": "table left in lounge",
+    "known_slots": [
+      1
+    ],
+    "winning_vote": null
+  }
+}
