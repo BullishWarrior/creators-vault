@@ -1,0 +1,23 @@
+{
+  "day": 1,
+  "duration_seconds": 68,
+  "character": {
+    "name": "Dennis", "age": 48, "build": "stocky, sloping shoulders",
+    "face": "long nose, heavy brows, tired hazel eyes, salt-and-pepper stubble",
+    "hair": "receding brown with grey temples",
+    "costume": "open charcoal coat over burgundy Christmas jumper with gold D",
+    "disguise": "black knitted robber mask with eye holes"
+  },
+  "plot": {
+    "location": "your house", "theft": "a tray of jewels",
+    "challenge": "a talking safe awards a word for each lie",
+    "accomplice": "pocket parrot in a matching jumper",
+    "private_answer": ["UNDER","THE","OLD","BLUE","SOFA"],
+    "reveal_order_this_episode": [1,2,4],
+    "decoys": ["blue clock","blue vase"],
+    "vote": {"A":"play parrot recordings","B":"safe asks a question"}
+  },
+  "opening_state": {"masked":true,"known_slots":[]},
+  "events_seconds": {"mask_pull":4,"mask_clear":7,"challenge_start":8,"word_reveals":[29,38,48]},
+  "closing_state": {"masked":false,"mask_location":"table left","known_slots":[1,2,4],"winning_vote":null}
+}
