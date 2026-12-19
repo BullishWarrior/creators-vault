@@ -6,6 +6,7 @@ import {Person, Look} from '../det/Person';
 import {Hand, HandP, DOWN} from '../det/Hands';
 import {CamRig, useCanvasTex, key, ramp, V3} from '../det/util';
 import {Board} from './Hated';
+import {VIGS} from './Vignettes';
 import DATA from './ceau_data.json';
 
 const FPS = 30;
@@ -281,17 +282,31 @@ export const CeauEp: React.FC<{audio?: string}> = ({audio}) => {
   const o = oMap(t);
   const c = cam(o, t);
   const sceneF = Math.round(CEAU_SCENE_LEN * FPS);
+  let vig: (typeof VIGS)[string][number] | null = null; let vu = 0; let dip = 0;
+  for (const [k, w] of Object.entries(TT.cards as Record<string, number[]>)) {
+    if (t >= w[0] && t < w[1] && VIGS[k]) {
+      const n = VIGS[k].length; const idx = Math.min(n - 1, Math.floor(((t - w[0]) / (w[1] - w[0])) * n));
+      const a = w[0] + (idx * (w[1] - w[0])) / n, b = w[0] + ((idx + 1) * (w[1] - w[0])) / n;
+      vig = VIGS[k][idx]; vu = t - a; dip = Math.max(0, 1 - Math.min(t - a, b - t) / 0.25);
+    }
+  }
+  const vc = vig ? vig.cam(vu) : null;
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {audio && <Audio src={staticFile(audio)} />}
       <Sequence from={0} durationInFrames={sceneF}>
         <AbsoluteFill style={{filter: 'saturate(0.82) contrast(1.05)'}}>
           <ThreeCanvas width={width} height={height} shadows={false} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0}}>
-            <CamRig t={t} pos={c.pos} look={c.look} fov={c.fov} roll={c.roll}><YourHands t={t} o={o} /></CamRig>
-            <Bucharest t={t} o={o} />
+            {vig ? (
+              <CamRig t={t} pos={vc!.pos} look={vc!.look} fov={vc!.fov} roll={0}>{vig.hands?.(vu)}</CamRig>
+            ) : (
+              <CamRig t={t} pos={c.pos} look={c.look} fov={c.fov} roll={c.roll}><YourHands t={t} o={o} /></CamRig>
+            )}
+            {vig ? <vig.Scene u={vu} at={t} /> : <Bucharest t={t} o={o} />}
           </ThreeCanvas>
         </AbsoluteFill>
         <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%)'}} />
+        {dip > 0 && <AbsoluteFill style={{background: '#000', opacity: dip}} />}
         <Cards f={f} />
         <InfoCards t={t} />
         {CEAU_SUBS.filter(([a]) => a < CEAU_SCENE_LEN).map(([a, b, txt], i) => <Sequence key={i} from={Math.round(a * FPS)} durationInFrames={Math.max(3, Math.round((b - a) * FPS))}><Subtitle text={txt} len={Math.max(3, Math.round((b - a) * FPS))} /></Sequence>)}
