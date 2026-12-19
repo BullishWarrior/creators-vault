@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import {V3} from '../det/util';
 import {Face, Pose, Arm, REST} from './Char';
 
-export type Look2 = {skin: string; skinD: string; hair: string; shirt: string; shirt2: string; pants: string; lips: string; beanie?: string; glasses?: boolean; curls?: boolean; hairStyle?: 'cap' | 'curly' | 'puffs' | 'balding'; top?: 'hoodie' | 'dress' | 'coat' | 'tee'; nose?: number; socks?: string; jowls?: boolean; stubble?: string; bags?: boolean; lines?: boolean; goldTooth?: boolean; chain?: boolean; watch?: boolean; stripe?: string; pompom?: boolean; browT?: number; hatUp?: number; mouthY?: number};
+export type Look2 = {skin: string; skinD: string; hair: string; shirt: string; shirt2: string; pants: string; lips: string; beanie?: string; glasses?: boolean; curls?: boolean; hairStyle?: 'cap' | 'curly' | 'puffs' | 'balding'; top?: 'hoodie' | 'dress' | 'coat' | 'tee' | 'open'; nose?: number; socks?: string; jowls?: boolean; stubble?: string; bags?: boolean; lines?: boolean; goldTooth?: boolean; chain?: boolean; watch?: boolean; stripe?: string; pompom?: boolean; browT?: number; hatUp?: number; mouthY?: number; temple?: string; hairK?: number; iris?: string; noseLen?: number; bulk?: number; noBlush?: boolean; chest?: React.ReactNode};
 export const MAYA2: Look2 = {skin: '#b0714a', skinD: '#935a38', hair: '#1a110c', shirt: '#7b5cff', shirt2: '#e9e3ff', pants: '#2b2b3a', lips: '#8e4a4a', beanie: '#ffc83d', glasses: true, curls: true};
 
 const mix = (a: string, b: string, t: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t))).getHexString();
@@ -31,14 +31,14 @@ const useHead = () => useMemo(() => {
   g.computeVertexNormals(); return g;
 }, []);
 
-const Eye2: React.FC<{x: number; f: Face; skin: string; lid: number}> = ({x, f, skin, lid}) => {
+const Eye2: React.FC<{x: number; f: Face; skin: string; lid: number; iris?: string}> = ({x, f, skin, lid, iris = '#3d2416'}) => {
   const R = 0.25 * f.bulge;
   const top = -1.5 + lid * 1.55, bot = 1.35 - Math.max(0, f.smile) * 0.25; // upper / lower lid angles
   return (
     <group position={[x, 0.2, 0.8]} rotation={[0, x * 0.35, 0]}>
       <mesh scale={[1, 1.08, 0.85]}><sphereGeometry args={[R, 32, 24]} /><M c="#fbfbf8" r={0.25} /></mesh>
       <group position={[f.lx * 0.09, f.ly * 0.09, R * 0.87]}>
-        <mesh scale={[1, 1, 0.4]}><circleGeometry args={[0.13 * f.pupil + 0.04, 32]} /><meshStandardMaterial color="#3d2416" roughness={0.3} /></mesh>
+        <mesh scale={[1, 1, 0.4]}><circleGeometry args={[0.13 * f.pupil + 0.04, 32]} /><meshStandardMaterial color={iris} roughness={0.3} /></mesh>
         <mesh position={[0, 0, 0.005]}><circleGeometry args={[0.07 * f.pupil + 0.02, 24]} /><meshBasicMaterial color="#0c0806" /></mesh>
         <mesh position={[0.04, 0.045, 0.01]}><circleGeometry args={[0.026, 12]} /><meshBasicMaterial color="#fff" /></mesh>
       </group>
@@ -71,8 +71,9 @@ export const Hero2: React.FC<{face: Face; headRot?: V3; pose?: Pose; look: Look2
   const lid = Math.max(0, Math.min(1, f.lid));
   const sx = shake ? Math.sin(t * 90) * shake : 0, sy = shake ? Math.cos(t * 77) * shake : 0;
   const torso = useMemo(() => new THREE.LatheGeometry([[0.0, -0.78], [0.66, -0.78], [0.72, -0.5], [0.74, -0.1], [0.8, 0.35], [0.72, 0.62], [0.42, 0.78], [0.0, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 40), []);
+  const coatShell = useMemo(() => new THREE.LatheGeometry([[0.66, -0.78], [0.72, -0.5], [0.74, -0.1], [0.8, 0.35], [0.72, 0.62], [0.46, 0.8]].map(([x, y]) => new THREE.Vector2(x, y)), 40, 0.62, Math.PI * 2 - 1.24), []);
   const arm = (side: 1 | -1, a: Arm) => (
-    <group position={[side * 0.86, -1.42, 0]} rotation={[a.sh[0], a.sh[1], a.sh[2] * side]}>
+    <group position={[side * 0.86 * (look.bulk ?? 1), -1.42 - ((look.bulk ?? 1) - 1) * 0.6, 0]} rotation={[a.sh[0], a.sh[1], a.sh[2] * side]}>
       <mesh><sphereGeometry args={[0.22, 24, 18]} /><M c={look.shirt} r={0.85} stripe={look.stripe} /></mesh>
       <mesh position={[0, -0.42, 0]}><capsuleGeometry args={[0.215, 0.6, 8, 20]} /><M c={look.shirt} r={0.85} stripe={look.stripe} /></mesh>
       <group position={[0, -0.85, 0]} rotation={[a.el, 0, 0]}>
@@ -110,15 +111,15 @@ export const Hero2: React.FC<{face: Face; headRot?: V3; pose?: Pose; look: Look2
           <mesh position={[s * 0.03, 0, 0.06]} scale={[0.25, 0.6, 0.4]}><sphereGeometry args={[0.22, 16, 12]} /><M c={mix(look.skinD, '#000', 0.25)} /></mesh>
         </group>)}
         {/* nose: bridge + rounded bulb + nostril wings */}
-        <group position={[0, -0.1 + ((look.nose ?? 1) - 1) * 0.16, 0.95]} scale={look.nose ?? 1}><group position={[0, 0.1, -0.95]}>
+        <group position={[0, -0.1 + ((look.nose ?? 1) - 1) * 0.16, 0.95]} scale={[look.nose ?? 1, (look.nose ?? 1) * (1 + ((look.noseLen ?? 1) - 1) * 0.5), (look.nose ?? 1) * (look.noseLen ?? 1)]}><group position={[0, 0.1, -0.95]}>
         <mesh position={[0, 0.02, 0.98]} rotation={[0.25, 0, 0]} scale={[0.55, 1, 0.55]}><capsuleGeometry args={[0.1, 0.18, 8, 16]} /><M c={skin} /></mesh>
         <mesh position={[0, -0.12, 1.06]}><sphereGeometry args={[0.15, 28, 20]} /><M c={mix(skin, '#c0504a', 0.12)} /></mesh>
         {[-1, 1].map((s) => <mesh key={s} position={[s * 0.12, -0.16, 1.0]}><sphereGeometry args={[0.075, 16, 12]} /><M c={skin} /></mesh>)}
         </group></group>
         {tears > 0 && [-1, 1].map((s) => [0, 1].map((k) => { const ph = (t * 1.3 + k * 0.5 + (s > 0 ? 0.25 : 0)) % 1; return <mesh key={`${s}${k}`} position={[s * (0.5 + ph * 0.08), -0.02 - ph * 0.9, 0.92 - ph * 0.15]} scale={[tears * 0.8, tears * 1.1, tears * 0.8]}><sphereGeometry args={[0.07, 14, 10]} /><M c="#8fd8ff" /></mesh>; }))}
         {/* cheeks blush */}
-        {[-1, 1].map((s) => <mesh key={s} position={[s * 0.52, -0.22, 0.86]} rotation={[0, s * 0.55, 0]}><circleGeometry args={[0.15, 24]} /><meshBasicMaterial color="#ff7a7a" transparent opacity={0.18 + Math.max(0, f.smile) * 0.12} depthWrite={false} /></mesh>)}
-        <Eye2 x={-0.36} f={f} skin={skin} lid={lid} /><Eye2 x={0.36} f={f} skin={skin} lid={lid} />
+        {!look.noBlush && [-1, 1].map((s) => <mesh key={s} position={[s * 0.52, -0.22, 0.86]} rotation={[0, s * 0.55, 0]}><circleGeometry args={[0.15, 24]} /><meshBasicMaterial color="#ff7a7a" transparent opacity={0.18 + Math.max(0, f.smile) * 0.12} depthWrite={false} /></mesh>)}
+        <Eye2 x={-0.36} f={f} skin={skin} lid={lid} iris={look.iris} /><Eye2 x={0.36} f={f} skin={skin} lid={lid} iris={look.iris} />
         {look.glasses && <group position={[0, 0.2, 1.0]}>
           {[-1, 1].map((s) => <mesh key={s} position={[s * 0.37, 0, 0]} scale={[1, 0.92, 1]}><torusGeometry args={[0.28, 0.032, 12, 40]} /><M c="#15100d" r={0.3} /></mesh>)}
           <mesh position={[0, 0.03, 0.02]} rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[0.02, 0.14, 4, 8]} /><M c="#15100d" r={0.3} /></mesh>
@@ -155,8 +156,9 @@ export const Hero2: React.FC<{face: Face; headRot?: V3; pose?: Pose; look: Look2
           {[-1, 1].map((s) => <mesh key={s} position={[s * 0.82, 0.95, -0.2]}><icosahedronGeometry args={[0.42, 3]} /><M c={look.hair} r={0.9} /></mesh>)}
         </> : look.hairStyle === 'balding' ? <>
           {[-1, 1].map((s) => <mesh key={s} position={[s * 0.86, 0.25, -0.25]} scale={[0.35, 0.6, 0.8]}><sphereGeometry args={[0.6, 24, 16]} /><M c={look.hair} r={0.9} /></mesh>)}
+          {look.temple && [-1, 1].map((s) => <mesh key={s} position={[s * 0.93, 0.12, 0.12]} scale={[0.25, 0.42, 0.35]}><sphereGeometry args={[0.6, 20, 14]} /><M c={look.temple!} r={0.9} /></mesh>)}
           <mesh position={[0, 0.3, -0.6]} scale={[1, 0.6, 0.5]}><sphereGeometry args={[0.85, 24, 16]} /><M c={look.hair} r={0.9} /></mesh>
-          {[-0.2, 0, 0.2].map((x, i) => <mesh key={i} position={[x, 1.08, 0.1]} rotation={[0.3, 0, x]} scale={[0.8, 0.3, 1.4]}><sphereGeometry args={[0.12, 12, 8]} /><M c={look.hair} r={0.9} /></mesh>)}
+          {[-0.2, 0, 0.2].map((x, i) => <mesh key={i} position={[x, 1.08 + ((look.hairK ?? 1) - 1) * 0.12, 0.1]} rotation={[0.3 - ((look.hairK ?? 1) - 1) * 0.8, 0, x * (look.hairK ?? 1)]} scale={[0.8, 0.3 * (look.hairK ?? 1), 1.4]}><sphereGeometry args={[0.12, 12, 8]} /><M c={look.hair} r={0.9} /></mesh>)}
         </> : <>
           <mesh position={[0, 0.14, -0.05]} rotation={[-0.3, 0, 0]} scale={1.06}><sphereGeometry args={[1, 48, 24, 0, Math.PI * 2, 0, 1.3]} /><M c={look.hair} r={0.7} /></mesh>
           {[-0.45, -0.15, 0.15, 0.45].map((x, i) => <mesh key={i} position={[x, 0.86, 0.5]} rotation={[0.9, 0, -x * 0.6]} scale={[1, 1.5, 0.7]}><sphereGeometry args={[0.2, 18, 14]} /><M c={look.hair} r={0.7} /></mesh>)}
@@ -166,7 +168,8 @@ export const Hero2: React.FC<{face: Face; headRot?: V3; pose?: Pose; look: Look2
       {/* neck */}
       <mesh position={[0, -1.12, 0]}><cylinderGeometry args={[0.28, 0.33, 0.5, 24]} /><M c={look.skinD} /></mesh>
       <group rotation={[pose.lean ?? 0, 0, 0]}>
-        <mesh geometry={torso} position={[0, -2.08, 0]} scale={[1, 1, 0.66]}><M c={look.shirt} r={0.85} stripe={look.stripe} /></mesh>
+        <mesh geometry={torso} position={[0, -2.08, 0]} scale={[look.bulk ?? 1, 1, 0.66 * (1 + ((look.bulk ?? 1) - 1) * 0.6)]}><M c={look.top === 'open' ? look.shirt2 : look.shirt} r={0.85} stripe={look.stripe} /></mesh>
+        {look.top === 'open' && <mesh geometry={coatShell} position={[0, -2.08, 0]} scale={[(look.bulk ?? 1) * 1.05, 1.01, 0.66 * (1 + ((look.bulk ?? 1) - 1) * 0.6) * 1.08]}><M c={look.shirt} r={0.85} ds /></mesh>}
         {((look.top ?? 'hoodie') === 'hoodie' || look.top === 'tee') && <>
         {look.top !== 'tee' && <>
         <mesh position={[0, -1.32, -0.12]} rotation={[Math.PI / 2 - 0.25, 0, 0]} scale={[1, 0.8, 1]}><torusGeometry args={[0.42, 0.14, 14, 40]} /><M c={look.shirt} r={0.85} stripe={look.stripe} /></mesh>
@@ -201,6 +204,19 @@ export const Hero2: React.FC<{face: Face; headRot?: V3; pose?: Pose; look: Look2
           <mesh position={[-0.42, -2.3, 0.52]}><boxGeometry args={[0.32, 0.05, 0.04]} /><M c={mix(look.shirt, '#000', 0.2)} /></mesh>
           <mesh position={[0, -3.25, 0]} scale={[1, 1, 0.68]}><cylinderGeometry args={[0.72, 0.8, 0.9, 40]} /><M c={look.shirt} /></mesh>
           {[-1, 1].map((s) => <mesh key={s} position={[s * 0.32, -3.95, 0]}><capsuleGeometry args={[0.28, 0.5, 8, 20]} /><M c={look.pants} r={0.85} /></mesh>)}
+        </>}
+        {look.top === 'open' && <>
+          <mesh position={[0, -1.33, 0.02]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.75, 1]}><torusGeometry args={[0.34, 0.08, 10, 32]} /><M c={mix(look.shirt2, '#000', 0.2)} /></mesh>
+          {/* coat collar turned up at the back */}
+          <mesh position={[0, -1.3, -0.12]} rotation={[Math.PI / 2 - 0.3, 0, 0]} scale={[(look.bulk ?? 1) * 1.1, 0.85, 1]}><torusGeometry args={[0.45, 0.11, 10, 36, Math.PI * 1.4]} /><M c={mix(look.shirt, '#000', 0.1)} /></mesh>
+          {look.chest}
+          <mesh position={[0, -3.0, 0]} scale={[(look.bulk ?? 1) * 0.95, 1, 0.62]}><cylinderGeometry args={[0.7, 0.7, 0.3, 32]} /><M c={mix(look.shirt2, '#000', 0.2)} /></mesh>
+          <mesh position={[0, -3.3, 0]} scale={[look.bulk ?? 1, 1, 0.68]}><cylinderGeometry args={[0.8, 0.86, 0.9, 40, 1, true, 0.62, Math.PI * 2 - 1.24]} /><M c={look.shirt} ds /></mesh>
+          <mesh position={[0, -3.3, 0]} scale={[(look.bulk ?? 1) * 0.9, 1, 0.6]}><cylinderGeometry args={[0.74, 0.74, 0.9, 32]} /><M c={look.pants} /></mesh>
+          {[-1, 1].map((s) => <group key={s} position={[s * 0.32, -3.95, 0]}>
+            <mesh><capsuleGeometry args={[0.28, 0.5, 8, 20]} /><M c={look.pants} r={0.85} /></mesh>
+            <mesh position={[0, -0.55, 0.14]} scale={[1, 0.55, 1.6]}><sphereGeometry args={[0.26, 20, 12]} /><M c="#18120f" /></mesh>
+          </group>)}
         </>}
         {look.chain && <group>
           {[...Array(26)].map((_, i) => { const a = -1.5 + (i / 25) * 3.0; return <mesh key={i} position={[Math.sin(a) * 0.5, -1.38 - (1 - Math.cos(a)) * -0.05 - Math.cos(a) * 0.34, 0.18 + Math.cos(a) * 0.38]} rotation={[0, a, i % 2 ? 0 : Math.PI / 2]}><torusGeometry args={[0.045, 0.018, 6, 12]} /><M c="#f2c23a" /></mesh>; })}

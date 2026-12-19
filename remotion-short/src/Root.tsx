@@ -5,6 +5,7 @@ import {FlatAwake} from './clips/Flat';
 import {MayaTest} from './bf/MayaTest';
 import {CastTest} from './lol/CastTest';
 import {LaughEpidemic, LAUGH_LEN} from './lol/Laugh';
+import {JewelDay1, JEWEL_LEN} from './jewel/Jewel';
 import {BartIntro} from './lol/BartIntro';
 import {BrainFreeze, BF_LEN} from './bf/BrainFreeze';
 import {CeauEp, CEAU_LEN} from './hated/Ceau';
@@ -32,6 +33,7 @@ export const Root: React.FC = () => (
     <Composition id="cast-test" component={CastTest} durationInFrames={60} fps={30} width={1080} height={1920} />
     <Composition id="laugh" component={LaughEpidemic} durationInFrames={Math.round(LAUGH_LEN * 30)} fps={30} width={1080} height={1920} />
     <Composition id="bart-intro" component={BartIntro} durationInFrames={180} fps={30} width={1080} height={1920} />
+    <Composition id="jewel-day1" component={JewelDay1} durationInFrames={Math.round(JEWEL_LEN * 30)} fps={30} width={1080} height={1920} />
     <Composition id="clip-flat" component={FlatAwake} durationInFrames={180} fps={30} width={1080} height={1920} />
     <Composition id="hated-pov" component={PovStill} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-cast" component={CastSheet} durationInFrames={30} fps={30} width={2400} height={1350} />

@@ -1,23 +1,100 @@
 {
   "day": 1,
-  "duration_seconds": 68,
+  "duration_seconds": 70.0,
   "character": {
-    "name": "Dennis", "age": 48, "build": "stocky, sloping shoulders",
+    "name": "Dennis",
+    "age": 48,
+    "build": "stocky, sloping shoulders",
     "face": "long nose, heavy brows, tired hazel eyes, salt-and-pepper stubble",
     "hair": "receding brown with grey temples",
     "costume": "open charcoal coat over burgundy Christmas jumper with gold D",
     "disguise": "black knitted robber mask with eye holes"
   },
   "plot": {
-    "location": "your house", "theft": "a tray of jewels",
+    "location": "your house",
+    "theft": "a tray of jewels",
     "challenge": "a talking safe awards a word for each lie",
     "accomplice": "pocket parrot in a matching jumper",
-    "private_answer": ["UNDER","THE","OLD","BLUE","SOFA"],
-    "reveal_order_this_episode": [1,2,4],
-    "decoys": ["blue clock","blue vase"],
-    "vote": {"A":"play parrot recordings","B":"safe asks a question"}
+    "private_answer": [
+      "UNDER",
+      "THE",
+      "OLD",
+      "BLUE",
+      "SOFA"
+    ],
+    "reveal_order_this_episode": [
+      1,
+      2,
+      4
+    ],
+    "decoys": [
+      "blue clock",
+      "blue vase"
+    ],
+    "vote": {
+      "A": "play parrot recordings",
+      "B": "safe asks a question"
+    }
   },
-  "opening_state": {"masked":true,"known_slots":[]},
-  "events_seconds": {"mask_pull":4,"mask_clear":7,"challenge_start":8,"word_reveals":[29,38,48]},
-  "closing_state": {"masked":false,"mask_location":"table left","known_slots":[1,2,4],"winning_vote":null}
+  "opening_state": {
+    "masked": true,
+    "known_slots": []
+  },
+  "events_seconds": {
+    "mask_pull": 4,
+    "mask_clear": 7,
+    "challenge_start": 8,
+    "word_reveals": [
+      29,
+      38,
+      48
+    ]
+  },
+  "closing_state": {
+    "masked": false,
+    "mask_location": "table left",
+    "known_slots": [
+      1,
+      2,
+      4
+    ],
+    "known_words": {
+      "1": "UNDER",
+      "2": "THE",
+      "4": "BLUE"
+    },
+    "decoys_shown": [
+      "blue clock",
+      "blue vase",
+      "old blue sofa"
+    ],
+    "parrot": "on Dennis left shoulder",
+    "winning_vote": null
+  },
+  "production": {
+    "title": "The empty velvet box",
+    "composition": "jewel-day1 (src/jewel/Jewel.tsx)",
+    "audio": "audio/make_jewel.py -> public/audio/jewel1.wav",
+    "voices": {
+      "narrator": "George (ElevenLabs JBFqnCBsd6RMkjVDRZzb)",
+      "dennis": "Callum (N2lVS1w4EtoT3dr4eOWO)",
+      "parrot": "Molly Cool pitched +3.5 st (3bUrWTGKpFFyKPbUmLBj)",
+      "safe": "Daniel pitched down + metal comb (onwK4e9ZLuTAKqWW03F9)"
+    },
+    "events_actual_seconds": {
+      "mask_pull": 5.55,
+      "mask_clear": 6.85,
+      "challenge_start": 8.25,
+      "listen_silence": [
+        11.35,
+        13.5
+      ],
+      "word_reveals": [
+        30.38,
+        41.18,
+        51.83
+      ],
+      "vote": 62.4
+    }
+  }
 }
