@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
+import {LastHours, PhoneChat, Collapse, Archival, Cutout} from './clips/Clips';
 import {CeauEp, CEAU_LEN} from './hated/Ceau';
 import {PovStill} from './hated/World';
 import {CastSheet} from './hated/Cast';
@@ -12,6 +13,11 @@ export const Root: React.FC = () => (
       <Composition key={e.n} id={`detention-ep${e.n}`} component={() => <EpisodeComp e={e} />} durationInFrames={Math.round(e.length * FPS)} fps={FPS} width={1080} height={1920} />
     ))}
     <Composition id="hated-ceausescu" component={() => <CeauEp />} durationInFrames={Math.round(CEAU_LEN * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="clip-lasthours" component={LastHours} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-phone" component={PhoneChat} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-collapse" component={Collapse} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-archival" component={Archival} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-cutout" component={Cutout} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-pov" component={PovStill} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-cast" component={CastSheet} durationInFrames={30} fps={30} width={2400} height={1350} />
     <Composition id="hated-board0" component={() => <Board reveal={0} />} durationInFrames={90} fps={30} width={1080} height={1920} />
