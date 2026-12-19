@@ -7,6 +7,7 @@ const PAPER = '#f3e6c8';
 type Ruler = {rank: number; name: string; era: string; hook: string; skin: string; robe: string; hat: 'crown' | 'laurel' | 'fur'; beard: boolean};
 export const RULERS: Ruler[] = [
   {rank: 5, name: 'KING LEOPOLD II', era: 'Belgium, 1865–1909', hook: 'Ran the Congo as his private estate.', skin: '#f0c8a0', robe: '#7a1f2b', hat: 'crown', beard: true},
+  {rank: 4, name: 'CEAUȘESCU', era: 'Romania, 1965–1989', hook: 'Booed by his own crowd.', skin: '#eab795', robe: '#3b4350', hat: 'fur', beard: false},
 ];
 
 const Face: React.FC<{r: Ruler; scale?: number; mad?: number}> = ({r, scale = 1, mad = 0}) => (
@@ -54,7 +55,7 @@ const Slot: React.FC<{rank: number; revealed?: Ruler; active?: boolean; y: numbe
   </div>
 );
 
-export const Board: React.FC<{reveal?: number}> = ({reveal = 0}) => (
+export const Board: React.FC<{reveal?: number; ranks?: number[]; guess?: number}> = ({reveal = 0, ranks = reveal ? [5] : [], guess}) => (
   <AbsoluteFill style={{background: PAPER}}>
     <AbsoluteFill style={{backgroundImage: `radial-gradient(${INK}14 2px, transparent 2px)`, backgroundSize: '28px 28px'}} />
     <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', fontFamily: 'Impact, Anton, sans-serif', color: INK}}>
@@ -62,7 +63,7 @@ export const Board: React.FC<{reveal?: number}> = ({reveal = 0}) => (
       <div style={{fontSize: 118, lineHeight: 1}}>MOST HATED</div>
       <div style={{fontSize: 118, lineHeight: 1, color: '#c3262e'}}>RULERS</div>
     </div>
-    {[5, 4, 3, 2, 1].map((rk, i) => <Slot key={rk} rank={rk} y={560 + i * 235} active={rk === 5 - reveal} revealed={reveal > 5 - rk ? RULERS.find((r) => r.rank === rk) : undefined} />)}
+    {[5, 4, 3, 2, 1].map((rk, i) => <Slot key={rk} rank={rk} y={560 + i * 235} active={rk === guess} revealed={ranks.includes(rk) ? RULERS.find((r) => r.rank === rk) : undefined} />)}
   </AbsoluteFill>
 );
 

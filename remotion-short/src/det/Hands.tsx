@@ -8,7 +8,7 @@ export type HandP = [number, number, number, number, number, number, number];
 const SKIN = '#7a4a2e';
 const SLEEVE = '#22305a';
 
-const Finger: React.FC<{x: number; len: number; curl: number; spread: number}> = ({x, len, curl, spread}) => (
+const Finger: React.FC<{x: number; len: number; curl: number; spread: number; SKIN?: string}> = ({x, len, curl, spread, SKIN = '#7a4a2e'}) => (
   <group position={[x, 0, -0.075]} rotation={[-curl * 1.2, spread, 0]}>
     <mesh position={[0, 0, -len * 0.5]} rotation={[Math.PI / 2, 0, 0]} castShadow>
       <capsuleGeometry args={[0.0175, len, 6, 10]} /><meshStandardMaterial color={SKIN} roughness={0.55} />
@@ -22,7 +22,7 @@ const Finger: React.FC<{x: number; len: number; curl: number; spread: number}> =
   </group>
 );
 
-export const Hand: React.FC<{side: 1 | -1; p: HandP}> = ({side, p}) => {
+export const Hand: React.FC<{side: 1 | -1; p: HandP; skin?: string; sleeve?: string}> = ({side, p, skin: SKIN = '#7a4a2e', sleeve: SLEEVE = '#22305a'}) => {
   const [x, y, z, pitch, yaw, roll, curl] = p;
   return (
     <group position={[x * side, y, z]} rotation={[pitch, yaw * side, roll * side]}>
@@ -39,10 +39,10 @@ export const Hand: React.FC<{side: 1 | -1; p: HandP}> = ({side, p}) => {
       <RoundedBox args={[0.15, 0.05, 0.13]} radius={0.024} smoothness={4} position={[0, 0, -0.02]} castShadow>
         <meshStandardMaterial color={SKIN} roughness={0.55} />
       </RoundedBox>
-      <Finger x={-0.051 * side} len={0.046} curl={curl} spread={0.05 * side} />
-      <Finger x={-0.017 * side} len={0.05} curl={curl * 0.95} spread={0.015 * side} />
-      <Finger x={0.017 * side} len={0.046} curl={curl * 0.92} spread={-0.02 * side} />
-      <Finger x={0.05 * side} len={0.036} curl={curl * 0.88} spread={-0.07 * side} />
+      <Finger x={-0.051 * side} len={0.046} curl={curl} spread={0.05 * side} SKIN={SKIN} />
+      <Finger x={-0.017 * side} len={0.05} curl={curl * 0.95} spread={0.015 * side} SKIN={SKIN} />
+      <Finger x={0.017 * side} len={0.046} curl={curl * 0.92} spread={-0.02 * side} SKIN={SKIN} />
+      <Finger x={0.05 * side} len={0.036} curl={curl * 0.88} spread={-0.07 * side} SKIN={SKIN} />
       {/* thumb on the inner side */}
       <group position={[-0.072 * side, -0.008, 0.01]} rotation={[-curl * 0.4, (0.6 + curl * 0.5) * side, 0]}>
         <mesh position={[0, 0, -0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
