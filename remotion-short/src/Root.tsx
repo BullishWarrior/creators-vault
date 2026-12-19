@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {LastHours, PhoneChat, Collapse, Archival, Cutout, Brain3am, DollarSecond, Landlord} from './clips/Clips';
 import {FlatAwake} from './clips/Flat';
+import {MayaTest} from './bf/MayaTest';
 import {BrainFreeze, BF_LEN} from './bf/BrainFreeze';
 import {CeauEp, CEAU_LEN} from './hated/Ceau';
 import {PovStill} from './hated/World';
@@ -24,6 +25,7 @@ export const Root: React.FC = () => (
     <Composition id="clip-dollar" component={DollarSecond} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="clip-landlord" component={Landlord} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="brainfreeze" component={BrainFreeze} durationInFrames={Math.round(BF_LEN * 30)} fps={30} width={1080} height={1920} />
+    <Composition id="maya-test" component={MayaTest} durationInFrames={180} fps={30} width={1080} height={1920} />
     <Composition id="clip-flat" component={FlatAwake} durationInFrames={180} fps={30} width={1080} height={1920} />
     <Composition id="hated-pov" component={PovStill} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-cast" component={CastSheet} durationInFrames={30} fps={30} width={2400} height={1350} />

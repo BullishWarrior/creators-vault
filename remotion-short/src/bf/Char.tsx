@@ -8,7 +8,9 @@ export type Arm = {sh: [number, number, number]; el: number};
 export type Pose = {armL: Arm; armR: Arm; lean?: number};
 export const REST: Pose = {armL: {sh: [0.1, 0, 0.22], el: -0.25}, armR: {sh: [0.1, 0, -0.22], el: -0.25}};
 
-const SKIN = '#f6a869', SKIN_D = '#dc8a52', HAIR = '#2a1a12', SHIRT = '#f0693a';
+const D_SKIN = '#f6a869', D_SKIN_D = '#dc8a52', D_HAIR = '#2a1a12', D_SHIRT = '#f0693a';
+export type Look = {skin: string; skinD: string; hair: string; shirt: string; pants: string; beanie?: string; glasses?: boolean};
+export const MAYA: Look = {skin: '#a8683f', skinD: '#8a4f2e', hair: '#1c120d', shirt: '#7b5cff', pants: '#2b2b3a', beanie: '#ffc83d', glasses: true};
 const mix = (a: string, b: string, t: number) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t))).getHexString();
 
 const Eye: React.FC<{x: number; f: Face; skin: string; lidV: number; ghost: number}> = ({x, f, skin, lidV, ghost}) => {
@@ -24,8 +26,9 @@ const Eye: React.FC<{x: number; f: Face; skin: string; lidV: number; ghost: numb
   );
 };
 
-export const Hero: React.FC<{face: Face; headRot?: V3; pose?: Pose; ghost?: number; showBody?: boolean; shake?: number; t?: number; children?: React.ReactNode; hand?: React.ReactNode; rhand?: React.ReactNode}> = ({face, headRot = [0, 0, 0], pose = REST, ghost = 1, showBody = true, shake = 0, t = 0, hand, rhand}) => {
+export const Hero: React.FC<{face: Face; headRot?: V3; pose?: Pose; look?: Look; ghost?: number; showBody?: boolean; shake?: number; t?: number; children?: React.ReactNode; hand?: React.ReactNode; rhand?: React.ReactNode}> = ({face, headRot = [0, 0, 0], pose = REST, look, ghost = 1, showBody = true, shake = 0, t = 0, hand, rhand}) => {
   const f = face;
+  const SKIN = look?.skin ?? D_SKIN, SKIN_D = look?.skinD ?? D_SKIN_D, HAIR = look?.hair ?? D_HAIR, SHIRT = look?.shirt ?? D_SHIRT, PANTS = look?.pants ?? '#2a3d66';
   const skin = mix(SKIN, '#9fd6f2', f.tint);
   const mw = 0.2 + 0.15 * f.wide, mh = 0.025 + 0.3 * f.open;
   const lidV = Math.max(0, Math.min(1, f.lid));
@@ -47,9 +50,16 @@ export const Hero: React.FC<{face: Face; headRot?: V3; pose?: Pose; ghost?: numb
       <group rotation={headRot as unknown as THREE.Euler}>
         <mesh scale={[1, 1.1, 0.98]}><icosahedronGeometry args={[1, 2]} />{sk(skin)}</mesh>
         <mesh position={[0, 0.12, -0.05]} rotation={[-0.25, 0, 0]}><sphereGeometry args={[1.09, 10, 8, 0, Math.PI * 2, 0, 1.38]} /><meshStandardMaterial color={HAIR} flatShading roughness={0.8} transparent={op < 1} opacity={op} /></mesh>
-        <mesh position={[0.1, 1.2, 0.28]} rotation={[0.5, 0, -0.35]}><coneGeometry args={[0.22, 0.5, 5]} /><meshStandardMaterial color={HAIR} flatShading /></mesh>
+        {!look?.beanie && <mesh position={[0.1, 1.2, 0.28]} rotation={[0.5, 0, -0.35]}><coneGeometry args={[0.22, 0.5, 5]} /><meshStandardMaterial color={HAIR} flatShading /></mesh>}
         {[-1, 1].map((s) => <mesh key={s} position={[s * 1.0, -0.02, 0]} scale={[0.5, 1, 0.8]}><icosahedronGeometry args={[0.24, 1]} />{sk(SKIN_D)}</mesh>)}
         <mesh position={[0, -0.06, 0.98]} rotation={[Math.PI / 2, 0, 0]}><coneGeometry args={[0.13, 0.32, 5]} />{sk(skin)}</mesh>
+        {op >= 1 && look?.beanie && <group>
+          <mesh position={[0, 0.3, -0.02]}><sphereGeometry args={[1.12, 12, 9, 0, Math.PI * 2, 0, 1.0]} /><meshStandardMaterial color={look.beanie} flatShading roughness={0.9} /></mesh>
+          <mesh position={[0, 0.88, 0.02]} rotation={[Math.PI / 2 - 0.1, 0, 0]}><torusGeometry args={[0.95, 0.15, 6, 20]} /><meshStandardMaterial color={look.beanie} flatShading roughness={0.9} /></mesh>
+          <mesh position={[0, 1.38, -0.1]}><icosahedronGeometry args={[0.24, 1]} /><meshStandardMaterial color="#fff" flatShading /></mesh>
+        </group>}
+        {op >= 1 && look?.glasses && [-1, 1].map((s) => <mesh key={s} position={[s * 0.37, 0.22, 0.97]}><torusGeometry args={[0.27, 0.03, 6, 20]} /><meshStandardMaterial color="#14100e" /></mesh>)}
+        {op >= 1 && look?.glasses && <mesh position={[0, 0.25, 0.98]}><boxGeometry args={[0.2, 0.035, 0.035]} /><meshStandardMaterial color="#14100e" /></mesh>}
         {op >= 1 && <><Eye x={-0.37} f={f} skin={skin} lidV={lidV} ghost={op} /><Eye x={0.37} f={f} skin={skin} lidV={lidV} ghost={op} /></>}
         {op >= 1 && [-1, 1].map((s) => <mesh key={s} position={[s * 0.38, 0.6 + (s < 0 ? f.brow : f.browR ?? f.brow) * 0.25, 0.9]} rotation={[-0.15, 0, s * f.tilt * -1]}><boxGeometry args={[0.38, 0.08, 0.08]} /><meshStandardMaterial color={HAIR} flatShading /></mesh>)}
         {op >= 1 && <group position={[0, -0.42, 0.93]}>
@@ -66,7 +76,7 @@ export const Hero: React.FC<{face: Face; headRot?: V3; pose?: Pose; ghost?: numb
       {showBody && <group rotation={[pose.lean ?? 0, 0, 0]}>
         <mesh position={[0, -1.95, 0]}><boxGeometry args={[1.6, 1.5, 0.95]} /><meshStandardMaterial color={SHIRT} flatShading roughness={0.85} /></mesh>
         <mesh position={[0, -1.3, 0.05]}><boxGeometry args={[0.78, 0.2, 0.9]} /><meshStandardMaterial color="#fff2e6" flatShading /></mesh>
-        <mesh position={[0, -2.95, 0]}><boxGeometry args={[1.5, 0.7, 0.9]} /><meshStandardMaterial color="#2a3d66" flatShading /></mesh>
+        <mesh position={[0, -2.95, 0]}><boxGeometry args={[1.5, 0.7, 0.9]} /><meshStandardMaterial color={PANTS} flatShading /></mesh>
         {arm(-1, pose.armL)}{arm(1, pose.armR)}
       </group>}
     </group>
