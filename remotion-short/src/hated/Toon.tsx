@@ -40,6 +40,7 @@ export const Toon: React.FC<{thick?: number; children: React.ReactNode}> = ({thi
       const gt = m.geometry.type;
       if (gt === 'PlaneGeometry' || gt === 'CircleGeometry' || !m.geometry.attributes.normal) return;
       const mm = m.material as THREE.Material;
+      if (mm.transparent && mm.opacity < 1) return;
       if (mm.type === 'MeshBasicMaterial' && (mm as THREE.MeshBasicMaterial).transparent) return;
       const hull = new THREE.Mesh(hullGeo(m.geometry), mat.current);
       hull.userData.isHull = true; hull.frustumCulled = false; hull.raycast = () => {};
