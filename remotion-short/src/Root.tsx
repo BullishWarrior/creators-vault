@@ -1,6 +1,6 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {LastHours, PhoneChat, Collapse, Archival, Cutout} from './clips/Clips';
+import {LastHours, PhoneChat, Collapse, Archival, Cutout, Brain3am, DollarSecond, Landlord} from './clips/Clips';
 import {CeauEp, CEAU_LEN} from './hated/Ceau';
 import {PovStill} from './hated/World';
 import {CastSheet} from './hated/Cast';
@@ -18,6 +18,9 @@ export const Root: React.FC = () => (
     <Composition id="clip-collapse" component={Collapse} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="clip-archival" component={Archival} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="clip-cutout" component={Cutout} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-brain" component={Brain3am} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-dollar" component={DollarSecond} durationInFrames={150} fps={30} width={1080} height={1920} />
+    <Composition id="clip-landlord" component={Landlord} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-pov" component={PovStill} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="hated-cast" component={CastSheet} durationInFrames={30} fps={30} width={2400} height={1350} />
     <Composition id="hated-board0" component={() => <Board reveal={0} />} durationInFrames={90} fps={30} width={1080} height={1920} />

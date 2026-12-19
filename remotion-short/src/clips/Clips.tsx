@@ -150,3 +150,67 @@ export const Cutout: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* ── RELATABLE: 3 a.m. brain notifications ── */
+export const Brain3am: React.FC = () => {
+  const f = useCurrentFrame();
+  const N: [number, string, string][] = [[10, 'Remember that thing you said in 2014?', 'now'], [38, 'What if everyone noticed?', 'now'], [66, 'You have a big day tomorrow. Sleep!', 'now'], [94, 'Why did you wave back at someone who wasn\'t waving at you', 'now'], [122, 'Anyway. Are we awake?', 'now']];
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 20%, #1c2540, #05060c 70%)', fontFamily: F, fontWeight: 900}}>
+      <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', color: '#fff', fontSize: 210, letterSpacing: -4}}>3:07</div>
+      <div style={{position: 'absolute', top: 390, width: '100%', textAlign: 'center', color: '#8793ad', fontSize: 40, fontWeight: 700, letterSpacing: 4}}>WEDNESDAY · 3:07 AM</div>
+      <div style={{position: 'absolute', top: 520, left: 50, right: 50}}>
+        {N.map(([s, t], i) => { const k = interpolate(f, [s, s + 9], [0, 1], {...clamp, easing: Easing.out(Easing.back(1.8))}); if (f < s) return null; const shake = f > s && f < s + 8 ? Math.sin(f * 4) * 6 : 0;
+          return <div key={i} style={{opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * -60}px) translateX(${shake}px)`, background: 'rgba(240,244,255,.13)', backdropFilter: 'blur(8px)', borderRadius: 36, padding: '24px 32px', marginBottom: 22, display: 'flex', gap: 26, alignItems: 'center', border: '2px solid rgba(255,255,255,.12)'}}>
+            <div style={{width: 82, height: 82, borderRadius: 22, background: 'linear-gradient(#ff7a7a,#c1121f)', fontSize: 52, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>🧠</div>
+            <div style={{flex: 1}}><div style={{display: 'flex', justifyContent: 'space-between', color: '#9aa6c0', fontSize: 28, fontWeight: 700}}><span>YOUR BRAIN</span><span>now</span></div><div style={{color: '#fff', fontSize: 40, fontWeight: 800, lineHeight: 1.15, marginTop: 4}}>{t}</div></div>
+          </div>; })}
+      </div>
+      <Vig /><Grain o={0.07} />
+    </AbsoluteFill>
+  );
+};
+
+/* ── WHAT IF: $1 every second ── */
+export const DollarSecond: React.FC = () => {
+  const f = useCurrentFrame();
+  const stages: [number, number, string, string][] = [[0, 45, '1 MINUTE', '$60'], [45, 80, '1 HOUR', '$3,600'], [80, 110, '1 DAY', '$86,400'], [110, 150, '1 YEAR', '$31,536,000']];
+  const st = stages.find(([a, b]) => f >= a && f < b) ?? stages[3];
+  const p = interpolate(f, [st[0], st[0] + 14], [0, 1], {...clamp, easing: ease});
+  const big = st[2] === '1 YEAR';
+  return (
+    <AbsoluteFill style={{background: big ? '#0c2a12' : '#07140a', fontFamily: F, fontWeight: 900}}>
+      <div style={{position: 'absolute', top: 150, width: '100%', textAlign: 'center', color: '#7ed492', fontSize: 52, letterSpacing: 6}}>WHAT IF YOU EARNED</div>
+      <div style={{position: 'absolute', top: 230, width: '100%', textAlign: 'center', color: '#fff', fontSize: 170}}>$1 / SECOND?</div>
+      <div style={{position: 'absolute', top: 760, width: '100%', textAlign: 'center', color: '#7ed492', fontSize: 80, opacity: p, transform: `translateY(${(1 - p) * 40}px)`}}>IN {st[2]}</div>
+      <div style={{position: 'absolute', top: 900, width: '100%', textAlign: 'center', color: '#fff', fontSize: big ? 150 : 230, opacity: p, transform: `scale(${0.8 + 0.2 * p})`, textShadow: '0 0 60px rgba(80,255,120,.45)'}}>{st[3]}</div>
+      {Array.from({length: 18}, (_, i) => { const y = ((f * (6 + rnd(i) * 6) + rnd(i + 4) * 2400) % 2200) - 200; return <div key={i} style={{position: 'absolute', left: rnd(i + 8) * 980, top: y, fontSize: 70, opacity: 0.22, transform: `rotate(${rnd(i) * 80 - 40 + f * 2}deg)`}}>💵</div>; })}
+      <div style={{position: 'absolute', bottom: 150, width: '100%', textAlign: 'center', color: '#9bb', fontSize: 40, fontWeight: 700}}>{big ? 'You\'d be a millionaire in under 12 days.' : ' '}</div>
+      <Vig /><Grain o={0.07} />
+    </AbsoluteFill>
+  );
+};
+
+/* ── FUNNY: texts from the landlord who is clearly a vampire ── */
+export const Landlord: React.FC = () => {
+  const f = useCurrentFrame();
+  const M: [number, boolean, string][] = [[6, false, 'Reminder: rent is due Friday.'], [32, true, 'can i pay Monday?'], [58, false, 'I am only reachable after sunset. So yes.'], [88, true, 'also why are there no mirrors in the apartment'], [116, false, 'Budget cuts.']];
+  return (
+    <AbsoluteFill style={{background: '#0d0b12', fontFamily: S}}>
+      <div style={{position: 'absolute', left: 70, top: 130, width: 940, height: 1660, borderRadius: 90, background: '#14111c', border: '6px solid #2c2638', boxShadow: '0 0 120px rgba(150,40,60,.25)'}}>
+        <div style={{padding: '56px 50px 24px', borderBottom: '2px solid #26202f', display: 'flex', alignItems: 'center', gap: 26}}>
+          <div style={{width: 96, height: 96, borderRadius: 48, background: 'radial-gradient(#e9e2d6,#8c8478)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 56}}>🧛</div>
+          <div><div style={{color: '#fff', fontSize: 54, fontWeight: 800}}>Landlord (Vlad)</div><div style={{color: '#7f748f', fontSize: 30}}>last seen: never in daylight</div></div>
+        </div>
+        <div style={{padding: '40px 40px'}}>
+          {M.map(([s, me, t], i) => { const k = interpolate(f, [s, s + 7], [0, 1], {...clamp, easing: ease}); return <React.Fragment key={i}>
+            {f >= s - 16 && f < s && !me && <div style={{background: '#272033', borderRadius: 40, padding: '18px 30px', width: 150, marginBottom: 18, color: '#8b7fa0', fontSize: 52, letterSpacing: 6}}>•••</div>}
+            {f >= s && <div style={{display: 'flex', justifyContent: me ? 'flex-end' : 'flex-start', opacity: k, transform: `scale(${0.92 + 0.08 * k})`, transformOrigin: me ? 'right' : 'left', marginBottom: 22}}><div style={{maxWidth: 700, background: me ? '#2f7cf6' : '#272033', color: '#fff', borderRadius: 44, padding: '26px 36px', fontSize: 46, lineHeight: 1.22, fontWeight: 600}}>{t}</div></div>}
+          </React.Fragment>; })}
+        </div>
+      </div>
+      <div style={{position: 'absolute', top: 44, width: '100%', textAlign: 'center', color: '#c1121f', fontFamily: F, fontWeight: 900, fontSize: 38, letterSpacing: 5}}>TEXTS FROM MY LANDLORD · EP 1</div>
+      <Vig /><Grain o={0.06} />
+    </AbsoluteFill>
+  );
+};
