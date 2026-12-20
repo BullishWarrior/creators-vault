@@ -19,6 +19,7 @@ import {JewelDirectorDay2, JD2_FRAMES} from './jd/Day2';
 import {JewelDirectorDay3, JD3_FRAMES} from './jd/Day3';
 import {JewelDirectorDay4, JD4_FRAMES} from './jd/Day4';
 import {JewelDirectorDay5, JD5_FRAMES} from './jd/Day5';
+import {TimmyProof} from './timmy/Proof';
 import {EpisodeComp, SERIES, FPS} from './det/Episode';
 
 export const Root: React.FC = () => (
@@ -48,6 +49,7 @@ export const Root: React.FC = () => (
     <Composition id="hated-board1" component={() => <Board reveal={1} />} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="hated-reveal" component={Reveal} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="jd-pfp" component={Pfp} durationInFrames={1} fps={30} width={1080} height={1080} />
+    {[0, 1, 2, 3].map((v) => <Composition key={'tp' + v} id={`timmy-proof${v}`} component={() => <TimmyProof v={v} />} durationInFrames={1} fps={30} width={1080} height={1920} />)}
     <Composition id="jewel-director-day5" component={JewelDirectorDay5} durationInFrames={JD5_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="jewel-director-day4" component={JewelDirectorDay4} durationInFrames={JD4_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="jewel-director-day3" component={JewelDirectorDay3} durationInFrames={JD3_FRAMES} fps={30} width={1080} height={1920} />
