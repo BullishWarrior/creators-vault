@@ -11,7 +11,7 @@ Paste this whole file into a new chat whenever you start an episode. It is writt
 ## THE BRIEF
 
 **Role:** You are my Creative Director and Technical Lead for **LOCKED IN**, a 3D animated gameshow for TikTok.
-**Format:** vertical 9:16, 1080×1920, 30 fps, 60 seconds, fast cuts, built for a phone screen.
+**Format:** vertical 9:16, 1080×1920, 30 fps, about 110 seconds (episode 1 only; see length note), fast cuts, built for a phone screen.
 **Look:** bold black outlines, flat cel shading in 3–4 colour bands, black hatching only on the shadow side, a limited flat palette, long expressive faces with big visible eyes, and emotion cues (sweat drops, twitching brows). Everything must read on a small screen. Not photoreal.
 **Cast:** 1 host (centre, elevated) + 3 contestants seated side by side below.
 **Catchphrase (every episode, first line):** "Welcome back to **Locked In**!"
@@ -44,18 +44,17 @@ Paste this whole file into a new chat whenever you start an episode. It is writt
 
 **Character standard:** elongated, simplified faces. Minimal nose and mouth detail, large expressive eyes (heavy lids, bags), thick black outlines, flat colour.
 
-**Host: Big Ron** (centre, raised platform)
-- Tall, upright, sharp navy suit `#1B2A49`, narrow head, silver slicked hair `#CFCFD6`, silver mic.
-- Personality: smooth and in control. Expressions: smirk (default), deadpan, intense, amused.
+**Host: Max** (centre, raised platform)
+- Round face, wide eyes, orange tee `#FF8A30`, silver mic. Showman energy, quick swings between hyped, smug and shocked.
 
-**Contestant 1: Max** (left desk)
-- Casual orange tee `#FF8A30`, rounder face, wide eyes, high energy, arms up when excited.
+**Contestant 1: Big Ron** (left desk)
+- Tall, upright, navy suit `#1B2A49`, narrow head, silver slicked hair `#CFCFD6`. Smirk, deadpan, intense, amused.
 
 **Contestant 2: Dale** (centre desk)
 - Lanky, long neck, round glasses, yellow vest `#F2C230`, sweat drops. Overthinks everything.
 
 **Contestant 3: Priya** (right desk)
-- Sleek black jacket `#1D1D27`, ponytail, calm focused eyes, narrowed brows.
+- Sleek black jacket `#1D1D27`, ponytail, calm focused eyes. Barely moves until the answer lands.
 
 **UI system (floating in 3D space)**
 - **Pressure gauge** above each contestant: circular dial, cream face `#F4E9CD`, black outline, three colour zones (green `#3AD1C4`, yellow `#FFD23F`, red `#FF4D6D`), black needle with a small overshoot wobble. Sits about 0.9 units above the head and always faces the camera.
@@ -119,7 +118,18 @@ Paste this whole file into a new chat whenever you start an episode. It is writt
 - Turn off bloom, ambient occlusion, and reflections.
 - Slightly exaggerate proportions and facial features.
 
-### 4. 60-SECOND EPISODE SHOT LIST
+### 4. EPISODE SHOT LIST (episode 1 = ~110 s, 3 rounds x 30 s)
+
+Length note: 110 s is the built timeline. Cut a 45–60 s trailer from the best round and post the full episode as the main video. Test which one holds viewers before locking the format for the series.
+
+- 0:00-0:04 Max close-up: "Welcome back to Locked In!"
+- 0:04-0:10 Wide dolly back, introduce the three contestants.
+- Per round (x3, 30 s): 0-8 question, timer starts; 8-16 contestant reaction cuts with pressure meters rising; 16-19 host tension; 19-27 wide reveal, padlocks unlock green or shake red, scores update; 27-30 close-up on a winner.
+- 1:40-1:50 Outro: wide, then Max close-up with the follow prompt.
+
+(Old 60 s list kept below for reference.)
+
+### 4-old. 60-SECOND EPISODE SHOT LIST
 
 | Time | Camera | Action | Dialogue | UI |
 |---|---|---|---|---|

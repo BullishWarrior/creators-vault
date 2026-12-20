@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Locked In – 3D gameshow set (three.js)</title>
-<meta name="claude:search" content="A vertical 9:16 three.js gameshow scene: a tall host and three contestants at desks, drawn with thick black outlines, flat cel shading and black hatched shadows. Floating pressure dials, a countdown timer and padlock tokens that unlock on correct answers play out in a looping 20 second episode. Similar to a stylised animated TikTok gameshow.">
+<meta name="claude:search" content="A vertical 9:16 three.js gameshow scene: a showman host and three contestants at desks, drawn with thick black outlines, flat cel shading and black hatched shadows. Floating pressure dials, a countdown timer and padlock tokens that unlock on correct answers play out in a looping 110 second episode. Similar to a stylised animated TikTok gameshow.">
 <style>
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; background:#071a26; color:#f4e9cd; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
@@ -244,7 +244,7 @@
   const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const shoes = (ox, oy, gap, color) => { for (const s of [-1, 1]) sph([ox + s * gap, oy - .12, .1], [.19, .33, .12], color); };
 
-  // HOST: Big Ron. Tall, upright, sharp suit, narrow head.
+  // CONTESTANT: Big Ron. Tall, upright, sharp suit, narrow head.
   function bigRon(ox, oy) {
     const L = 1.45, T = 1.2, W = .5, H = .42, suit = '#1b2a49', sk = '#e9a98a';
     for (const s of [-1, 1]) limb([ox + s * .17, oy, .2], [ox + s * .18, oy, L], .1, '#141c33');
@@ -258,8 +258,6 @@
     limb([ox - W * 1.0, oy, L + T * .86], [ox - .6, oy - .3, L + T * .55], .1, suit);
     limb([ox - .6, oy - .3, L + T * .55], [ox - .3, oy - .46, L + T * .82], .09, suit);
     sph([ox - .28, oy - .48, L + T * .85], [.1, .1, .1], sk);
-    cyl([ox - .28, oy - .48, L + T * .97], .035, .3, '#444444');
-    sph([ox - .28, oy - .48, L + T * 1.18], [.1, .1, .1], '#b5b9c2');
     limb([ox + W * 1.0, oy, L + T * .86], [ox + .78, oy - .12, L + T * .35], .1, suit);
     limb([ox + .78, oy - .12, L + T * .35], [ox + .66, oy - .3, L + T * .2], .09, suit);
     sph([ox + .64, oy - .32, L + T * .18], [.1, .1, .1], sk);
@@ -270,7 +268,7 @@
     sph([hc[0], hc[1] + H * .2, hc[2] + H * .6], [H * .78, H * .86, H * 1.0], '#cfcfd6');
     sph([hc[0], hc[1] - H * .1, hc[2] + H * 1.1], [H * .66, H * .7, H * .36], '#cfcfd6');
   }
-  // CONTESTANT 1: Max. Casual, round face, wide eyes, hyped.
+  // HOST: Max. Round face, wide eyes, showman energy.
   function max(ox, oy) {
     const L = .9, T = .9, W = .45, H = .46, sk = '#f2b27a', tee = '#ff8a30';
     for (const s of [-1, 1]) limb([ox + s * .16, oy, .2], [ox + s * .17, oy, L], .11, '#2b4c7e');
@@ -282,6 +280,7 @@
       limb([ox + s * .78, oy - .15, L + T * 1.2], [ox + s * .86, oy - .22, L + T * 1.65], .09, tee);
       sph([ox + s * .88, oy - .24, L + T * 1.74], [.11, .09, .12], sk);
     }
+    cyl([ox + .88, oy - .26, L + T * 1.74 + .12], .035, .3, '#444444'); sph([ox + .88, oy - .26, L + T * 1.74 + .36], [.1, .1, .1], '#b5b9c2');
     const hc = [ox, oy, L + T + H * .95];
     cyl([ox, oy, L + T + .04], .12, .15, sk);
     face(hc, H, sk, { wide: 1.05, tall: 1.0, lid: .05, pupil: .22, tilt: .35, brow_col: '#7a4a1a', brow_w: .36, brow_up: .03, nose: [.08, .32, .1],
@@ -336,8 +335,8 @@
   }
 
   const cast = [
-    { id: 'ron', fn: bigRon, x: 0, y: 2.6, zoff: 1.55, name: 'BIG RON', role: 'host' },
-    { id: 'max', fn: max, x: -2.2, y: -.1, zoff: 0, name: 'MAX', role: 'contestant' },
+    { id: 'max', fn: max, x: 0, y: 2.6, zoff: 2.2, name: 'MAX', role: 'host' },
+    { id: 'ron', fn: bigRon, x: -2.2, y: -.1, zoff: -.7, name: 'BIG RON', role: 'contestant' },
     { id: 'dale', fn: dale, x: 0, y: -.1, zoff: -.5, name: 'DALE', role: 'contestant' },
     { id: 'priya', fn: priya, x: 2.2, y: -.1, zoff: 0, name: 'PRIYA', role: 'contestant' }
   ];
@@ -375,7 +374,7 @@
     const frame = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 3.0), basicMat('#000000')); frame.position.set(0, 6.9, -6.95); scene.add(frame);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 2.6), basicMat('#12356b')); scr.position.set(0, 6.9, -6.9); scene.add(scr);
     const tx = textPlane('LOCKED IN', 900, 260, '#ffd23f', 170, 7.0, 2.0); tx.position.set(0, 6.9, -6.85); scene.add(tx);
-    const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 1.55, 40), toonMat('#e8a317')); plat.position.set(0, .775, -2.6); scene.add(plat); plat.add(new THREE.Mesh(plat.geometry, hullMat));
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 2.2, 40), toonMat('#e8a317')); plat.position.set(0, 1.1, -2.6); scene.add(plat); plat.add(new THREE.Mesh(plat.geometry, hullMat));
     for (let i = 1; i <= 3; i++) {
       const c = cast[i];
       const d = new THREE.Mesh(BG, toonMat('#0f4c5c')); d.scale.set(.95, .47, .45); d.position.set(c.x, .47, .72); scene.add(d); d.add(new THREE.Mesh(BG, hullMat));
@@ -428,52 +427,68 @@
   }
   const timer = makeTimer(); timer.scale.setScalar(.7); timer.position.set(1.0, cast[0].headTop + .05, -2.6); scene.add(timer);
 
-  // ---------- episode timeline (20 s loop) ----------
-  const LOOP = 20, correct = [true, false, true];
+  // ---------- episode timeline (110 s loop: intro 10 + 3 rounds x 30 + outro 10) ----------
+  const LOOP = 110, INTRO = 10, RLEN = 30, NR = 3;
+  const CORRECT = [[true, false, true], [false, true, true], [true, true, false]]; // [round][Ron, Dale, Priya]
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const SHOTS = {
     wide: t => ({ p: [0, 3.5, lerp(17, 21, t)], t: [0, 3.2, 0], fov: 32 }),
-    host: () => ({ p: [0.9, 5.3, 4.4], t: [0, 5.0, -2.6], fov: 30 }),
+    host: () => ({ p: [0.9, 5.2, 4.4], t: [0, 4.9, -2.6], fov: 30 }),
     c0: () => ({ p: [-2.0, 2.8, 5.6], t: [-2.2, 2.85, 0], fov: 36 }),
     c1: () => ({ p: [0, 3.0, 5.8], t: [0, 3.2, 0], fov: 36 }),
     c2: () => ({ p: [2.0, 2.8, 5.6], t: [2.2, 2.85, 0], fov: 36 })
   };
   let camMode = 'auto';
+  function phase(t) { // -> {r: round (-1 intro, NR outro), rt: time inside round}
+    if (t < INTRO) return { r: -1, rt: 0 };
+    if (t >= INTRO + NR * RLEN) return { r: NR - 1, rt: RLEN };
+    return { r: Math.floor((t - INTRO) / RLEN), rt: (t - INTRO) % RLEN };
+  }
   function shotAt(t) {
     t = ((t % LOOP) + LOOP) % LOOP;
     if (camMode !== 'auto') return SHOTS[camMode](clamp(t / LOOP, 0, 1));
-    if (t < 3) return SHOTS.host(); if (t < 6) return SHOTS.wide((t - 3) / 3); if (t < 10) return SHOTS.host();
-    if (t < 11.3) return SHOTS.c0(); if (t < 12.6) return SHOTS.c1(); if (t < 14) return SHOTS.c2();
-    if (t < 17) return SHOTS.wide(.9); return SHOTS.c0();
+    if (t < 4) return SHOTS.host(); if (t < INTRO) return SHOTS.wide((t - 4) / 6);
+    if (t >= INTRO + NR * RLEN) return t < 104 ? SHOTS.wide(.9) : SHOTS.host();
+    const { r, rt } = phase(t);
+    if (rt < 6) return SHOTS.host(); if (rt < 8) return SHOTS.wide(.7); if (rt < 10) return SHOTS.host();
+    if (rt < 12) return SHOTS.c0(); if (rt < 14) return SHOTS.c1(); if (rt < 16) return SHOTS.c2();
+    if (rt < 19) return SHOTS.host(); if (rt < 27) return SHOTS.wide(.9);
+    const w = CORRECT[r].indexOf(true); return [SHOTS.c0, SHOTS.c1, SHOTS.c2][w]();
   }
-  function pressure(i, t) {
-    const base = [0.88, 0.62, 0.42][i], climb = clamp((t - 6) / 8, 0, 1);
-    const v = t < 14 ? climb * base + Math.sin(t * 9 + i * 2) * .03 * climb : lerp(base, .12, clamp((t - 14) / 1.5, 0, 1));
+  function pressure(i, rt, r) {
+    const base = [0.88, 0.62, 0.42][(i + r) % 3], climb = clamp((rt - 4) / 12, 0, 1);
+    const v = rt < 20 ? climb * base + Math.sin(rt * 9 + i * 2) * .03 * climb : lerp(base, .12, clamp((rt - 20) / 1.5, 0, 1));
     return clamp(v, 0, 1);
   }
   const scoreShown = [-1, -1, -1];
   function update(t) {
     t = ((t % LOOP) + LOOP) % LOOP;
+    const { r, rt } = phase(t), live = r >= 0;
+    const rr = Math.max(r, 0), revealed = live && rt >= 20.5;
     cast.forEach((c, i) => {
       let by = Math.sin(t * 2.2 + i) * .02, bx = 0, rz = Math.sin(t * 1.3 + i) * .015;
-      if (i === 1 && t > 17) by += Math.abs(Math.sin(t * 8)) * .14;
-      if (i === 2 && t > 8 && t < 14) bx += Math.sin(t * 40) * .008 * clamp((t - 8) / 4, 0, 1);
-      if (i === 2 && t > 14 && t < 17) rz += Math.sin((t - 14) * 6) * .04;
+      const k = i - 1; // contestant index
+      if (live && k >= 0 && rt > 20 && rt < 27) {
+        if (CORRECT[rr][k]) by += Math.abs(Math.sin(t * 8)) * .14; else rz += Math.sin((rt - 20) * 6) * .04;
+      }
+      if (live && k >= 0 && rt > 8 && rt < 16 && k === 1) bx += Math.sin(t * 40) * .008 * clamp((rt - 8) / 4, 0, 1);
       c.g.position.set(bx, by, 0); c.g.rotation.z = rz;
       const blink = ((t + i * .9) % 3.4) < .13 ? .12 : 1;
       c.eyes.forEach(e => e.parts.forEach(p => { if (p.userData.sy === undefined) p.userData.sy = p.scale.y; p.scale.y = p.userData.sy * blink; }));
-      c.beads.forEach((b, j) => { const f = ((t * .7 + j * .27) % 1); b.m.position.y = b.y0 - f * .22; b.m.visible = f < .9 && t > 6; });
+      c.beads.forEach((b, j) => { const f = ((t * .7 + j * .27) % 1); b.m.position.y = b.y0 - f * .22; b.m.visible = f < .9 && live && rt > 6; });
     });
     for (let i = 0; i < 3; i++) {
-      meters[i].userData.needle.rotation.z = lerp(Math.PI / 2, -Math.PI / 2, pressure(i, t));
-      const L = locks[i], u = L.userData, t0 = 14.2 + i * .3, res = clamp((t - t0) / .5, 0, 1), cx = cast[i + 1].x + .78, hy = cast[i + 1].headTop + .5;
+      meters[i].userData.needle.rotation.z = lerp(Math.PI / 2, -Math.PI / 2, live ? pressure(i, rt, rr) : 0);
+      const L = locks[i], u = L.userData, t0 = 20.2 + i * .3, res = clamp((rt - t0) / .5, 0, 1), cx = cast[i + 1].x + .78, hy = cast[i + 1].headTop + .5;
       L.position.set(cx, hy, 0); u.sh.rotation.z = 0; u.sh.position.y = .2; u.body.material = toonMat('#ff3b3b');
-      if (t >= t0 && correct[i]) { u.body.material = toonMat('#2ecc71'); u.sh.rotation.z = -res * 1.2; u.sh.position.y = .2 + res * .08; L.position.y = hy + Math.sin(t * 5) * .03; }
-      else if (t >= t0) { L.position.x = cx + Math.sin((t - t0) * 50) * .05 * (1 - res); }
-      const sc = (t >= 14.5 && correct[i]) ? 1 : 0;
+      const ok = CORRECT[rr][i];
+      if (live && rt >= t0 && ok) { u.body.material = toonMat('#2ecc71'); u.sh.rotation.z = -res * 1.2; u.sh.position.y = .2 + res * .08; L.position.y = hy + Math.sin(t * 5) * .03; }
+      else if (live && rt >= t0) { L.position.x = cx + Math.sin((rt - t0) * 50) * .05 * (1 - res); }
+      let sc = 0; for (let q = 0; q < rr; q++) sc += CORRECT[q][i] ? 1 : 0;
+      if (revealed && ok) sc++;
       if (scoreShown[i] !== sc) { scoreShown[i] = sc; setPlane(cast[i + 1].plaque, cast[i + 1].name + '  ' + sc); }
     }
-    timer.userData.set(t < 6 ? .999 : 1 - clamp((t - 6) / 8, 0, .999));
+    timer.userData.set(live ? (rt < 4 ? .999 : 1 - clamp((rt - 4) / 12, 0, .999)) : .999);
   }
   function placeCamera(s) {
     camera.position.set(s.p[0], s.p[1], s.p[2]); camera.lookAt(s.t[0], s.t[1], s.t[2]);
