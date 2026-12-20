@@ -42,6 +42,8 @@
 <div id="fail">WebGL is not available in this browser, so the 3D view cannot start.</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gltfloader.js"></script>
+<script src="max_glb.js"></script>
 <script>
 "use strict";
 (function () {
@@ -446,6 +448,61 @@
     for (const x of [-3.6, 0, 3.6]) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6, 12, 28, 1, true), beam); c.position.set(x, 6.2, -4.5); depth.add(c); }
   })();
 
+  // ---------- Blender-built host (models/max.glb): rigged, with face shape keys ----------
+  let blend = null;   // { root, bones, morphs[] } once loaded
+  (function loadBlenderMax() {
+    if (!window.MAX_GLB || !THREE.GLTFLoader) return;
+    const bin = atob(window.MAX_GLB), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    const SKIN_VS = (extra, tail) => `
+      ${extra}
+      #include <common>
+      #include <skinning_pars_vertex>
+      #include <morphtarget_pars_vertex>
+      varying vec3 vN;
+      void main(){
+        #include <beginnormal_vertex>
+        #include <skinbase_vertex>
+        #include <skinnormal_vertex>
+        #include <defaultnormal_vertex>
+        #include <begin_vertex>
+        #include <morphtarget_vertex>
+        #include <skinning_vertex>
+        ${tail}
+      }`;
+    const toonVSs = SKIN_VS('', 'vN = normalize(transformedNormal); gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);');
+    const hullVSs = SKIN_VS('uniform float uThick; uniform vec2 uRes; uniform float uLine;', `
+        vec4 clip = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
+        vec2 dir = (projectionMatrix * vec4(normalize(transformedNormal), 0.0)).xy;
+        float l = length(dir); dir = l > 0.0001 ? dir / l : vec2(0.0);
+        clip.xy += dir * (uThick * uLine) / uRes * 2.0 * clip.w; gl_Position = clip;`);
+    const hullS = new THREE.ShaderMaterial({ uniforms: U, vertexShader: hullVSs, fragmentShader: 'void main(){ gl_FragColor = vec4(0.0,0.0,0.0,1.0); }', side: THREE.BackSide, skinning: true, morphTargets: true });
+    const cache = {};
+    const toonS = hex => cache[hex] || (cache[hex] = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(hex) }, uLight: U.uLight, uHatch: U.uHatch, uPeriod: U.uPeriod, uRim: U.uRim, uRimK: { value: 1 } },
+      vertexShader: toonVSs, fragmentShader: toonFS, skinning: true, morphTargets: true }));
+    new THREE.GLTFLoader().parse(buf.buffer, '', gltf => {
+      const root = gltf.scene, bones = {}, morphs = [], flatNames = /^(eye|brow|mouth)/;
+      root.traverse(o => {
+        if (o.isBone) bones[o.name] = o;
+        if (!o.isSkinnedMesh) return;
+        o.frustumCulled = false;
+        const hex = Array.isArray(o.material) ? '#fff' : '#' + o.material.color.getHexString(), flat = flatNames.test(o.name);
+        const isMulti = Array.isArray(o.material);
+        const basicS = m => new THREE.MeshBasicMaterial({ color: m.color, skinning: true, morphTargets: true });
+        if (isMulti) o.material = o.material.map(basicS);
+        else if (flat) o.material = basicS(o.material);
+        else o.material = toonS(hex);
+        if (o.morphTargetInfluences && o.morphTargetInfluences.length) morphs.push(o);
+        if (!flat) { const h = new THREE.SkinnedMesh(o.geometry, hullS); h.frustumCulled = false; h.bind(o.skeleton, o.bindMatrix); h.morphTargetInfluences = o.morphTargetInfluences; o.parent.add(h); }
+      });
+      // eyes keep their own colours: rebuild per-submesh by vertex-colour-less groups is not available, so tint by name below
+      const host = cast[0]; host.g.visible = false;
+      root.position.set(0, 2.2, -2.6); scene.add(root); blend = { root, bones, morphs, rest: {} };
+      Object.keys(bones).forEach(k => blend.rest[k] = bones[k].quaternion.clone());
+    }, err => console.warn('GLB failed', err));
+  })();
+
   // ---------- floating UI (always faces the camera) ----------
   const flat = (geo, hex, z) => { const m = new THREE.Mesh(geo, basicMat(hex)); m.position.z = z || 0; return m; };
   function makeMeter() {
@@ -544,6 +601,19 @@
         if (live && k >= 0 && rt > 16 && rt < 20) by += Math.sin(t * 14 + i) * .01;   // nervous tension jitter
       }
       c.g.position.set(bx + px, by, pz); c.g.rotation.set(0, ry, rz); c.g.scale.set(1, sy, 1);
+      if (i === 0 && blend) {
+        blend.root.position.set(bx + px, 2.2 + by, -2.6 + pz); blend.root.rotation.set(0, ry, rz); blend.root.scale.set(1, sy, 1);
+        const speaking = !live ? (t < 8) : (rt < 9 || (rt > 27)), talk = speaking ? Math.abs(Math.sin(t * 9.5)) * .75 : 0;
+        const pose = (n, x, y, z) => { const b = blend.bones[n]; if (b) b.quaternion.copy(blend.rest[n]).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))); };
+        const cheer = live && rt > 20 && rt < 27 && CORRECT[rr].some(Boolean) ? 1 : 0;
+        pose('head', Math.sin(t * 1.3) * .05 + talk * .05, Math.sin(t * .8) * .12, 0);
+        pose('uarmL', 0, 0, -cheer * 2.4 + Math.sin(t * 1.7) * .04);
+        pose('uarmR', Math.sin(t * 2.1) * .05 + talk * .1, 0, 0);
+        const bl = ((t + .3) % 3.4) < .13 ? 1 : 0;
+        blend.morphs.forEach(m => { const d = m.morphTargetDictionary || {}, I = m.morphTargetInfluences;
+          if ('blink' in d) I[d.blink] = bl; if ('open' in d) I[d.open] = talk; if ('smile' in d) I[d.smile] = speaking ? .35 : .8;
+          if ('raise' in d) I[d.raise] = (live && rt > 18 && rt < 21) ? 1 : .1; });
+      }
       const blink = ((t + i * .9) % 3.4) < .13 ? .12 : 1;
       c.eyes.forEach(e => e.parts.forEach(p => { if (p.userData.sy === undefined) p.userData.sy = p.scale.y; p.scale.y = p.userData.sy * blink; }));
       c.beads.forEach((b, j) => { const f = ((t * .7 + j * .27) % 1); b.m.position.y = b.y0 - f * .22; b.m.visible = f < .9 && live && rt > 6; });
