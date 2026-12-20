@@ -34,6 +34,10 @@
   <button data-cam="c2">Priya</button>
   <button id="tHatch" class="on">Hatching</button>
   <button id="tLine" class="on">Outlines</button>
+  <button id="tBody" class="on">1 Bodies</button>
+  <button id="tSet" class="on">2 Set depth</button>
+  <button id="tMotion" class="on">3 Motion</button>
+  <button id="tRim" class="on">4 Rim shading</button>
 </div>
 <div id="fail">WebGL is not available in this browser, so the 3D view cannot start.</div>
 
@@ -61,18 +65,25 @@
     uPeriod: { value: 7 },
     uThick: { value: 4 },
     uRes: { value: new THREE.Vector2(1080, 1920) },
-    uLine: { value: 1 }
+    uLine: { value: 1 },
+    uRim: { value: 1 },
+    uMotion: { value: 1 }
   };
   const toonVS = `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
   const toonFS = `
     precision highp float;
-    uniform vec3 uColor; uniform vec3 uLight; uniform float uHatch; uniform float uPeriod;
+    uniform vec3 uColor; uniform vec3 uLight; uniform float uHatch; uniform float uPeriod; uniform float uRim; uniform float uRimK;
     varying vec3 vN;
     void main(){
       vec3 n = normalize(vN);
       float d = dot(n, normalize(uLight));
       float b = d > 0.16 ? 1.0 : (d > -0.08 ? 0.76 : (d > -0.46 ? 0.54 : 0.38));
       vec3 c = uColor * b;
+      if (uRim > 0.5 && uRimK > 0.5) {
+        c = mix(c, c * vec3(0.82, 0.9, 1.15), step(b, 0.6));            // cool shadow tint
+        float rim = smoothstep(0.55, 0.75, 1.0 - n.z) * step(-0.35, d);  // lit edge only, stays a hard band
+        c = mix(c, min(uColor * 1.35 + 0.06, vec3(1.0)), rim * 0.85);
+      }
       if (uHatch > 0.5) {
         float p = uPeriod;
         float a = mod(gl_FragCoord.x + gl_FragCoord.y, p);
@@ -95,9 +106,10 @@
     }`;
   const hullMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: hullVS, fragmentShader: 'void main(){ gl_FragColor = vec4(0.0,0.0,0.0,1.0); }', side: THREE.BackSide });
   const matCache = {};
-  function toonMat(hex) {
-    return matCache[hex] || (matCache[hex] = new THREE.ShaderMaterial({
-      uniforms: { uColor: { value: new THREE.Color(hex) }, uLight: U.uLight, uHatch: U.uHatch, uPeriod: U.uPeriod },
+  function toonMat(hex, rimK) {
+    rimK = rimK === undefined ? 1 : rimK; const key = hex + '|' + rimK;
+    return matCache[key] || (matCache[key] = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(hex) }, uLight: U.uLight, uHatch: U.uHatch, uPeriod: U.uPeriod, uRim: U.uRim, uRimK: { value: rimK } },
       vertexShader: toonVS, fragmentShader: toonFS }));
   }
   const basicCache = {};
@@ -345,6 +357,22 @@
     c.g = G; c.eyes = []; c.beads = []; CUR = c; ZOFF = c.zoff;
     c.fn(c.x, c.y);
   });
+  // ---- 1. extra body detail (toggle) ----
+  const bodyExtras = [];
+  (function extras() {
+    const run = (c, fn) => { G = c.g; ZOFF = c.zoff; const n = G.children.length; fn(c.x, c.y); for (let k = n; k < G.children.length; k++) bodyExtras.push(G.children[k]); };
+    const collar = (ox, oy, z, col) => { for (const sd of [-1, 1]) sph([ox + sd * .14, oy - .17, z], [.15, .08, .1], col); };
+    // Max (host): gold blazer over the tee, bow tie, lapels
+    run(cast[0], (ox, oy) => {
+      const L = .9, T = .9, W = .45, gold = '#e8a317';
+      sph([ox, oy + .04, L + T / 2], [W * 1.07, .31, T / 2 * 1.1], gold);
+      sph([ox, oy - .3, L + T * .5], [.05, .03, T * .36], '#ff8a30');
+      for (const sd of [-1, 1]) { limb([ox + sd * W * .92, oy, L + T * .82], [ox + sd * .78, oy - .15, L + T * 1.2], .125, gold); limb([ox + sd * .78, oy - .15, L + T * 1.2], [ox + sd * .86, oy - .22, L + T * 1.65], .108, gold); }
+      sph([ox, oy - .3, L + T * .93], [.17, .06, .07], '#d62839');
+    });
+    run(cast[1], (ox, oy) => { collar(ox, oy, 1.45 + 1.2 - .03, '#f4f4ee'); sph([ox + .3, oy - .27, 1.45 + 1.2 * .7], [.07, .03, .06], '#d62839'); });
+    run(cast[2], (ox, oy) => collar(ox, oy, 1.4 + 1.1 - .02, '#fbfbf5'));
+  })();
   CUR = null; ZOFF = 0; G = scene;
 
   // ---------- text planes ----------
@@ -369,8 +397,8 @@
 
   // ---------- set: flat walls, host platform, desks ----------
   (function set() {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), toonMat('#1a7d8c')); wall.position.set(0, 8, -7); scene.add(wall);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 64), toonMat('#e3d3a4')); floor.rotation.x = -Math.PI / 2; floor.position.y = -.01; scene.add(floor);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), toonMat('#1a7d8c', 0)); wall.position.set(0, 8, -7); scene.add(wall);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 64), toonMat('#e3d3a4', 0)); floor.rotation.x = -Math.PI / 2; floor.position.y = -.01; scene.add(floor);
     const frame = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 3.0), basicMat('#000000')); frame.position.set(0, 6.9, -6.95); scene.add(frame);
     const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 2.6), basicMat('#12356b')); scr.position.set(0, 6.9, -6.9); scene.add(scr);
     const tx = textPlane('LOCKED IN', 900, 260, '#ffd23f', 170, 7.0, 2.0); tx.position.set(0, 6.9, -6.85); scene.add(tx);
@@ -382,6 +410,20 @@
       c.plaque = textPlane(c.name + '  0', 600, 140, '#f4e9cd', 90, 1.5, .4, '#071a26');
       c.plaque.position.set(c.x, .5, .72 + .45 + .02); scene.add(c.plaque);
     }
+  })();
+
+  // ---- 2. set depth (toggle): contact shadows, stage ring, floor strips, light beams, lower wall band ----
+  const depth = new THREE.Group(); scene.add(depth);
+  (function depthSet() {
+    const shadow = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .28, depthWrite: false });
+    const ell = (x, y, z, rx, rz) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 32), shadow); m.rotation.x = -Math.PI / 2; m.scale.set(rx, rz, 1); m.position.set(x, y, z); depth.add(m); };
+    ell(0, .012, -2.6, 2.7, 1.1); ell(0, 2.205, -2.6, 1.0, .5);
+    for (let i = 1; i <= 3; i++) ell(cast[i].x, .012, .95, 1.25, .55);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.78, 64), basicMat('#ff8a30')); ring.rotation.x = -Math.PI / 2; ring.position.set(0, .006, -2.6); depth.add(ring);
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(8.4, .14), basicMat('#ff8a30')); strip.rotation.x = -Math.PI / 2; strip.position.set(0, .006, 1.6); depth.add(strip);
+    const band = new THREE.Mesh(new THREE.PlaneGeometry(60, 3.2), toonMat('#0f4c5c', 0)); band.position.set(0, 1.6, -6.98); depth.add(band);
+    const beam = new THREE.MeshBasicMaterial({ color: 0xfff1c4, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+    for (const x of [-3.6, 0, 3.6]) { const c = new THREE.Mesh(new THREE.ConeGeometry(1.6, 12, 28, 1, true), beam); c.position.set(x, 6.2, -4.5); depth.add(c); }
   })();
 
   // ---------- floating UI (always faces the camera) ----------
@@ -472,7 +514,16 @@
         if (CORRECT[rr][k]) by += Math.abs(Math.sin(t * 8)) * .14; else rz += Math.sin((rt - 20) * 6) * .04;
       }
       if (live && k >= 0 && rt > 8 && rt < 16 && k === 1) bx += Math.sin(t * 40) * .008 * clamp((rt - 8) / 4, 0, 1);
-      c.g.position.set(bx, by, 0); c.g.rotation.z = rz;
+      let ry = 0, sy = 1, px = 0, pz = 0;
+      if (U.uMotion.value) {
+        sy = 1 + Math.sin(t * 1.7 + i * 1.3) * .014;                                  // breathing
+        const target = !live ? 0 : (i === 0 ? Math.sin(t * .8) * .1 : (rt < 10 ? -Math.sign(c.x || 0) * .16 : (rt < 19 ? 0 : -Math.sign(c.x || 0) * .08)));
+        ry = target + Math.sin(t * .9 + i * 2) * .035;                                // look toward the speaker, idle drift
+        px = c.x * (1 - Math.cos(ry)); pz = c.x * Math.sin(ry);
+        rz += Math.sin(t * 1.1 + i) * .012;
+        if (live && k >= 0 && rt > 16 && rt < 20) by += Math.sin(t * 14 + i) * .01;   // nervous tension jitter
+      }
+      c.g.position.set(bx + px, by, pz); c.g.rotation.set(0, ry, rz); c.g.scale.set(1, sy, 1);
       const blink = ((t + i * .9) % 3.4) < .13 ? .12 : 1;
       c.eyes.forEach(e => e.parts.forEach(p => { if (p.userData.sy === undefined) p.userData.sy = p.scale.y; p.scale.y = p.userData.sy * blink; }));
       c.beads.forEach((b, j) => { const f = ((t * .7 + j * .27) % 1); b.m.position.y = b.y0 - f * .22; b.m.visible = f < .9 && live && rt > 6; });
@@ -525,6 +576,11 @@
   const tog = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { b.classList.toggle('on'); fn(b.classList.contains('on')); }); };
   tog('tHatch', on => U.uHatch.value = on ? 1 : 0);
   tog('tLine', on => U.uLine.value = on ? 1 : 0);
+  tog('tBody', on => bodyExtras.forEach(m => m.visible = on));
+  tog('tSet', on => depth.visible = on);
+  tog('tMotion', on => U.uMotion.value = on ? 1 : 0);
+  tog('tRim', on => U.uRim.value = on ? 1 : 0);
+  if (/plain/.test(location.hash)) ['tBody', 'tSet', 'tMotion', 'tRim'].forEach(id => document.getElementById(id).click());
 
   window.__frame = t => { renderAt(t); return canvas.toDataURL('image/png'); };   // used for FFmpeg frame capture
   window.__setCam = m => { camMode = m; };
