@@ -16,14 +16,20 @@ def rgb(h): return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5))
 
 # ---------- materials: 3 hard bands + screen-space black hatching in the shadow bands ----------
 _m = {}
-def toon(hexc, shade=True, hatch=True):
-    key = (hexc, shade, hatch)
+def toon(hexc, shade=True, hatch=True, tone=False):
+    key = (hexc, shade, hatch, tone)
     if key in _m: return _m[key]
     m = bpy.data.materials.new(hexc); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; L = nt.links.new
     em = N('ShaderNodeEmission'); out = N('ShaderNodeOutputMaterial'); L(em.outputs[0], out.inputs[0])
     base = N('ShaderNodeRGB'); base.outputs[0].default_value = (*rgb(hexc), 1)
+    if tone:
+        at = N('ShaderNodeAttribute'); at.attribute_name = 'tone'; tm = N('ShaderNodeMix'); tm.data_type = 'RGBA'; tm.blend_type = 'MULTIPLY'; tm.inputs[0].default_value = 1
+        L(base.outputs[0], tm.inputs[6]); L(at.outputs['Color'], tm.inputs[7]); 
+        basecol = tm.outputs[2]
+    else:
+        basecol = base.outputs[0]
     if not shade:
-        L(base.outputs[0], em.inputs['Color']); _m[key] = m; return m
+        L(basecol, em.inputs['Color']); _m[key] = m; return m
     geo = N('ShaderNodeNewGeometry'); dot = N('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; dot.inputs[1].default_value = LIGHT
     L(geo.outputs['Normal'], dot.inputs[0])
     # band value: 1.0 lit, .74 mid, .52 shadow
@@ -33,7 +39,7 @@ def toon(hexc, shade=True, hatch=True):
     a = N('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; L(lit, a.inputs[0]); a.inputs[1].default_value = .26; L(mid, a.inputs[2])   # lit*.26 + mid
     band = N('ShaderNodeMath'); band.operation = 'MULTIPLY_ADD'; L(a.outputs[0], band.inputs[0]); band.inputs[1].default_value = .22; band.inputs[2].default_value = .52
     col = N('ShaderNodeMix'); col.data_type = 'RGBA'; col.blend_type = 'MULTIPLY'; col.inputs[0].default_value = 1
-    L(base.outputs[0], col.inputs[6]); L(band.outputs[0], col.inputs[7]); cur = col.outputs[2]
+    L(basecol, col.inputs[6]); L(band.outputs[0], col.inputs[7]); cur = col.outputs[2]
     if hatch:
         tc = N('ShaderNodeTexCoord'); sep = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Window'], sep.inputs[0])
         sx = N('ShaderNodeMath'); sx.operation = 'MULTIPLY'; L(sep.outputs[0], sx.inputs[0]); sx.inputs[1].default_value = 9 / 16   # square pixels in 9:16
@@ -59,8 +65,9 @@ def outline_mat():
     nt.links.new(g.outputs['Backfacing'], mx.inputs[0]); nt.links.new(em.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); return m
 BLACK = outline_mat(); INK = toon('#0a0a0a', False)
 def outline(o, t=.012):
-    o.data.materials.append(BLACK); md = o.modifiers.new('outline', 'SOLIDIFY'); md.thickness = t; md.offset = 1; md.use_flip_normals = True
-    md.material_offset = len(o.data.materials) - 1
+    n = len(o.data.materials)
+    for _ in range(n): o.data.materials.append(BLACK)          # one outline slot per material, so every face's shell turns black
+    md = o.modifiers.new('outline', 'SOLIDIFY'); md.thickness = t; md.offset = 1; md.use_flip_normals = True; md.material_offset = n
 
 def prep(o, name, color, ol=True, t=.012, shade=True, hatch=True, smooth=True):
     o.name = name; bpy.context.view_layer.objects.active = o
@@ -81,101 +88,202 @@ def curve(name, pts, r=.006, color='#0a0a0a'):
     o = bpy.data.objects.new(name, cd); sc.collection.objects.link(o); cd.materials.append(toon(color, False)); return o
 def gauss(u, c, s): return math.exp(-((u - Vector(c).normalized()).length / s) ** 2)
 
-# ---------- head ----------
-H, WIDE, TALL, DEEP = .5, .74, 1.42, .92
+def gx(u, c, sx, sy, sz):                       # anisotropic bump on the unit sphere
+    return math.exp(-(((u.x - c[0]) / sx) ** 2 + ((u.y - c[1]) / sy) ** 2 + ((u.z - c[2]) / sz) ** 2))
+
+# =====================================================================================
+#  HEAD: one continuous mesh. Ears, cheekbones, lids, eye bags, nose and lips are all
+#  sculpted into the same surface; the eyes are real openings with eyeballs behind them.
+# =====================================================================================
+H, WIDE, TALL, DEEP = .5, .7, 1.5, .92
 HC = Vector((0, 0, 1.6))
+# proportions (front-view height on the unit head, top of skull = 1, chin = -1)
+EYE_X, EYE_Z = .33, .06          # eyes sit just above the middle of the head
+NOSE_TIP_Z = -.36                # long nose
+MOUTH_Z = -.56                   # mouth line
+LIP_Z = -.62                     # droopy lower lip
+CHIN_Z = -.84
+EYE_A, EYE_UP, EYE_LO = .17, .036, .046     # almond opening: half-width, upper and lower height (small upper = heavy lid)
+
 def disp(u):
     d = 0.0
-    for sx in (-1, 1):
-        d -= .11 * gauss(u, (sx * .34, -.9, .14), .24)           # deep eye sockets
-        d += .06 * gauss(u, (sx * .32, -.93, .34), .2)            # brow ridge
-        d += .05 * gauss(u, (sx * .34, -.9, -.06), .17)           # eye bag pouch
-        d += .045 * gauss(u, (sx * .6, -.72, .02), .25)           # cheekbone
-        d -= .06 * gauss(u, (sx * .52, -.76, -.36), .26)          # hollow cheek
-        d += .05 * gauss(u, (sx * .13, -.97, -.27), .09)          # nostril wings
-        d += .025 * gauss(u, (sx * .3, -.9, -.62), .2)            # jowl
-    for k in range(9):                                            # long nose: ridge from brow to a heavy tip
-        z = .3 - k * .065; d += (.04 + k * .016) * gauss(u, (0, -1, z), .085)
-    d += .06 * gauss(u, (0, -.97, -.48), .14)                     # upper lip mass
-    d += .08 * gauss(u, (0, -.83, -.83), .22)                     # strong chin
-    d -= .02 * gauss(u, (0, -.9, .38), .1)                        # frown dent between the brows
+    for s in (-1, 1):
+        ex = s * EYE_X
+        d -= .10 * gx(u, (ex, -.92, EYE_Z), .2, .5, .14)                       # socket
+        d += .07 * gx(u, (ex, -.92, EYE_Z + .085), .2, .5, .05)                 # heavy upper lid mass over the eye
+        d += .05 * gx(u, (s * (EYE_X - .02), -.92, EYE_Z + .27), .2, .5, .07)  # brow ridge
+        d += .055 * gx(u, (ex + s * .01, -.92, EYE_Z - .1), .17, .5, .045)     # lower lid / first bag
+        d += .035 * gx(u, (ex + s * .02, -.9, EYE_Z - .19), .19, .5, .05)      # second bag
+        d += .04 * gx(u, (s * .58, -.76, -.08), .18, .5, .16)                    # cheekbone, blended into the face
+        d -= .06 * gx(u, (s * .5, -.78, -.4), .18, .5, .2)                     # hollow under the cheekbone
+        d += .045 * gx(u, (s * .12, -.97, NOSE_TIP_Z - .02), .06, .5, .06)     # nostril wing
+        d -= .03 * gx(u, (s * .2, -.95, MOUTH_Z + .1), .05, .5, .2)            # smile-line groove
+        d += .02 * gx(u, (s * .3, -.88, CHIN_Z + .2), .15, .5, .15)            # jowl
+        d += .2 * gx(u, (s * .99, .12, -.04), .07, .16, .2)                  # ear, grown out of the skull
+        d -= .05 * gx(u, (s * .99, .0, -.02), .05, .12, .14)                   # ear bowl
+    # nose: one ridge from the brow down to a heavy tip
+    d += .07 * gx(u, (0, -1, (EYE_Z + .2 + NOSE_TIP_Z) / 2), .055, .5, .3)
+    d += .15 * gx(u, (0, -1, NOSE_TIP_Z), .085, .5, .075)
+    d -= .03 * gx(u, (0, -.98, EYE_Z + .2), .05, .5, .05)                     # frown dent between the brows
+    d += .035 * gx(u, (0, -.98, MOUTH_Z + .07), .2, .5, .06)                  # upper lip (under the mustache)
+    d += .06 * gx(u, (0, -.97, LIP_Z), .2, .5, .045)                         # droopy lower lip
+    d -= .03 * gx(u, (0, -.96, LIP_Z - .08), .18, .5, .035)                   # fold under the lip
+    d += .09 * gx(u, (0, -.85, CHIN_Z), .25, .5, .14)                         # strong chin
     return d
 def head_point(u, out=0.0):
-    p = u * (1 + disp(u) + out); jaw = .86 if u.z < -.35 else 1.0
-    return HC + Vector((p.x * H * WIDE * (jaw + (1 - jaw) * max(0, u.z + .35) / .35 if u.z < -.35 else 1), p.y * H * DEEP, p.z * H * TALL))
-def face_dir(x, z):                                               # direction on the face from front-view coordinates
+    p = u * (1 + disp(u) + out)
+    jaw = 1 - .06 * max(0.0, min(1.0, (-.3 - u.z) / .5))                     # jaw narrows toward the chin
+    return HC + Vector((p.x * H * WIDE * jaw, p.y * H * DEEP, p.z * H * TALL))
+def face_dir(x, z):
     y = -math.sqrt(max(.02, 1 - x * x - z * z)); return Vector((x, y, z)).normalized()
-bpy.ops.mesh.primitive_uv_sphere_add(segments=128, ring_count=96, radius=1, location=(0, 0, 0)); head = bpy.context.active_object
-for v in head.data.vertices: v.co = head_point(v.co.normalized())
-SKIN = '#f0c79c'; prep(head, 'head', SKIN, t=.014)
+def in_eye(u, s):
+    if u.y > -.3: return False
+    dx = (u.x - s * EYE_X) / EYE_A
+    if abs(dx) >= 1: return False
+    t = 1 - dx * dx; dz = u.z - EYE_Z + .02 * dx * s                        # outer corners droop a little
+    return -EYE_LO * t < dz < EYE_UP * t ** .7
+def in_lip(u): return u.y < -.5 and ((u.x / .2) ** 2 + ((u.z - LIP_Z) / .045) ** 2) < 1
 
-# eyes: small white, big brown iris, heavy upper lid that covers the top half
+bpy.ops.mesh.primitive_uv_sphere_add(segments=220, ring_count=170, radius=1, location=(0, 0, 0)); head = bpy.context.active_object
+me = head.data; dirs = [v.co.normalized() for v in me.vertices]
+bm = bmesh.new(); bm.from_mesh(me)
+bm.verts.ensure_lookup_table()
+bmesh.ops.delete(bm, geom=[bm.verts[i] for i, u in enumerate(dirs) if in_eye(u, -1) or in_eye(u, 1)], context='VERTS')   # eye openings
+bm.to_mesh(me); bm.free()
+SKIN = '#f0c79c'
+tone = me.color_attributes.new('tone', 'FLOAT_COLOR', 'POINT')
+for v in me.vertices:
+    u = v.co.normalized(); v.co = head_point(u)
+    k = 1.0
+    for s in (-1, 1):
+        k -= .32 * gx(u, (s * EYE_X + s * .01, -.92, EYE_Z - .13), .17, .5, .08)   # grey-brown eye bags
+        k -= .12 * gx(u, (s * EYE_X, -.92, EYE_Z + .1), .18, .5, .035)            # lid crease
+    k -= .1 * gx(u, (0, -.97, NOSE_TIP_Z - .08), .14, .5, .04)                    # under the nose
+    k -= .45 * gx(u, (0, -.9, CHIN_Z + .1), .13, .5, .07)                         # stubble goatee, painted into the skin
+    k -= .2 * gx(u, (0, -.9, CHIN_Z - .05), .3, .5, .12)                          # five-o'clock shadow on the chin
+    tone.data[v.index].color = (k, k * .97, k * .95, 1)
+me.materials.append(toon(SKIN, tone=True)); me.materials.append(toon('#d98f98'))
+for p in me.polygons:
+    if in_lip(Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices)).normalized()): p.material_index = 1
+head.name = 'head'; bpy.context.view_layer.objects.active = head; bpy.ops.object.shade_smooth(); outline(head, .013)
+# the in_lip test used positions, so redo it with directions for accuracy
+for p in me.polygons:
+    c = Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices))
+    u = Vector((c.x / (H * WIDE), c.y / (H * DEEP), c.z / (H * TALL))).normalized()
+    p.material_index = 1 if in_lip(u) else 0
+
+# ---- eyes: eyeball in the socket, iris and pupil on its front, a glint. The lid edge is the rim of the opening ----
 for s in (-1, 1):
-    u = face_dir(s * .34, .12); c = head_point(u, -.03)
-    sphere('eyew', c, (H * .17, H * .06, H * .105), '#f4efe6', ol=False, shade=False)
-    sphere('iris', c + Vector((0, -H * .06, -H * .01)), (H * .1, H * .03, H * .1), '#8a6a3a', ol=False, shade=False)
-    sphere('pupil', c + Vector((0, -H * .085, -H * .01)), (H * .04, H * .015, H * .04), '#1a120c', ol=False, shade=False)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=24, radius=1, location=c); lid = bpy.context.active_object
-    lid.scale = (H * .2, H * .1, H * .13); bpy.ops.object.transform_apply(scale=True)
-    bm = bmesh.new(); bm.from_mesh(lid.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -H * .018 + abs(v.co.x) * .12], context='VERTS'); bm.to_mesh(lid.data); bm.free()
-    lid.rotation_euler[1] = s * .12; prep(lid, 'lid', '#e3ae84', t=.01)
-    sphere('bagtone', head_point(face_dir(s * .34, .0), -.005), (H * .17, H * .05, H * .07), '#c79a78', ol=False)
-    # eye-bag creases: three nested arcs under each eye
-    for k, (dz, w) in enumerate(((-.06, .17), (-.11, .19), (-.16, .16))):
-        pts = [head_point(face_dir(s * .34 + s * w * f, .12 + dz - .05 * (1 - f * f)), .02) for f in (-1, -.5, 0, .5, 1)]
-        curve('bag', pts, .0055 - k * .001)
-    # lid crease above the eye and a brow hair stroke
-    curve('crease', [head_point(face_dir(s * .34 + s * .16 * f, .22 + .03 * (1 - f * f)), .015) for f in (-1, -.4, .4, 1)], .005)
-    bpts = [head_point(face_dir(s * (.16 + .2 * f), .34 + .04 * math.sin(f * 3) - s * 0), .03) for f in (0, .33, .66, 1)]
-    curve('brow', bpts, .018, '#2a1f1a')
-    # nasolabial fold
-    curve('fold', [head_point(face_dir(s * x, z), .015) for x, z in ((.16, -.24), (.22, -.36), (.24, -.48), (.22, -.58))], .005)
-    # wire glasses: round rims, bridge, temple arm
-    g = head_point(face_dir(s * .34, .12), .1)
-    bpy.ops.mesh.primitive_torus_add(location=g, major_radius=H * .25, minor_radius=H * .016, major_segments=48)
-    rim = bpy.context.active_object; rim.rotation_euler[0] = math.pi / 2; prep(rim, 'rim', '#111111', ol=False, shade=False)
-    curve('temple', [g + Vector((s * H * .25, 0, 0)), head_point(face_dir(s * .9, .1), .02), HC + Vector((s * H * WIDE * 1.0, H * .2, H * .1))], .007, '#111111')
-    # ears
-    sphere('ear', HC + Vector((s * H * WIDE * 1.0, H * .05, -H * .05)), (H * .06, H * .1, H * .17), '#e3ae84', t=.01)
-curve('bridge', [head_point(face_dir(-.17, .14), .12), head_point(face_dir(0, .2), .12), head_point(face_dir(.17, .14), .12)], .007, '#111111')
-# mouth: thin dark line, thin mustache, heavy droopy pink lower lip
-curve('mouth', [head_point(face_dir(x, -.555 - .05 * (abs(x) / .24) ** 2), .03) for x in (-.24, -.12, 0, .12, .24)], .007)
-for s in (-1, 1):
-    curve('stache', [head_point(face_dir(s * x, z), .035) for x, z in ((.0, -.43), (.1, -.44), (.2, -.48), (.28, -.56), (.31, -.63))], .013, '#2a1f1a')
-lip = sphere('lip', head_point(face_dir(0, -.6), -.02), (H * .24, H * .1, H * .06), '#e6a0a8', t=.01, rot=(.35, 0, 0))
-sphere('goatee', head_point(face_dir(0, -.72), -.01), (H * .1, H * .06, H * .08), '#3a2a22', t=.008)
-curve('chin_cleft', [head_point(face_dir(0, -.76), .01), head_point(face_dir(0, -.86), .01)], .005)
-# hair: dark slicked cap with a side part
-sphere('hair', HC + Vector((0, H * .12, H * .55)), (H * WIDE * 1.06, H * .98, H * .95), '#2a1f1a', t=.014)
-# sweat drops: pale blue teardrops with a white glint
-for i, (x, z) in enumerate(((-.22, .36), (.18, .4), (.46, .24), (-.5, .05), (.04, .3), (.3, -.2))):
-    p = head_point(face_dir(x, z), .06)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1, location=p); dr = bpy.context.active_object; dr.scale = (H * .07, H * .05, H * .1)
-    bpy.ops.object.transform_apply(scale=True)
+    rim = head_point(face_dir(s * EYE_X, EYE_Z)); r = H * WIDE * EYE_A * 1.25
+    c = rim + Vector((0, r * .78, 0))
+    sphere('eyeball', c, (r, r, r), '#efe8dc', ol=False, shade=False)
+    fr = c + Vector((0, -r * .93, -r * .05))
+    sphere('iris', fr, (r * .52, r * .14, r * .52), '#8a6a3a', ol=False, shade=False)
+    sphere('iris_rim', fr + Vector((0, r * .01, 0)), (r * .57, r * .13, r * .57), '#3a2814', ol=False, shade=False)
+    sphere('pupil', fr + Vector((0, -r * .05, 0)), (r * .22, r * .1, r * .22), '#140d08', ol=False, shade=False)
+    sphere('glint', fr + Vector((-r * .18, -r * .1, r * .18)), (r * .08, r * .05, r * .08), '#ffffff', ol=False, shade=False)
+    # ink lines that follow the sculpted folds
+    for k, (dz, w, rr) in enumerate(((-.1, 1.0, .006), (-.19, 1.1, .005), (-.27, .9, .004))):
+        curve('bag', [head_point(face_dir(s * EYE_X + s * EYE_A * w * f, EYE_Z + dz - .03 * (1 - f * f)), .012) for f in (-.9, -.45, 0, .45, .9)], rr)
+    curve('lidcrease', [head_point(face_dir(s * EYE_X + s * EYE_A * 1.05 * f, EYE_Z + .12 + .025 * (1 - f * f)), .012) for f in (-1, -.4, .4, 1)], .005)
+    curve('brow', [head_point(face_dir(s * (EYE_X + .24 * f - .12), EYE_Z + .2 + .03 * math.sin(f * 2.8) - .03 * f), .035) for f in (0, .33, .66, 1)], .03, '#241a15')
+    curve('fold', [head_point(face_dir(s * x, z), .012) for x, z in ((.15, NOSE_TIP_Z + .02), (.22, NOSE_TIP_Z - .1), (.25, MOUTH_Z + .02), (.24, MOUTH_Z - .08))], .005)
+    curve('ear_inner', [head_point(Vector((s * .99, y, z)).normalized(), .03) for y, z in ((-.05, .1), (-.1, 0), (-.05, -.15))], .005)
+    # round wire glasses sitting on the nose
+    g = head_point(face_dir(s * EYE_X, EYE_Z), .14); R = H * WIDE * .29
+    bpy.ops.mesh.primitive_torus_add(location=g, major_radius=R, minor_radius=H * .016, major_segments=56)
+    rim_o = bpy.context.active_object; rim_o.rotation_euler[0] = math.pi / 2; prep(rim_o, 'rim', '#111111', ol=False, shade=False)
+    curve('temple', [g + Vector((s * R, 0, 0)), head_point(face_dir(s * .88, EYE_Z + .02), .03), head_point(Vector((s * .97, .1, .02)).normalized(), .03)], .007, '#111111')
+    # mustache: thin, drooping at the ends
+    curve('stache', [head_point(face_dir(s * x, z), .035) for x, z in ((.0, MOUTH_Z + .1), (.1, MOUTH_Z + .09), (.2, MOUTH_Z + .04), (.27, MOUTH_Z - .04), (.29, MOUTH_Z - .1))], .012, '#241a15')
+curve('bridge', [head_point(face_dir(-.15, EYE_Z + .03), .14), head_point(face_dir(0, EYE_Z + .09), .13), head_point(face_dir(.15, EYE_Z + .03), .14)], .007, '#111111')
+curve('mouth', [head_point(face_dir(x, MOUTH_Z - .04 * (abs(x) / .22) ** 2), .015) for x in (-.22, -.11, 0, .11, .22)], .007)
+# nose: ink line down the lit side of the bridge, nostril and wing curves
+curve('nose_side', [head_point(face_dir(-.075, EYE_Z - .05), .02), head_point(face_dir(-.075, EYE_Z - .1), .02), head_point(face_dir(-.09, NOSE_TIP_Z + .1), .02), head_point(face_dir(-.13, NOSE_TIP_Z), .03)], .006)
+for s_ in (-1, 1):
+    curve('nostril', [head_point(face_dir(s_ * .16, NOSE_TIP_Z + .03), .03), head_point(face_dir(s_ * .17, NOSE_TIP_Z - .05), .03), head_point(face_dir(s_ * .08, NOSE_TIP_Z - .085), .03), head_point(face_dir(s_ * .03, NOSE_TIP_Z - .07), .03)], .006)
+curve('cleft', [head_point(face_dir(0, CHIN_Z + .03), .012), head_point(face_dir(0, CHIN_Z - .07), .012)], .005)
+# stubble goatee as hatching-dark patch under the lip
+# hair: short, dark, slicked, with a hairline
+bpy.ops.mesh.primitive_uv_sphere_add(segments=320, ring_count=240, radius=1, location=(0, 0, 0)); hair = bpy.context.active_object
+def hairline(u):   # front hairline high on the forehead, dropping to sideburns in front of the ears
+    side = min(1.0, abs(u.x) / .9); return (.5 - .45 * side ** 2) if u.y < 0 else -.1
+bm = bmesh.new(); bm.from_mesh(hair.data); bm.verts.ensure_lookup_table()
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.normalized().z < hairline(v.co.normalized()) or (abs(v.co.x) > .93 and -.3 < v.co.y < .35 and v.co.z < .25)], context='VERTS')
+for v in bm.verts:                          # snap the cut edge onto the smooth hairline curve (no grid staircase)
+    if v.is_boundary:
+        u = v.co.normalized(); z = hairline(u); xy = Vector((u.x, u.y))
+        if xy.length > 1e-4 and abs(u.x) < .93: xy = xy.normalized() * math.sqrt(max(0, 1 - z * z)); v.co = Vector((xy.x, xy.y, z))
+bm.to_mesh(hair.data); bm.free()
+for v in hair.data.vertices: u = v.co.normalized(); v.co = head_point(u, .045)
+prep(hair, 'hair', '#2a1f1a', t=.012)
+# sweat drops on forehead and cheek
+for (x, z, k) in ((-.2, .42, 1), (.17, .46, .9), (.44, .3, .8), (-.52, .12, .8), (.34, -.25, 1)):
+    p = head_point(face_dir(x, z), .07)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1, location=p); dr = bpy.context.active_object
+    dr.scale = (H * .06 * k, H * .04 * k, H * .09 * k); bpy.ops.object.transform_apply(scale=True)
     for v in dr.data.vertices:
-        if v.co.z > 0: v.co.x *= 1 - v.co.z / (H * .1) * .8; v.co.y *= 1 - v.co.z / (H * .1) * .8
-    prep(dr, 'drop', '#a9dcef', t=.006, shade=False)
-    sphere('glint', p + Vector((-H * .015, -H * .04, H * .0)), (H * .018, H * .01, H * .026), '#ffffff', ol=False, shade=False)
+        if v.co.z > 0: f = 1 - v.co.z / (H * .09 * k) * .85; v.co.x *= f; v.co.y *= f
+    prep(dr, 'drop', '#a9dcef', t=.007, shade=False)
+    sphere('glint', p + Vector((-H * .015 * k, -H * .04, -H * .01)), (H * .016 * k, H * .01, H * .024 * k), '#ffffff', ol=False, shade=False)
 
-# ---------- bust: neck, wing collar shirt with pleats, black bow tie, purple tux ----------
-sphere('neck', HC + Vector((0, H * .15, -H * 1.3)), (H * .36, H * .34, H * .4), '#d9a97f')
-sphere('shirt', HC + Vector((0, H * .05, -H * 2.35)), (H * 1.2, H * .7, H * .95), '#f4f1ea')
-for x in (-.12, -.04, .04, .12):
-    curve('pleat', [HC + Vector((x, -H * .66, -H * 1.7)), HC + Vector((x * 1.1, -H * .73, -H * 2.5))], .004)
+# =====================================================================================
+#  TUXEDO: wing collar, a real butterfly bow tie, pleated bib with three studs, peaked satin lapels
+# =====================================================================================
+def panel(name, corners, color, thick=.012, bulge=0.0, seg=(10, 10), ol=True, t=.008):
+    """Bilinear sheet between 4 corners (a,b,c,d going round), thickened, optionally bulged forward."""
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=seg[0], y_subdivisions=seg[1], size=2); o = bpy.context.active_object
+    A, B, C, D = [Vector(c) for c in corners]
+    for v in o.data.vertices:
+        uu, vv = (v.co.x + 1) / 2, (v.co.y + 1) / 2
+        p = A.lerp(B, uu).lerp(D.lerp(C, uu), vv); p.y -= bulge * math.sin(math.pi * uu) * math.sin(math.pi * vv); v.co = p
+    o.data.update(); prep(o, name, color, ol=False, smooth=True)
+    so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = thick; so.offset = 0
+    if ol: outline(o, t)
+    return o
+CH = HC.z - H * TALL * .93           # just under the chin
+sphere('neck', Vector((0, .08, CH - .05)), (.16, .15, .22), '#d9a97f', t=.01)
+sphere('torso', Vector((0, .15, CH - .75)), (.78, .42, .7), '#5d2d73', t=.014)
+# shirt bib with pleats and studs
+panel('bib', [(-.17, -.24, CH - .02), (.17, -.24, CH - .02), (.2, -.33, CH - .75), (-.2, -.33, CH - .75)], '#f4f1ea', bulge=.03)
+for x in (-.15, -.11, -.07, .07, .11, .15):
+    curve('pleat', [Vector((x, -.262, CH - .1)), Vector((x * 1.06, -.29, CH - .4)), Vector((x * 1.12, -.345, CH - .72))], .0035)
+panel('placket', [(-.03, -.255, CH - .08), (.03, -.255, CH - .08), (.03, -.345, CH - .75), (-.03, -.345, CH - .75)], '#f4f1ea', thick=.006, t=.005)
+for k in range(3):
+    z = CH - .22 - k * .17; y = -.262 - (k + 1) * .025
+    sphere('stud', Vector((0, y - .012, z)), (.017, .01, .017), '#111111', t=.004, shade=False)
+    sphere('stud_glint', Vector((-.005, y - .024, z + .005)), (.004, .002, .004), '#cfcfcf', ol=False, shade=False)
+# wing collar: two small pointed tips folded down beside the knot
 for s in (-1, 1):
-    sphere('bow', HC + Vector((s * H * .22, -H * .5, -H * 1.55)), (H * .22, H * .1, H * .11), '#151515', t=.01)
-    sphere('jacket', HC + Vector((s * H * .95, H * .1, -H * 2.45)), (H * .85, H * .75, H * 1.1), '#5d2d73')
-    sphere('lapel', HC + Vector((s * H * .5, -H * .45, -H * 2.3)), (H * .22, H * .12, H * .8), '#2b1a33', rot=(0, s * .35, 0))
-sphere('knot', HC + Vector((0, -H * .55, -H * 1.55)), (H * .07, H * .07, H * .08), '#151515', ol=False)
+    panel('collar', [(s * .02, -.2, CH + .07), (s * .13, -.16, CH + .08), (s * .1, -.23, CH - .02), (s * .035, -.25, CH - .035)], '#f8f6f0', thick=.006, t=.005)
+# bow tie: two flared wings pinched at a wrapped knot, with folds
+def bow_wing(s):
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=18, y_subdivisions=12, size=2); o = bpy.context.active_object
+    L_, Hh = .13, .055
+    for v in o.data.vertices:
+        u = (v.co.x + 1) / 2; w = v.co.y                         # u: 0 at the knot, 1 at the tip; w: -1..1 across
+        h = Hh * (.38 + .62 * u ** .6) * (1 - .18 * math.exp(-((u - .6) / .12) ** 2))   # flare + pinch in the middle of the wing
+        h *= 1 - .12 * (u > .9) * (1 - abs(w))                   # slight notch at the outer edge
+        x = s * (.025 + u * L_); z = w * h
+        y = -.27 - .015 * math.cos(w * math.pi / 2) * math.sin(u * math.pi) - .01 * (1 - u)   # puffs forward, cupped
+        v.co = Vector((x, y, CH + .015 + z))
+    o.data.update(); prep(o, 'bow', '#141414', ol=False)
+    so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = .012; so.offset = 0; outline(o, .007)
+    for wz in (-.4, .35):                                        # fabric folds running from the knot
+        curve('bowfold', [Vector((s * .03, -.29, CH + .015 + wz * .02)), Vector((s * .09, -.295, CH + .015 + wz * .045)), Vector((s * .14, -.285, CH + .015 + wz * .05))], .003, '#3a3a3a')
+for s in (-1, 1): bow_wing(s)
+sphere('knot', Vector((0, -.29, CH + .015)), (.028, .018, .03), '#1d1d1d', t=.006)
+# peaked satin lapels over the jacket front
+for s in (-1, 1):
+    panel('lapel', [(s * .19, -.25, CH + .02), (s * .36, -.22, CH + .03), (s * .3, -.28, CH - .2), (s * .21, -.34, CH - .78)], '#2b1a33', bulge=.015)
+    panel('jacket_front', [(s * .3, -.22, CH - .05), (s * .62, -.05, CH - .02), (s * .62, -.1, CH - .9), (s * .22, -.34, CH - .9)], '#5d2d73', bulge=.04)
 
 # ---------- background, camera, render ----------
 bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 4, 1)); bg = bpy.context.active_object; bg.rotation_euler[0] = math.pi / 2
 prep(bg, 'wall', '#aeb8b6', ol=False, shade=False, smooth=False)
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.angle = math.radians(30)
-cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); cam.location = (.15, -4.8, 1.6)
-tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt); tgt.location = (0, 0, 1.3)
-for s_ in (-1, 1): sphere('collar', HC + Vector((s_ * H * .22, -H * .42, -H * 1.4)), (H * .16, H * .05, H * .1), '#f4f1ea', rot=(0, s_ * .7, 0), t=.008)
+cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); cam.location = (.15, -4.0, 1.6)
+tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt); tgt.location = (0, 0, 1.35)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'; sc.camera = cam
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
