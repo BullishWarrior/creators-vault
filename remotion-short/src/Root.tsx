@@ -49,7 +49,7 @@ export const Root: React.FC = () => (
     <Composition id="hated-board1" component={() => <Board reveal={1} />} durationInFrames={90} fps={30} width={1080} height={1920} />
     <Composition id="hated-reveal" component={Reveal} durationInFrames={150} fps={30} width={1080} height={1920} />
     <Composition id="jd-pfp" component={Pfp} durationInFrames={1} fps={30} width={1080} height={1080} />
-    {[0, 1, 2, 3].map((v) => <Composition key={'tp' + v} id={`timmy-proof${v}`} component={() => <TimmyProof v={v} />} durationInFrames={1} fps={30} width={1080} height={1920} />)}
+    {[0, 1, 2, 3, 4].map((v) => <Composition key={'tp' + v} id={`timmy-proof${v}`} component={() => <TimmyProof v={v} />} durationInFrames={1} fps={30} width={1080} height={1920} />)}
     <Composition id="jewel-director-day5" component={JewelDirectorDay5} durationInFrames={JD5_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="jewel-director-day4" component={JewelDirectorDay4} durationInFrames={JD4_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="jewel-director-day3" component={JewelDirectorDay3} durationInFrames={JD3_FRAMES} fps={30} width={1080} height={1920} />
