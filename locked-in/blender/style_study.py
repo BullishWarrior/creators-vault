@@ -10,7 +10,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/style.png'
 PCT = int(sys.argv[2]) if len(sys.argv) > 2 else 50
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-LIGHT = Vector((-.75, -.55, .45)).normalized()      # key from the upper left: the right half of the face falls into shadow
+LIGHT = Vector((.5, -.7, .5)).normalized()        # key from the upper right: the near (camera-side) cheek falls into hatched shadow, like the reference
 
 def rgb(h): return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5))
 
@@ -92,18 +92,22 @@ def gx(u, c, sx, sy, sz):                       # anisotropic bump on the unit s
     return math.exp(-(((u.x - c[0]) / sx) ** 2 + ((u.y - c[1]) / sy) ** 2 + ((u.z - c[2]) / sz) ** 2))
 
 # =====================================================================================
+def gx4(u, c, sx, sy, sz):                      # flat-topped bump with steep sides (ears read as ears, not swelling)
+    return math.exp(-((((u.x - c[0]) / sx) ** 2 + ((u.y - c[1]) / sy) ** 2 + ((u.z - c[2]) / sz) ** 2)) ** 2)
+
+# =====================================================================================
 #  HEAD: one continuous mesh. Ears, cheekbones, lids, eye bags, nose and lips are all
 #  sculpted into the same surface; the eyes are real openings with eyeballs behind them.
 # =====================================================================================
-H, WIDE, TALL, DEEP = .5, .7, 1.5, .92
+H, WIDE, TALL, DEEP = .5, .58, 1.56, .92
 HC = Vector((0, 0, 1.6))
 # proportions (front-view height on the unit head, top of skull = 1, chin = -1)
-EYE_X, EYE_Z = .33, .06          # eyes sit just above the middle of the head
+EYE_X, EYE_Z = .34, .06          # eyes sit just above the middle of the head
 NOSE_TIP_Z = -.36                # long nose
 MOUTH_Z = -.56                   # mouth line
-LIP_Z = -.62                     # droopy lower lip
+LIP_Z = -.63                     # droopy lower lip
 CHIN_Z = -.84
-EYE_A, EYE_UP, EYE_LO = .17, .036, .046     # almond opening: half-width, upper and lower height (small upper = heavy lid)
+EYE_A, EYE_UP, EYE_LO = .225, .052, .058     # almond opening: half-width, upper and lower height (small upper = heavy lid)
 
 def disp(u):
     d = 0.0
@@ -114,41 +118,53 @@ def disp(u):
         d += .05 * gx(u, (s * (EYE_X - .02), -.92, EYE_Z + .27), .2, .5, .07)  # brow ridge
         d += .055 * gx(u, (ex + s * .01, -.92, EYE_Z - .1), .17, .5, .045)     # lower lid / first bag
         d += .035 * gx(u, (ex + s * .02, -.9, EYE_Z - .19), .19, .5, .05)      # second bag
-        d += .04 * gx(u, (s * .58, -.76, -.08), .18, .5, .16)                    # cheekbone, blended into the face
-        d -= .06 * gx(u, (s * .5, -.78, -.4), .18, .5, .2)                     # hollow under the cheekbone
+        d += .02 * gx(u, (s * .58, -.76, -.08), .18, .5, .16)                    # cheekbone, blended into the face
+        d -= .03 * gx(u, (s * .5, -.78, -.4), .18, .5, .2)                     # hollow under the cheekbone
         d += .045 * gx(u, (s * .12, -.97, NOSE_TIP_Z - .02), .06, .5, .06)     # nostril wing
         d -= .03 * gx(u, (s * .2, -.95, MOUTH_Z + .1), .05, .5, .2)            # smile-line groove
         d += .02 * gx(u, (s * .3, -.88, CHIN_Z + .2), .15, .5, .15)            # jowl
-        d += .2 * gx(u, (s * .99, .12, -.04), .07, .16, .2)                  # ear, grown out of the skull
+        d += .3 * gx4(u, (s * .99, .1, -.06), .1, .12, .19)                  # ear, grown out of the skull
         d -= .05 * gx(u, (s * .99, .0, -.02), .05, .12, .14)                   # ear bowl
     # nose: one ridge from the brow down to a heavy tip
-    d += .07 * gx(u, (0, -1, (EYE_Z + .2 + NOSE_TIP_Z) / 2), .055, .5, .3)
-    d += .15 * gx(u, (0, -1, NOSE_TIP_Z), .085, .5, .075)
+    d += .1 * gx(u, (0, -1, (EYE_Z + .2 + NOSE_TIP_Z) / 2), .05, .5, .3)
+    d += .19 * gx(u, (0, -1, NOSE_TIP_Z), .08, .5, .075)
     d -= .03 * gx(u, (0, -.98, EYE_Z + .2), .05, .5, .05)                     # frown dent between the brows
     d += .035 * gx(u, (0, -.98, MOUTH_Z + .07), .2, .5, .06)                  # upper lip (under the mustache)
-    d += .06 * gx(u, (0, -.97, LIP_Z), .2, .5, .045)                         # droopy lower lip
+    d += .11 * gx(u, (0, -.97, LIP_Z), .24, .5, .06)                         # droopy lower lip
     d -= .03 * gx(u, (0, -.96, LIP_Z - .08), .18, .5, .035)                   # fold under the lip
-    d += .09 * gx(u, (0, -.85, CHIN_Z), .25, .5, .14)                         # strong chin
+    d += .07 * gx(u, (0, -.85, CHIN_Z), .42, .5, .12)                         # strong, broad chin
+    for s in (-1, 1): d += .07 * gx(u, (s * .66, -.5, -.66), .16, .5, .12)  # angle of the jaw
     return d
 def head_point(u, out=0.0):
     p = u * (1 + disp(u) + out)
-    jaw = 1 - .06 * max(0.0, min(1.0, (-.3 - u.z) / .5))                     # jaw narrows toward the chin
-    return HC + Vector((p.x * H * WIDE * jaw, p.y * H * DEEP, p.z * H * TALL))
+    t_ = max(0.0, min(1.0, (-.3 - u.z) / .6)); jaw = 1 + .5 * t_ * t_       # cancel the sphere's taper: square, broad jaw             # jaw tapers to a narrower chin
+    jaw *= 1 + .14 * max(0.0, min(1.0, (u.z + .05) / .5))                    # wide temples: no egg-shaped skull
+    z = p.z if p.z < .25 else .25 + (p.z - .25) * .72                       # flatter, shorter skull dome
+    return HC + Vector((p.x * H * WIDE * jaw, p.y * H * DEEP, z * H * TALL))
 def face_dir(x, z):
     y = -math.sqrt(max(.02, 1 - x * x - z * z)); return Vector((x, y, z)).normalized()
+def eye_edge(s, f, upper):         # point on the almond rim, f in -1..1 from inner to outer corner (front-view coords)
+    t = 1 - f * f; z = EYE_Z - .02 * f + (EYE_UP * t ** .7 if upper else -EYE_LO * t)
+    return s * (EYE_X + EYE_A * f), z
 def in_eye(u, s):
     if u.y > -.3: return False
     dx = (u.x - s * EYE_X) / EYE_A
     if abs(dx) >= 1: return False
-    t = 1 - dx * dx; dz = u.z - EYE_Z + .02 * dx * s                        # outer corners droop a little
+    t = 1 - dx * dx; dz = u.z - EYE_Z + .02 * dx * s * s                        # outer corners droop a little
     return -EYE_LO * t < dz < EYE_UP * t ** .7
-def in_lip(u): return u.y < -.5 and ((u.x / .2) ** 2 + ((u.z - LIP_Z) / .045) ** 2) < 1
+def in_lip(u): return u.y < -.5 and ((u.x / .25) ** 2 + ((u.z - LIP_Z) / .065) ** 2) < 1
 
 bpy.ops.mesh.primitive_uv_sphere_add(segments=220, ring_count=170, radius=1, location=(0, 0, 0)); head = bpy.context.active_object
 me = head.data; dirs = [v.co.normalized() for v in me.vertices]
 bm = bmesh.new(); bm.from_mesh(me)
 bm.verts.ensure_lookup_table()
 bmesh.ops.delete(bm, geom=[bm.verts[i] for i, u in enumerate(dirs) if in_eye(u, -1) or in_eye(u, 1)], context='VERTS')   # eye openings
+for v in bm.verts:                  # snap the jagged cut onto the smooth almond so the lid edge is clean
+    if not v.is_boundary: continue
+    u = v.co.normalized(); s_ = 1 if u.x > 0 else -1
+    f = max(-1.0, min(1.0, (u.x - s_ * EYE_X) / (s_ * EYE_A)))
+    up = u.z > EYE_Z - .02 * f
+    x, z = eye_edge(s_, f, up); y = -math.sqrt(max(.02, 1 - x * x - z * z)); v.co = Vector((x, y, z)).normalized()
 bm.to_mesh(me); bm.free()
 SKIN = '#f0c79c'
 tone = me.color_attributes.new('tone', 'FLOAT_COLOR', 'POINT')
@@ -156,13 +172,17 @@ for v in me.vertices:
     u = v.co.normalized(); v.co = head_point(u)
     k = 1.0
     for s in (-1, 1):
-        k -= .32 * gx(u, (s * EYE_X + s * .01, -.92, EYE_Z - .13), .17, .5, .08)   # grey-brown eye bags
+        k -= .55 * gx(u, (s * EYE_X + s * .02, -.92, EYE_Z - .1), .21, .5, .07)   # grey-brown eye bags
         k -= .12 * gx(u, (s * EYE_X, -.92, EYE_Z + .1), .18, .5, .035)            # lid crease
     k -= .1 * gx(u, (0, -.97, NOSE_TIP_Z - .08), .14, .5, .04)                    # under the nose
-    k -= .45 * gx(u, (0, -.9, CHIN_Z + .1), .13, .5, .07)                         # stubble goatee, painted into the skin
+    k -= .5 * gx(u, (0, -.9, CHIN_Z + .1), .15, .5, .09)                         # stubble goatee, painted into the skin
     k -= .2 * gx(u, (0, -.9, CHIN_Z - .05), .3, .5, .12)                          # five-o'clock shadow on the chin
-    tone.data[v.index].color = (k, k * .97, k * .95, 1)
-me.materials.append(toon(SKIN, tone=True)); me.materials.append(toon('#d98f98'))
+    c_ = (k, k * (.92 + .08 * k), k * (.9 + .1 * k))
+    e = (u.x / .25) ** 2 + ((u.z - LIP_Z) / .065) ** 2                         # lip painted with a soft edge (no jagged face boundary)
+    m = 0.0 if u.y > -.5 else max(0.0, min(1.0, (1.15 - e) / .3))
+    lip = (.93, .515, .99)
+    tone.data[v.index].color = tuple(c_[i] * (1 - m) + lip[i] * m for i in range(3)) + (1,)
+me.materials.append(toon(SKIN, tone=True)); me.materials.append(toon('#e8939b'))
 for p in me.polygons:
     if in_lip(Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices)).normalized()): p.material_index = 1
 head.name = 'head'; bpy.context.view_layer.objects.active = head; bpy.ops.object.shade_smooth(); outline(head, .013)
@@ -170,38 +190,43 @@ head.name = 'head'; bpy.context.view_layer.objects.active = head; bpy.ops.object
 for p in me.polygons:
     c = Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices))
     u = Vector((c.x / (H * WIDE), c.y / (H * DEEP), c.z / (H * TALL))).normalized()
-    p.material_index = 1 if in_lip(u) else 0
+    p.material_index = 0
 
 # ---- eyes: eyeball in the socket, iris and pupil on its front, a glint. The lid edge is the rim of the opening ----
 for s in (-1, 1):
     rim = head_point(face_dir(s * EYE_X, EYE_Z)); r = H * WIDE * EYE_A * 1.25
     c = rim + Vector((0, r * .78, 0))
     sphere('eyeball', c, (r, r, r), '#efe8dc', ol=False, shade=False)
-    fr = c + Vector((0, -r * .93, -r * .05))
-    sphere('iris', fr, (r * .52, r * .14, r * .52), '#8a6a3a', ol=False, shade=False)
-    sphere('iris_rim', fr + Vector((0, r * .01, 0)), (r * .57, r * .13, r * .57), '#3a2814', ol=False, shade=False)
-    sphere('pupil', fr + Vector((0, -r * .05, 0)), (r * .22, r * .1, r * .22), '#140d08', ol=False, shade=False)
+    fr = c + Vector((0, -r * .93, -r * .16))
+    sphere('iris', fr, (r * .7, r * .14, r * .7), '#8a6a3a', ol=False, shade=False)
+    sphere('iris_rim', fr + Vector((0, r * .01, 0)), (r * .76, r * .13, r * .76), '#3a2814', ol=False, shade=False)
+    sphere('pupil', fr + Vector((0, -r * .05, 0)), (r * .3, r * .1, r * .3), '#140d08', ol=False, shade=False)
     sphere('glint', fr + Vector((-r * .18, -r * .1, r * .18)), (r * .08, r * .05, r * .08), '#ffffff', ol=False, shade=False)
     # ink lines that follow the sculpted folds
-    for k, (dz, w, rr) in enumerate(((-.1, 1.0, .006), (-.19, 1.1, .005), (-.27, .9, .004))):
-        curve('bag', [head_point(face_dir(s * EYE_X + s * EYE_A * w * f, EYE_Z + dz - .03 * (1 - f * f)), .012) for f in (-.9, -.45, 0, .45, .9)], rr)
-    curve('lidcrease', [head_point(face_dir(s * EYE_X + s * EYE_A * 1.05 * f, EYE_Z + .12 + .025 * (1 - f * f)), .012) for f in (-1, -.4, .4, 1)], .005)
-    curve('brow', [head_point(face_dir(s * (EYE_X + .24 * f - .12), EYE_Z + .2 + .03 * math.sin(f * 2.8) - .03 * f), .035) for f in (0, .33, .66, 1)], .03, '#241a15')
-    curve('fold', [head_point(face_dir(s * x, z), .012) for x, z in ((.15, NOSE_TIP_Z + .02), (.22, NOSE_TIP_Z - .1), (.25, MOUTH_Z + .02), (.24, MOUTH_Z - .08))], .005)
+    for k, (dz, w, rr) in enumerate(((-.08, .95, .006), (-.125, 1.0, .005), (-.17, .85, .004))):
+        curve('bag', [head_point(face_dir(s * EYE_X + s * EYE_A * w * f, EYE_Z + dz - .025 * (1 - f * f)), .012) for f in (-.9, -.45, 0, .45, .9)], rr)
+    curve('lash', [head_point(face_dir(*eye_edge(s, f, True)), .006) for f in (-1, -.6, -.2, .2, .6, .95)] + [head_point(face_dir(s * (EYE_X + EYE_A * 1.12), EYE_Z - .03), .006)], .01)
+    curve('lowerlid', [head_point(face_dir(*eye_edge(s, f, False)), .006) for f in (-.9, -.5, 0, .5, .9)], .004)
+    curve('lidcrease', [head_point(face_dir(s * EYE_X + s * EYE_A * 1.05 * f, EYE_Z + .1 + .02 * (1 - f * f)), .012) for f in (-1, -.4, .4, 1)], .004)
+    bp = head_point(face_dir(s * (EYE_X + .02), EYE_Z + .165), .02)
+    sphere('brow', bp, (H * WIDE * .3, H * .04, H * .055), '#1f1612', ol=False, shade=False, rot=(0, s * .14, s * .25))
+    curve('fold', [head_point(face_dir(s * x, z), .012) for x, z in ((.2, NOSE_TIP_Z - .03), (.26, NOSE_TIP_Z - .09), (.31, MOUTH_Z + .05))], .005)
     curve('ear_inner', [head_point(Vector((s * .99, y, z)).normalized(), .03) for y, z in ((-.05, .1), (-.1, 0), (-.05, -.15))], .005)
     # round wire glasses sitting on the nose
-    g = head_point(face_dir(s * EYE_X, EYE_Z), .14); R = H * WIDE * .29
-    bpy.ops.mesh.primitive_torus_add(location=g, major_radius=R, minor_radius=H * .016, major_segments=56)
+    g = head_point(face_dir(s * EYE_X, EYE_Z - .02), .15); R = H * WIDE * .33
+    bpy.ops.mesh.primitive_torus_add(location=g, major_radius=R, minor_radius=H * .022, major_segments=64)
     rim_o = bpy.context.active_object; rim_o.rotation_euler[0] = math.pi / 2; prep(rim_o, 'rim', '#111111', ol=False, shade=False)
     curve('temple', [g + Vector((s * R, 0, 0)), head_point(face_dir(s * .88, EYE_Z + .02), .03), head_point(Vector((s * .97, .1, .02)).normalized(), .03)], .007, '#111111')
     # mustache: thin, drooping at the ends
-    curve('stache', [head_point(face_dir(s * x, z), .035) for x, z in ((.0, MOUTH_Z + .1), (.1, MOUTH_Z + .09), (.2, MOUTH_Z + .04), (.27, MOUTH_Z - .04), (.29, MOUTH_Z - .1))], .012, '#241a15')
+    curve('stache', [head_point(face_dir(s * x, z), .03) for x, z in ((.0, MOUTH_Z + .08), (.1, MOUTH_Z + .075), (.2, MOUTH_Z + .055), (.3, MOUTH_Z + .025), (.38, MOUTH_Z - .025))], .012, '#1f1612')
 curve('bridge', [head_point(face_dir(-.15, EYE_Z + .03), .14), head_point(face_dir(0, EYE_Z + .09), .13), head_point(face_dir(.15, EYE_Z + .03), .14)], .007, '#111111')
-curve('mouth', [head_point(face_dir(x, MOUTH_Z - .04 * (abs(x) / .22) ** 2), .015) for x in (-.22, -.11, 0, .11, .22)], .007)
+curve('mouth', [head_point(face_dir(x, MOUTH_Z - .012 * (abs(x) / .2) ** 2), .015) for x in (-.2, -.1, 0, .1, .2)], .006)
 # nose: ink line down the lit side of the bridge, nostril and wing curves
-curve('nose_side', [head_point(face_dir(-.075, EYE_Z - .05), .02), head_point(face_dir(-.075, EYE_Z - .1), .02), head_point(face_dir(-.09, NOSE_TIP_Z + .1), .02), head_point(face_dir(-.13, NOSE_TIP_Z), .03)], .006)
+curve_unused = ([head_point(face_dir(-.075, EYE_Z - .13), .02), head_point(face_dir(-.075, EYE_Z - .1), .02), head_point(face_dir(-.09, NOSE_TIP_Z + .1), .02), head_point(face_dir(-.13, NOSE_TIP_Z), .03)], .006)
 for s_ in (-1, 1):
-    curve('nostril', [head_point(face_dir(s_ * .16, NOSE_TIP_Z + .03), .03), head_point(face_dir(s_ * .17, NOSE_TIP_Z - .05), .03), head_point(face_dir(s_ * .08, NOSE_TIP_Z - .085), .03), head_point(face_dir(s_ * .03, NOSE_TIP_Z - .07), .03)], .006)
+    curve('nostril', [head_point(face_dir(s_ * x, z), .02) for x, z in ((.1, NOSE_TIP_Z + .035), (.15, NOSE_TIP_Z), (.145, NOSE_TIP_Z - .045), (.1, NOSE_TIP_Z - .07))], .005)
+    curve('nosehole', [head_point(face_dir(s_ * .065, NOSE_TIP_Z - .07), .02), head_point(face_dir(s_ * .035, NOSE_TIP_Z - .078), .02)], .006)
+curve('lipline', [head_point(face_dir(x, LIP_Z - .062 * math.sqrt(max(0, 1 - (x / .26) ** 2))), .015) for x in (-.21, -.12, 0, .12, .21)], .005)
 curve('cleft', [head_point(face_dir(0, CHIN_Z + .03), .012), head_point(face_dir(0, CHIN_Z - .07), .012)], .005)
 # stubble goatee as hatching-dark patch under the lip
 # hair: short, dark, slicked, with a hairline
@@ -215,16 +240,17 @@ for v in bm.verts:                          # snap the cut edge onto the smooth 
         u = v.co.normalized(); z = hairline(u); xy = Vector((u.x, u.y))
         if xy.length > 1e-4 and abs(u.x) < .93: xy = xy.normalized() * math.sqrt(max(0, 1 - z * z)); v.co = Vector((xy.x, xy.y, z))
 bm.to_mesh(hair.data); bm.free()
-for v in hair.data.vertices: u = v.co.normalized(); v.co = head_point(u, .045)
+for v in hair.data.vertices: u = v.co.normalized(); v.co = head_point(u, .03)
 prep(hair, 'hair', '#2a1f1a', t=.012)
 # sweat drops on forehead and cheek
-for (x, z, k) in ((-.2, .42, 1), (.17, .46, .9), (.44, .3, .8), (-.52, .12, .8), (.34, -.25, 1)):
+for (x, z, k) in ((-.18, .36, .55), (.12, .4, .5), (.36, .3, .45), (-.48, .15, .5), (.3, -.22, .55), (-.05, .3, .4), (.52, .05, .45)):
     p = head_point(face_dir(x, z), .07)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, radius=1, location=p); dr = bpy.context.active_object
-    dr.scale = (H * .06 * k, H * .04 * k, H * .09 * k); bpy.ops.object.transform_apply(scale=True)
-    for v in dr.data.vertices:
+    dme = bpy.data.meshes.new('drop'); dbm = bmesh.new(); bmesh.ops.create_uvsphere(dbm, u_segments=24, v_segments=16, radius=1)
+    for v in dbm.verts:
+        v.co = Vector((v.co.x * H * .06 * k, v.co.y * H * .04 * k, v.co.z * H * .09 * k))
         if v.co.z > 0: f = 1 - v.co.z / (H * .09 * k) * .85; v.co.x *= f; v.co.y *= f
-    prep(dr, 'drop', '#a9dcef', t=.007, shade=False)
+    dbm.to_mesh(dme); dbm.free(); dr = bpy.data.objects.new('drop', dme); sc.collection.objects.link(dr); dr.location = p
+    bpy.ops.object.select_all(action='DESELECT'); dr.select_set(True); prep(dr, 'drop', '#a9dcef', t=.007, shade=False)
     sphere('glint', p + Vector((-H * .015 * k, -H * .04, -H * .01)), (H * .016 * k, H * .01, H * .024 * k), '#ffffff', ol=False, shade=False)
 
 # =====================================================================================
@@ -241,13 +267,17 @@ def panel(name, corners, color, thick=.012, bulge=0.0, seg=(10, 10), ol=True, t=
     so = o.modifiers.new('thick', 'SOLIDIFY'); so.thickness = thick; so.offset = 0
     if ol: outline(o, t)
     return o
-CH = HC.z - H * TALL * .93           # just under the chin
+CH = HC.z - H * TALL * 1.0           # just under the chin
 sphere('neck', Vector((0, .08, CH - .05)), (.16, .15, .22), '#d9a97f', t=.01)
 sphere('torso', Vector((0, .15, CH - .75)), (.78, .42, .7), '#5d2d73', t=.014)
 # shirt bib with pleats and studs
 panel('bib', [(-.17, -.24, CH - .02), (.17, -.24, CH - .02), (.2, -.33, CH - .75), (-.2, -.33, CH - .75)], '#f4f1ea', bulge=.03)
 for x in (-.15, -.11, -.07, .07, .11, .15):
-    curve('pleat', [Vector((x, -.262, CH - .1)), Vector((x * 1.06, -.29, CH - .4)), Vector((x * 1.12, -.345, CH - .72))], .0035)
+    pts = []
+    for vv in (.08, .3, .55, .8, .97):                       # follow the bib surface (same mapping as panel())
+        uu = (x + .17 + .03 * vv) / (.34 + .06 * vv)
+        pts.append(Vector((x * (1 + .15 * vv), -.24 - .09 * vv - .03 * math.sin(math.pi * uu) * math.sin(math.pi * vv) - .008, CH - .02 - .73 * vv)))
+    curve('pleat', pts, .0035)
 panel('placket', [(-.03, -.255, CH - .08), (.03, -.255, CH - .08), (.03, -.345, CH - .75), (-.03, -.345, CH - .75)], '#f4f1ea', thick=.006, t=.005)
 for k in range(3):
     z = CH - .22 - k * .17; y = -.262 - (k + 1) * .025
@@ -282,7 +312,7 @@ for s in (-1, 1):
 bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 4, 1)); bg = bpy.context.active_object; bg.rotation_euler[0] = math.pi / 2
 prep(bg, 'wall', '#aeb8b6', ol=False, shade=False, smooth=False)
 cd = bpy.data.cameras.new('cam'); cd.sensor_fit = 'VERTICAL'; cd.angle = math.radians(30)
-cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); cam.location = (.15, -4.0, 1.6)
+cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); cam.location = (-.9, -3.85, 2.05)
 tgt = bpy.data.objects.new('tgt', None); sc.collection.objects.link(tgt); tgt.location = (0, 0, 1.35)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'; sc.camera = cam
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'
