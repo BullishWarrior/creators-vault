@@ -1,0 +1,145 @@
+[
+ {
+  "i": 0,
+  "file": "d00.wav",
+  "day": "d",
+  "text": "I'm leaving. Bye!",
+  "dur": 2.038,
+  "speech": [
+   0.08,
+   1.687
+  ]
+ },
+ {
+  "i": 1,
+  "file": "d01.wav",
+  "day": "d",
+  "text": "Colour of what?",
+  "dur": 1.489,
+  "speech": [
+   0.125,
+   1.223
+  ]
+ },
+ {
+  "i": 2,
+  "file": "d02.wav",
+  "day": "d",
+  "text": "[whispers] Blue.",
+  "dur": 1.228,
+  "speech": [
+   0.233,
+   0.903
+  ]
+ },
+ {
+  "i": 3,
+  "file": "d03.wav",
+  "day": "d",
+  "text": "Lunch. Lunch. A big sandwich.",
+  "dur": 3.866,
+  "speech": [
+   0.075,
+   3.658
+  ]
+ },
+ {
+  "i": 4,
+  "file": "d04.wav",
+  "day": "d",
+  "text": "Don't think about the jewels. Don't think about the jewels.",
+  "dur": 3.866,
+  "speech": [
+   0.078,
+   3.709
+  ]
+ },
+ {
+  "i": 5,
+  "file": "d05.wav",
+  "day": "d",
+  "text": "No idea.",
+  "dur": 1.489,
+  "speech": [
+   0.083,
+   1.121
+  ]
+ },
+ {
+  "i": 6,
+  "file": "d06.wav",
+  "day": "d",
+  "text": "La la la la la la!",
+  "dur": 2.273,
+  "speech": [
+   0.075,
+   1.895
+  ]
+ },
+ {
+  "i": 7,
+  "file": "d07.wav",
+  "day": "d",
+  "text": "They're under the... no.",
+  "dur": 2.586,
+  "speech": [
+   0.061,
+   2.219
+  ]
+ },
+ {
+  "i": 8,
+  "file": "d08.wav",
+  "day": "d",
+  "text": "Under a brand new... thing.",
+  "dur": 2.847,
+  "speech": [
+   0.074,
+   2.583
+  ]
+ },
+ {
+  "i": 9,
+  "file": "d09.wav",
+  "day": "d",
+  "text": "It's old! Obviously!",
+  "dur": 2.508,
+  "speech": [
+   0.1,
+   2.308
+  ]
+ },
+ {
+  "i": 10,
+  "file": "d10.wav",
+  "day": "d",
+  "text": "Wait. Wait, wait, wait.",
+  "dur": 2.038,
+  "speech": [
+   0.061,
+   1.66
+  ]
+ },
+ {
+  "i": 11,
+  "file": "d11.wav",
+  "day": "d",
+  "text": "Sofa! Not the sofa!",
+  "dur": 2.769,
+  "speech": [
+   0.083,
+   2.479
+  ]
+ },
+ {
+  "i": 12,
+  "file": "d12.wav",
+  "day": "d",
+  "text": "Can I have my mask back?",
+  "dur": 1.959,
+  "speech": [
+   0.084,
+   1.712
+  ]
+ }
+]

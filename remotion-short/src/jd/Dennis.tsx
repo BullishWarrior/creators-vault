@@ -7,10 +7,10 @@ type Pt = [number, number];
 export type Vis = 'rest' | 'M' | 'F' | 'E' | 'O' | 'A';
 export type Face = {
   turn: number; tilt: number; chin: number; smile: number; open: number; vis: Vis; lidL: number; lidR: number; gx: number; gy: number;
-  browL: number; browR: number; strain: number; mask: number; maskLift: number; hair: number; swallow: number; tooth: boolean; sweat: number; frown: number;
+  browL: number; browR: number; strain: number; young?: boolean; mask: number; maskLift: number; hair: number; swallow: number; tooth: boolean; sweat: number; frown: number;
 };
-export const FACE0: Face = {turn: 0, tilt: 0, chin: 0, smile: 0.25, open: 0, vis: 'rest', lidL: 0, lidR: 0, gx: 0, gy: 0, browL: 0, browR: 0, strain: 0, mask: 0, maskLift: 0, hair: 0, swallow: 0, tooth: true, sweat: 0, frown: 0};
-export type Pose = {arms: 'lap' | 'folded' | 'hang' | 'theft'; swing: number; heel: number; slump: number; breathe: number};
+export const FACE0: Face = {turn: 0, tilt: 0, chin: 0, smile: 0.25, open: 0, vis: 'rest', lidL: 0, lidR: 0, gx: 0, gy: 0, browL: 0, browR: 0, strain: 0, mask: 0, maskLift: 0, hair: 0, swallow: 0, tooth: true, sweat: 0, frown: 0, young: false};
+export type Pose = {arms: 'lap' | 'folded' | 'hang' | 'theft' | 'wave' | 'ears' | 'point' | 'mouth'; swing: number; heel: number; slump: number; breathe: number};
 export const POSE0: Pose = {arms: 'lap', swing: 0, heel: 0, slump: 0, breathe: 0};
 
 const R = rng(48); const STUB: [number, number, number][] = [];
@@ -127,7 +127,7 @@ export const HeadFront: React.FC<{f: Face}> = ({f}) => {
         <ellipse cx={-4.6 + fx} cy={3.6} rx={1.9} ry={1.2} fill={C.blush} opacity={0.35} />
         <ellipse cx={4.8 + fx} cy={3.6} rx={1.9} ry={1.2} fill={C.blush} opacity={0.35} />
         {/* stubble: salt and pepper stipple */}
-        {STUB.map(([x, y, r], i) => <circle key={i} cx={x + fx * 0.5} cy={y + f.open * (y > 8.4 ? 0.9 : 0) * 0.6} r={0.035 + r * 0.035} fill={r > 0.7 ? '#9A948C' : '#4B3A33'} opacity={0.42} />)}
+        {!f.young && STUB.map(([x, y, r], i) => <circle key={i} cx={x + fx * 0.5} cy={y + f.open * (y > 8.4 ? 0.9 : 0) * 0.6} r={0.035 + r * 0.035} fill={r > 0.7 ? '#9A948C' : '#4B3A33'} opacity={0.42} />)}
         <path d="M-7.6 6 C-6 10.6 -2.6 12.4 0 12.4 C2.6 12.4 6 10.6 7.6 6 C6 8.6 3 9.4 0 9.6 C-3 9.4 -6 8.6 -7.6 6Z" fill="#6B5A52" opacity={0.13} />
         {/* jowl crease */}
         <Line pts={[[-6.3, 7.4], [-5.2, 9.8], [-3.6, 11.4]]} w={2.2} o={0.5} />
@@ -135,12 +135,13 @@ export const HeadFront: React.FC<{f: Face}> = ({f}) => {
       </g>
       {/* hair: receding brown cap with grey temples */}
       <g transform={`translate(0 ${-f.hair})`}>
-        <Shape d="M-7.6 -5.4 C-8.2 -10.8 -4.6 -13.2 0 -13.2 C4.6 -13.2 8.2 -10.8 7.6 -5.4 C7.1 -7.4 6.2 -8.8 5.0 -9.6 C4.2 -10.6 3.4 -10.9 2.6 -10.6 C1.6 -10.0 0.8 -9.1 0 -9.2 C-0.8 -9.1 -1.6 -10.0 -2.6 -10.6 C-3.4 -10.9 -4.2 -10.6 -5.0 -9.6 C-6.2 -8.8 -7.1 -7.4 -7.6 -5.4 Z" fill={C.hair} w={6} />
+        {f.young ? <Shape d="M-7.9 -2.0 C-8.9 -10.8 -4.8 -14.2 0 -14.2 C4.8 -14.2 8.9 -10.8 7.9 -2.0 C7.4 -4.6 6.8 -6.6 5.6 -7.4 C3.6 -6.6 1.4 -7.6 -0.6 -6.8 C-2.6 -7.6 -4.6 -6.6 -5.8 -7.2 C-6.8 -6.4 -7.4 -4.6 -7.9 -2.0 Z" fill="#4A3020" w={6} /> :
+        <Shape d="M-7.6 -5.4 C-8.2 -10.8 -4.6 -13.2 0 -13.2 C4.6 -13.2 8.2 -10.8 7.6 -5.4 C7.1 -7.4 6.2 -8.8 5.0 -9.6 C4.2 -10.6 3.4 -10.9 2.6 -10.6 C1.6 -10.0 0.8 -9.1 0 -9.2 C-0.8 -9.1 -1.6 -10.0 -2.6 -10.6 C-3.4 -10.9 -4.2 -10.6 -5.0 -9.6 C-6.2 -8.8 -7.1 -7.4 -7.6 -5.4 Z" fill={C.hair} w={6} />}
         <path d="M-7.6 -5.4 C-8.2 -10.8 -4.6 -13.2 0 -13.2 C-3.0 -12.6 -5.8 -11.2 -6.6 -8.2 Z" fill={C.hairS} />
         {[-4.2, -2.2, 0.2, 2.4, 4.4].map((x, i) => <Line key={i} pts={[[x - 0.6, -12.6], [x + 0.2, -11.5], [x + 0.4, -10.4]]} w={1.3} o={0.55} />)}
         {([-1, 1] as const).map((s) => (
           <g key={s}>
-            <Shape d={`M${7.3 * s} -6.4 C${8.1 * s} -5.0 ${8.2 * s} -2.6 ${7.95 * s} -0.4 C${7.7 * s} -1.8 ${7.4 * s} -3.6 ${6.9 * s} -5.4 Z`} fill={C.grey} w={2.5} />
+            {!f.young && <Shape d={`M${7.3 * s} -6.4 C${8.1 * s} -5.0 ${8.2 * s} -2.6 ${7.95 * s} -0.4 C${7.7 * s} -1.8 ${7.4 * s} -3.6 ${6.9 * s} -5.4 Z`} fill={C.grey} w={2.5} />}
             <Line pts={[[7.4 * s, -5.2], [7.7 * s, -3.4], [7.8 * s, -1.2]]} w={1.2} c={C.greyS} />
           </g>
         ))}
@@ -277,6 +278,12 @@ export const UpperFront: React.FC<{f: Face; p: Pose; standing?: boolean}> = ({f,
   const lapL = `M-6.6 -58 L-12.8 -40 L-10.6 -36 L-13.6 -33 L-4.0 -14 L-8.4 -40 Z`;
   const lapR = `M6.6 -58 L12.8 -40 L10.6 -36 L13.6 -33 L4.0 -14 L8.4 -40 Z`;
   const arms = (s: -1 | 1) => {
+    if (p.arms === 'wave' && s > 0) { const wv = Math.sin(p.swing * 9) * 10; return {up: [[19.8, -49], [29, -58], [32, -70]] as Pt[], fore: [[32, -70], [33 + wv * 0.3, -84], [31 + wv * 0.6, -97]] as Pt[], hand: [31 + wv * 0.6, -97, 180 + wv]}; }
+    if (p.arms === 'wave' && s < 0) return {up: [[-19.8, -49], [-21, -34], [-21.4, -21]] as Pt[], fore: [[-21.4, -21], [-21.4, -8], [-20.8, 3]] as Pt[], hand: [-20.8, 4, 0]};
+    if (p.arms === 'ears') return {up: [[19.8 * s, -49], [28 * s, -42], [30 * s, -34]] as Pt[], fore: [[30 * s, -34], [22 * s, -55], [12 * s, -71]] as Pt[], hand: [10.6 * s, -72, s * 165]};
+    if (p.arms === 'point' && s < 0) return {up: [[-19.8, -49], [-27, -42], [-31, -37]] as Pt[], fore: [[-31, -37], [-40, -39], [-48, -41]] as Pt[], hand: [-50, -41, 95]};
+    if (p.arms === 'mouth' && s > 0) return {up: [[19.8, -49], [26, -36], [24, -26]] as Pt[], fore: [[24, -26], [14, -42], [4, -58]] as Pt[], hand: [2, -60, 150]};
+    if ((p.arms === 'point' || p.arms === 'mouth')) return {up: [[19.8 * s, -49], [21.8 * s, -35], [21.8 * s, -21]] as Pt[], fore: [[21.8 * s, -21], [19 * s, -8], [15.5 * s, 1.5]] as Pt[], hand: [14.8 * s, 2, s * 18]};
     if (p.arms === 'folded') return {up: [[19.6 * s, -49], [22 * s, -36], [20.6 * s, -23]] as Pt[], fore: [[20.6 * s, -23], [8 * s, -26.5], [-7 * s, -30]] as Pt[], hand: [-11 * s, -30, s * 80]};
     if (p.arms === 'hang') { const sw = p.swing * s * 6; return {up: [[19.8 * s, -49], [21 * s + sw * 0.3, -34], [21.4 * s + sw * 0.5, -21]] as Pt[], fore: [[21.4 * s + sw * 0.5, -21], [21.4 * s + sw * 0.8, -8], [20.8 * s + sw, 3]] as Pt[], hand: [20.8 * s + sw, 4, sw * 1.5]}; }
     if (p.arms === 'theft') return s < 0 ? {up: [[-19.8, -49], [-22, -34], [-21, -21]] as Pt[], fore: [[-21, -21], [-17, -17], [-12, -14]] as Pt[], hand: [-11, -13, -70]} : {up: [[19.8, -49], [22, -34], [21, -21]] as Pt[], fore: [[21, -21], [17, -15], [12, -11]] as Pt[], hand: [10.5, -10, 70]};

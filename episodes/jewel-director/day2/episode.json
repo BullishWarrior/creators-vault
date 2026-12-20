@@ -1,0 +1,60 @@
+{
+  "day": 2,
+  "duration_seconds": 51.4,
+  "character": {
+    "name": "Dennis",
+    "age": 48,
+    "build": "stocky, sloping shoulders",
+    "face": "long nose, heavy brows, tired hazel eyes, salt-and-pepper stubble",
+    "hair": "receding brown with grey temples",
+    "costume": "charcoal coat, wine waistcoat, ivory shirt, gold D pin, straight trousers, brown lace-ups",
+    "disguise": "black knitted robber mask with eye holes",
+    "height_cm": 178,
+    "head_cm": 24,
+    "hip_cm": 92,
+    "knee_cm": 51,
+    "shoulder_width_cm": 49
+  },
+  "plot": {
+    "location": "your house",
+    "theft": "a tray of jewels",
+    "ordeal": "the mirror room",
+    "private_answer": [
+      "UNDER",
+      "THE",
+      "OLD",
+      "BLUE",
+      "SOFA"
+    ],
+    "reveal_order_this_episode": [
+      4
+    ],
+    "vote": {
+      "A": "the portrait courtroom",
+      "B": "the thought radio"
+    }
+  },
+  "opening_state": {
+    "masked": false,
+    "mask_location": "table left in lounge",
+    "known_slots": [
+      1
+    ],
+    "chosen_by": "viewer vote"
+  },
+  "events_seconds": {
+    "challenge_start": 6.746,
+    "word_reveals": [
+      43.512
+    ]
+  },
+  "closing_state": {
+    "masked": false,
+    "mask_location": "table left in lounge",
+    "known_slots": [
+      1,
+      4
+    ],
+    "winning_vote": null
+  }
+}

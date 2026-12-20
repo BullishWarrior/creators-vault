@@ -1,0 +1,81 @@
+{
+  "series": "jewel-director",
+  "after_day": 4,
+  "next_day": 5,
+  "character": {
+    "name": "Dennis",
+    "age": 48,
+    "build": "stocky, sloping shoulders",
+    "face": "long nose, heavy brows, tired hazel eyes, salt-and-pepper stubble",
+    "hair": "receding brown with grey temples",
+    "costume": "charcoal coat, wine waistcoat, ivory shirt, gold D pin, straight trousers, brown lace-ups",
+    "disguise": "black knitted robber mask with eye holes",
+    "height_cm": 178,
+    "head_cm": 24,
+    "hip_cm": 92,
+    "knee_cm": 51,
+    "shoulder_width_cm": 49
+  },
+  "plot": {
+    "location": "your house",
+    "theft": "a tray of jewels",
+    "ordeal": "the room that rewinds",
+    "private_answer": [
+      "UNDER",
+      "THE",
+      "OLD",
+      "BLUE",
+      "SOFA"
+    ],
+    "reveal_order_this_episode": [
+      3
+    ],
+    "vote": {
+      "A": "the dream auction",
+      "B": "the lost property office"
+    }
+  },
+  "state": {
+    "masked": false,
+    "mask_location": "table left in lounge",
+    "known_slots": [
+      1
+    ],
+    "winning_vote": null
+  },
+  "board": "UNDER THE OLD BLUE ___",
+  "next_episode_rules": {
+    "reveal_slot": 4,
+    "opening_masked": false,
+    "mask_seen_at": "table left in lounge",
+    "vote_options": {
+      "A": "the mirror room",
+      "B": "the endless lift"
+    },
+    "winning_vote": "fill in from Day 1 comments before writing Day 2"
+  },
+  "continuity": {
+    "voices": {
+      "narrator": "ElevenLabs George JBFqnCBsd6RMkjVDRZzb",
+      "dennis": "vidIQ Callum N2lVS1w4EtoT3dr4eOWO (same voice every day)"
+    },
+    "props_established": [
+      "velvet tray (now empty)",
+      "hessian bag",
+      "knit mask on lounge table",
+      "tiled room with 9 wall mouths + ceiling mouth",
+      "speaker grille that smiles"
+    ],
+    "never_shown": [
+      "the blue sofa",
+      "any later word"
+    ]
+  },
+  "known_slots": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "Next episode reveals one new slot from [5]."
+}

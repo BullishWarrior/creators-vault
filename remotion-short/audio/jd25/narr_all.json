@@ -1,0 +1,519 @@
+[
+ {
+  "i": 0,
+  "file": "n00.wav",
+  "day": "2",
+  "text": "Yesterday, Dennis gave you one word. Under. Under what? He still won't say.",
+  "dur": 6.609,
+  "speech": [
+   0.057,
+   6.313
+  ]
+ },
+ {
+  "i": 1,
+  "file": "n01.wav",
+  "day": "2",
+  "text": "So today, you picked the mirror room.",
+  "dur": 2.769,
+  "speech": [
+   0.059,
+   2.508
+  ]
+ },
+ {
+  "i": 2,
+  "file": "n02.wav",
+  "day": "2",
+  "text": "Minute one. His reflection moves first.",
+  "dur": 3.396,
+  "speech": [
+   0.073,
+   3.186
+  ]
+ },
+ {
+  "i": 3,
+  "file": "n03.wav",
+  "day": "2",
+  "text": "It says his excuse before he does.",
+  "dur": 2.691,
+  "speech": [
+   0.108,
+   2.458
+  ]
+ },
+ {
+  "i": 4,
+  "file": "n04.wav",
+  "day": "2",
+  "text": "Dennis says...",
+  "dur": 1.228,
+  "speech": [
+   0.07,
+   0.966
+  ]
+ },
+ {
+  "i": 5,
+  "file": "n05.wav",
+  "day": "2",
+  "text": "Too late. It already said that.",
+  "dur": 2.429,
+  "speech": [
+   0.084,
+   2.18
+  ]
+ },
+ {
+  "i": 6,
+  "file": "n06.wav",
+  "day": "2",
+  "text": "Minute forty. He's had enough. He tries walking out backwards.",
+  "dur": 4.989,
+  "speech": [
+   0.074,
+   4.778
+  ]
+ },
+ {
+  "i": 7,
+  "file": "n07.wav",
+  "day": "2",
+  "text": "His double is already outside. Waving.",
+  "dur": 3.082,
+  "speech": [
+   0.095,
+   2.793
+  ]
+ },
+ {
+  "i": 8,
+  "file": "n08.wav",
+  "day": "2",
+  "text": "Hour five. You ask him for the colour.",
+  "dur": 3.161,
+  "speech": [
+   0.11,
+   2.951
+  ]
+ },
+ {
+  "i": 9,
+  "file": "n09.wav",
+  "day": "2",
+  "text": "His reflection mouths the answer first.",
+  "dur": 2.769,
+  "speech": [
+   0.077,
+   2.511
+  ]
+ },
+ {
+  "i": 10,
+  "file": "n10.wav",
+  "day": "2",
+  "text": "Dennis says...",
+  "dur": 1.228,
+  "speech": [
+   0.101,
+   0.98
+  ]
+ },
+ {
+  "i": 11,
+  "file": "n11.wav",
+  "day": "2",
+  "text": "He won't say blue what.",
+  "dur": 1.959,
+  "speech": [
+   0.086,
+   1.672
+  ]
+ },
+ {
+  "i": 12,
+  "file": "n12.wav",
+  "day": "2",
+  "text": "Tomorrow, you pick. Portrait courtroom, or thought radio?",
+  "dur": 4.519,
+  "speech": [
+   0.09,
+   4.312
+  ]
+ },
+ {
+  "i": 13,
+  "file": "n13.wav",
+  "day": "3",
+  "text": "Two words so far. Under. Blue. He's still smiling.",
+  "dur": 5.329,
+  "speech": [
+   0.098,
+   5.063
+  ]
+ },
+ {
+  "i": 14,
+  "file": "n14.wav",
+  "day": "3",
+  "text": "So you picked the radio that hears his thoughts.",
+  "dur": 3.161,
+  "speech": [
+   0.05,
+   2.981
+  ]
+ },
+ {
+  "i": 15,
+  "file": "n15.wav",
+  "day": "3",
+  "text": "Minute one. It plays whatever he's thinking.",
+  "dur": 3.396,
+  "speech": [
+   0.075,
+   3.151
+  ]
+ },
+ {
+  "i": 16,
+  "file": "n16.wav",
+  "day": "3",
+  "text": "He's thinking about lunch. Then about the jewels. Then about lunch, harder.",
+  "dur": 6.034,
+  "speech": [
+   0.085,
+   5.849
+  ]
+ },
+ {
+  "i": 17,
+  "file": "n17.wav",
+  "day": "3",
+  "text": "Minute thirty. You ask where your jewels are.",
+  "dur": 3.553,
+  "speech": [
+   0.146,
+   3.34
+  ]
+ },
+ {
+  "i": 18,
+  "file": "n18.wav",
+  "day": "3",
+  "text": "Dennis says...",
+  "dur": 1.149,
+  "speech": [
+   0.067,
+   0.94
+  ]
+ },
+ {
+  "i": 19,
+  "file": "n19.wav",
+  "day": "3",
+  "text": "The radio crackles. He panics. So he drowns it out.",
+  "dur": 4.441,
+  "speech": [
+   0.118,
+   4.179
+  ]
+ },
+ {
+  "i": 20,
+  "file": "n20.wav",
+  "day": "3",
+  "text": "Hour six. His voice is gone. The radio isn't.",
+  "dur": 4.598,
+  "speech": [
+   0.115,
+   4.407
+  ]
+ },
+ {
+  "i": 21,
+  "file": "n21.wav",
+  "day": "3",
+  "text": "Dennis says...",
+  "dur": 1.228,
+  "speech": [
+   0.088,
+   0.969
+  ]
+ },
+ {
+  "i": 22,
+  "file": "n22.wav",
+  "day": "3",
+  "text": "Six hours. For that.",
+  "dur": 2.586,
+  "speech": [
+   0.064,
+   2.338
+  ]
+ },
+ {
+  "i": 23,
+  "file": "n23.wav",
+  "day": "3",
+  "text": "Tomorrow, you pick. A room that rewinds, or a calendar that eats years?",
+  "dur": 5.642,
+  "speech": [
+   0.083,
+   5.421
+  ]
+ },
+ {
+  "i": 24,
+  "file": "n24.wav",
+  "day": "4",
+  "text": "Three words. Under. The. Blue.",
+  "dur": 3.788,
+  "speech": [
+   0.135,
+   3.55
+  ]
+ },
+ {
+  "i": 25,
+  "file": "n25.wav",
+  "day": "4",
+  "text": "You picked the room that rewinds. Every lie he tells, it plays him backwards.",
+  "dur": 5.486,
+  "speech": [
+   0.067,
+   5.272
+  ]
+ },
+ {
+  "i": 26,
+  "file": "n26.wav",
+  "day": "4",
+  "text": "Minute ten. It rewinds him to last week.",
+  "dur": 3.318,
+  "speech": [
+   0.065,
+   3.126
+  ]
+ },
+ {
+  "i": 27,
+  "file": "n27.wav",
+  "day": "4",
+  "text": "Hour one. Last year. Hour two. Twenty years ago.",
+  "dur": 5.407,
+  "speech": [
+   0.086,
+   5.159
+  ]
+ },
+ {
+  "i": 28,
+  "file": "n28.wav",
+  "day": "4",
+  "text": "A younger Dennis walks in. More hair. Same mask.",
+  "dur": 4.127,
+  "speech": [
+   0.121,
+   3.837
+  ]
+ },
+ {
+  "i": 29,
+  "file": "n29.wav",
+  "day": "4",
+  "text": "He sits down next to himself. Neither of them likes it.",
+  "dur": 3.866,
+  "speech": [
+   0.085,
+   3.645
+  ]
+ },
+ {
+  "i": 30,
+  "file": "n30.wav",
+  "day": "4",
+  "text": "You ask what your jewels are under.",
+  "dur": 2.429,
+  "speech": [
+   0.074,
+   2.086
+  ]
+ },
+ {
+  "i": 31,
+  "file": "n31.wav",
+  "day": "4",
+  "text": "Dennis says...",
+  "dur": 1.149,
+  "speech": [
+   0.063,
+   0.942
+  ]
+ },
+ {
+  "i": 32,
+  "file": "n32.wav",
+  "day": "4",
+  "text": "Young Dennis says...",
+  "dur": 1.567,
+  "speech": [
+   0.113,
+   1.304
+  ]
+ },
+ {
+  "i": 33,
+  "file": "n33.wav",
+  "day": "4",
+  "text": "He can't argue with himself. He tries. For an hour.",
+  "dur": 4.362,
+  "speech": [
+   0.087,
+   4.121
+  ]
+ },
+ {
+  "i": 34,
+  "file": "n34.wav",
+  "day": "4",
+  "text": "Tomorrow, you pick. Dream auction, or lost property office?",
+  "dur": 4.754,
+  "speech": [
+   0.1,
+   4.55
+  ]
+ },
+ {
+  "i": 35,
+  "file": "n35.wav",
+  "day": "5",
+  "text": "Under. The. Old. Blue. One word left.",
+  "dur": 4.519,
+  "speech": [
+   0.07,
+   4.305
+  ]
+ },
+ {
+  "i": 36,
+  "file": "n36.wav",
+  "day": "5",
+  "text": "You picked the dream auction.",
+  "dur": 1.959,
+  "speech": [
+   0.059,
+   1.76
+  ]
+ },
+ {
+  "i": 37,
+  "file": "n37.wav",
+  "day": "5",
+  "text": "He falls asleep in the chair. The bidding starts.",
+  "dur": 3.709,
+  "speech": [
+   0.097,
+   3.493
+  ]
+ },
+ {
+  "i": 38,
+  "file": "n38.wav",
+  "day": "5",
+  "text": "Lot one. His gold pin. Sold.",
+  "dur": 3.788,
+  "speech": [
+   0.069,
+   3.526
+  ]
+ },
+ {
+  "i": 39,
+  "file": "n39.wav",
+  "day": "5",
+  "text": "Lot two. His lucky mask. Sold. He sleeps through all of it.",
+  "dur": 5.564,
+  "speech": [
+   0.079,
+   5.322
+  ]
+ },
+ {
+  "i": 40,
+  "file": "n40.wav",
+  "day": "5",
+  "text": "Lot three. Something old. Something blue. Something you sit on.",
+  "dur": 5.799,
+  "speech": [
+   0.076,
+   5.607
+  ]
+ },
+ {
+  "i": 41,
+  "file": "n41.wav",
+  "day": "5",
+  "text": "The gavel goes up.",
+  "dur": 1.646,
+  "speech": [
+   0.114,
+   1.302
+  ]
+ },
+ {
+  "i": 42,
+  "file": "n42.wav",
+  "day": "5",
+  "text": "So you go home and check.",
+  "dur": 1.959,
+  "speech": [
+   0.067,
+   1.735
+  ]
+ },
+ {
+  "i": 43,
+  "file": "n43.wav",
+  "day": "5",
+  "text": "Under the old blue sofa.",
+  "dur": 2.194,
+  "speech": [
+   0.069,
+   1.851
+  ]
+ },
+ {
+  "i": 44,
+  "file": "n44.wav",
+  "day": "5",
+  "text": "Every last jewel.",
+  "dur": 1.802,
+  "speech": [
+   0.078,
+   1.528
+  ]
+ },
+ {
+  "i": 45,
+  "file": "n45.wav",
+  "day": "5",
+  "text": "Dennis has one question.",
+  "dur": 2.038,
+  "speech": [
+   0.069,
+   1.692
+  ]
+ },
+ {
+  "i": 46,
+  "file": "n46.wav",
+  "day": "5",
+  "text": "No.",
+  "dur": 0.758,
+  "speech": [
+   0.114,
+   0.541
+  ]
+ }
+]
