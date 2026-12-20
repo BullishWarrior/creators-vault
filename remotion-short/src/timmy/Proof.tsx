@@ -2,7 +2,8 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {Cam} from '../jd/ink';
 import {Timmy, TF0, TP0, TFace, TPose} from './Timmy';
-import {Pisa1178, PisaToday, TimeStack} from './Eras';
+import {TimeStack} from './Eras';
+import {Pisa} from './Pisa';
 
 // Timmy plus fading ghost copies of himself smeared back through time
 const Ghosts: React.FC<{x: number; y: number; k: number; f: TFace; p: TPose; trail: [number, number][]}> = ({x, y, k, f, p, trail}) => (
@@ -28,8 +29,8 @@ export const TimmyProof: React.FC<{v: number}> = ({v}) => {
   if (v === 1 || v === 4) return (
     <AbsoluteFill>
       <svg width={1080} height={1920}>
-        <Pisa1178 t={t} camX={v === 4 ? 180 : 0} floors={3} lean={5} curve={0} />
-        <Cam k={3.3} cx={0} cy={0} sx={v === 4 ? 230 - 180 * 1.0 + 180 : 230} sy={1790}><Timmy f={{...TF0, smile: 0.7, gx: 0.8, turn: 0.4, open: 0.5, vis: 'A'}} p={{...TP0, arms: 'point'}} /></Cam>
+        <Pisa t={t} camX={v === 4 ? 180 : 0} sty="fresco" floors={3} lean={5} curve={0} />
+        <Cam k={3.3} cx={0} cy={0} sx={v === 4 ? 360 - 180 : 360} sy={1800}><Timmy f={{...TF0, smile: 0.7, gx: 0.8, turn: 0.4, open: 0.5, vis: 'A'}} p={{...TP0, arms: 'point'}} /></Cam>
       </svg>
     </AbsoluteFill>
   );
@@ -45,8 +46,8 @@ export const TimmyProof: React.FC<{v: number}> = ({v}) => {
   return (
     <AbsoluteFill>
       <svg width={1080} height={1920}>
-        <PisaToday t={t} camX={0} />
-        <Cam k={3.6} cx={0} cy={0} sx={850} sy={1830}><Timmy f={{...TF0, smile: 0, panic: 0.6, open: 0.4, vis: 'E', gx: -1, brow: 1, turn: -0.4}} p={{...TP0, arms: 'shrug'}} /></Cam>
+        <Pisa t={t} camX={0} sty="ink" floors={7} lean={6} curve={2.2} bell />
+        <Cam k={3.6} cx={0} cy={0} sx={300} sy={1880}><Timmy f={{...TF0, smile: 0, panic: 0.6, open: 0.4, vis: 'E', gx: -1, brow: 1, turn: -0.4}} p={{...TP0, arms: 'shrug'}} /></Cam>
       </svg>
     </AbsoluteFill>
   );

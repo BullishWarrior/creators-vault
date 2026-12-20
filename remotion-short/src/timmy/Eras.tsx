@@ -47,10 +47,10 @@ export const Plaster: React.FC<{o?: number}> = ({o = 1}) => (
         <feColorMatrix values="0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 0 0.74  0 0 0 0.5 -0.1" />
       </filter>
     </defs>
-    <rect width={1080} height={1920} filter="url(#frwash)" />
+    <rect width={1080} height={1920} filter="url(#frwash)" opacity={0.35} />
     {BRUSH.map(([x, y, w, r, k], i) => <path key={i} d={`M${x} ${y} q${w / 2} ${-6 - k * 6} ${w} 0`} transform={`rotate(${r} ${x} ${y})`} stroke={k > 0.5 ? '#FFF6E2' : '#B9A27C'} strokeWidth={10 + k * 10} strokeLinecap="round" fill="none" opacity={0.09} />)}
     {CRACK.map((p, i) => <path key={i} d={'M' + p.map((q) => q.join(' ')).join(' L')} stroke="#8C7558" strokeWidth={1.5} fill="none" opacity={0.4} />)}
-    <rect width={1080} height={1920} filter="url(#frgrain)" />
+    <rect width={1080} height={1920} filter="url(#frgrain)" opacity={0.7} />
   </g>
 );
 
