@@ -399,9 +399,9 @@
   (function set() {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), toonMat('#1a7d8c', 0)); wall.position.set(0, 8, -7); scene.add(wall);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 64), toonMat('#e3d3a4', 0)); floor.rotation.x = -Math.PI / 2; floor.position.y = -.01; scene.add(floor);
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 3.0), basicMat('#000000')); frame.position.set(0, 6.9, -6.95); scene.add(frame);
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 2.6), basicMat('#12356b')); scr.position.set(0, 6.9, -6.9); scene.add(scr);
-    const tx = textPlane('LOCKED IN', 900, 260, '#ffd23f', 170, 7.0, 2.0); tx.position.set(0, 6.9, -6.85); scene.add(tx);
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.8), basicMat('#000000')); frame.position.set(0, 8.55, -6.95); scene.add(frame);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.9, 1.5), basicMat('#12356b')); scr.position.set(0, 8.55, -6.9); scene.add(scr);
+    const tx = textPlane('LOCKED IN', 900, 260, '#ffd23f', 170, 4.5, 1.3); tx.position.set(0, 8.55, -6.85); scene.add(tx);
     const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 2.2, 40), toonMat('#e8a317')); plat.position.set(0, 1.1, -2.6); scene.add(plat); plat.add(new THREE.Mesh(plat.geometry, hullMat));
     for (let i = 1; i <= 3; i++) {
       const c = cast[i];
@@ -410,6 +410,26 @@
       c.plaque = textPlane(c.name + '  0', 600, 140, '#f4e9cd', 90, 1.5, .4, '#071a26');
       c.plaque.position.set(c.x, .5, .72 + .45 + .02); scene.add(c.plaque);
     }
+  })();
+
+  // ---- set build: sentence board, checker floor, light bars, podium step, buzzers ----
+  const WORDS = ['STAY', 'LOCKED', 'IN'], tiles = [], tileState = [-1, -1, -1];
+  (function setBuild() {
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * 1.75;
+      const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.0), basicMat('#000000')); fr.position.set(x, 6.95, -6.95); scene.add(fr);
+      const t = textPlane('?', 420, 260, '#f4e9cd', 100, 1.5, .88, '#12356b'); t.position.set(x, 6.95, -6.9); scene.add(t); tiles.push(t);
+    }
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) { g.fillStyle = (a + b) % 2 ? '#e3d3a4' : '#d6c28b'; g.fillRect(a * 8, b * 8, 8, 8); }
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 7);
+    const ck = new THREE.Mesh(new THREE.PlaneGeometry(20, 14), new THREE.MeshBasicMaterial({ map: tex })); ck.rotation.x = -Math.PI / 2; ck.position.set(0, .003, -1); scene.add(ck);
+    for (const x of [-3.35, 3.35]) {
+      const fr = new THREE.Mesh(new THREE.PlaneGeometry(.34, 8.4), basicMat('#000000')); fr.position.set(x, 4.9, -6.95); scene.add(fr);
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(.2, 8.2), basicMat('#ffd23f')); bar.position.set(x, 4.9, -6.9); scene.add(bar);
+    }
+    const step = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.8, .25, 48), toonMat('#0f4c5c')); step.position.set(0, .125, -2.6); scene.add(step); step.add(new THREE.Mesh(step.geometry, hullMat));
+    for (let i = 1; i <= 3; i++) { const bz = new THREE.Mesh(new THREE.CylinderGeometry(.13, .15, .08, 20), toonMat('#ff3b3b')); bz.position.set(cast[i].x, 1.0, .75); scene.add(bz); bz.add(new THREE.Mesh(bz.geometry, hullMat)); }
   })();
 
   // ---- 2. set depth (toggle): contact shadows, stage ring, floor strips, light beams, lower wall band ----
@@ -474,7 +494,7 @@
   const CORRECT = [[true, false, true], [false, true, true], [true, true, false]]; // [round][Ron, Dale, Priya]
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
   const SHOTS = {
-    wide: t => ({ p: [0, 3.5, lerp(17, 21, t)], t: [0, 3.2, 0], fov: 32 }),
+    wide: t => ({ p: [0, 4.2, lerp(17, 21, t)], t: [0, 4.2, 0], fov: 32 }),
     host: () => ({ p: [0.9, 5.2, 4.4], t: [0, 4.9, -2.6], fov: 30 }),
     c0: () => ({ p: [-2.0, 2.8, 5.6], t: [-2.2, 2.85, 0], fov: 36 }),
     c1: () => ({ p: [0, 3.0, 5.8], t: [0, 3.2, 0], fov: 36 }),
@@ -538,6 +558,10 @@
       let sc = 0; for (let q = 0; q < rr; q++) sc += CORRECT[q][i] ? 1 : 0;
       if (revealed && ok) sc++;
       if (scoreShown[i] !== sc) { scoreShown[i] = sc; setPlane(cast[i + 1].plaque, cast[i + 1].name + '  ' + sc); }
+    }
+    for (let q = 0; q < 3; q++) {
+      const open = (live && (r > q || (r === q && rt >= 22))) ? 1 : 0;
+      if (tileState[q] !== open) { tileState[q] = open; const u = tiles[q].userData; u.color = open ? '#0b1a22' : '#f4e9cd'; u.bg = open ? '#ffd23f' : '#12356b'; setPlane(tiles[q], open ? WORDS[q] : '?'); }
     }
     timer.userData.set(live ? (rt < 4 ? .999 : 1 - clamp((rt - 4) / 12, 0, .999)) : .999);
   }
