@@ -1,3 +1,5 @@
+**Important: If a reference character image is provided, it is the primary visual target for all character design, proportion, outline, shading, and expression decisions. Do not deviate from it unless explicitly instructed.**
+
 # LOCKED IN — Master Production Prompt (one document, save and reuse)
 
 Paste this whole file into a new chat whenever you start an episode. It is written as one continuous brief: style, cast, tools, set, shot list, workflow, and the style lock.
@@ -38,30 +40,22 @@ Paste this whole file into a new chat whenever you start an episode. It is writt
 | Text on dark | Cream | `#F4E9CD` |
 | Text on light | Ink | `#0B1A22` |
 
-**Host: Max Lockwood** (centre, raised platform)
-- Build: tall, slim, long legs. Personality: shameless showman, loves the sound of his own voice.
-- Outfit: gold jacket `#E8A317`, black shirt `#161A24`, red bow tie `#D62839`, trousers `#1A1F2B`, black shoes.
-- Face: skin `#F2B27A`, pompadour `#C9822A`, wide grin with teeth, blue irises `#2F6FB0`, strong chin, big open eyes.
-- Expressions: grin (default), mock-sympathy, shocked, smug eyebrow raise, fake-crying.
-- Prop: chunky silver retro microphone.
+**Reference Lock Rule:** a supplied reference image overrides every default in this file (proportions, outline weight, shading, expression). If a character does not match it, fix the mesh, shader or outline before moving on.
 
-**Contestant 1: Dale** (left seat)
-- Build: tall, thin, very long face and neck. Personality: anxious, overthinks everything, sweats.
-- Outfit: yellow vest `#F2C230`, white shirt `#FBFBF5`, teal tie `#1F6F78`, grey trousers `#5B6B7A`.
-- Face: skin `#F1C7A0`, dark hair `#2F2118`, round black glasses, heavy lids, eye bags, forehead wrinkles, hollow cheeks, small worried mouth.
-- Signature cue: sweat drops (light blue `#9FDCFF`) on the forehead.
+**Character standard:** elongated, simplified faces. Minimal nose and mouth detail, large expressive eyes (heavy lids, bags), thick black outlines, flat colour.
 
-**Contestant 2: Priya** (centre seat)
-- Build: short, compact. Personality: cocky, thinks she already knows the answer.
-- Outfit: red hoodie `#E5383B`, blue jeans `#2B4C7E`, white sneakers.
-- Face: skin `#B9744A`, black hair in a bun `#16100E`, thick straight brows, half-lidded eyes, brown irises, permanent smirk.
-- Signature cue: one eyebrow lifted higher than the other.
+**Host: Big Ron** (centre, raised platform)
+- Tall, upright, sharp navy suit `#1B2A49`, narrow head, silver slicked hair `#CFCFD6`, silver mic.
+- Personality: smooth and in control. Expressions: smirk (default), deadpan, intense, amused.
 
-**Contestant 3: Big Ron** (right seat)
-- Build: wide and round, short legs. Personality: cheerful, overconfident, answers the wrong question loudly.
-- Outfit: teal Hawaiian shirt `#1FA2A6` with orange/yellow flowers, khaki shorts `#C9B27C`, white sneakers.
-- Face: skin `#E9A98A`, bald with white side hair and white mustache `#F5F5F5`, big pink nose `#E08A86`, jowls, green irises `#4C7A45`.
-- Signature cue: a huge laugh with the whole face wobbling.
+**Contestant 1: Max** (left desk)
+- Casual orange tee `#FF8A30`, rounder face, wide eyes, high energy, arms up when excited.
+
+**Contestant 2: Dale** (centre desk)
+- Lanky, long neck, round glasses, yellow vest `#F2C230`, sweat drops. Overthinks everything.
+
+**Contestant 3: Priya** (right desk)
+- Sleek black jacket `#1D1D27`, ponytail, calm focused eyes, narrowed brows.
 
 **UI system (floating in 3D space)**
 - **Pressure gauge** above each contestant: circular dial, cream face `#F4E9CD`, black outline, three colour zones (green `#3AD1C4`, yellow `#FFD23F`, red `#FF4D6D`), black needle with a small overshoot wobble. Sits about 0.9 units above the head and always faces the camera.
@@ -138,6 +132,15 @@ Paste this whole file into a new chat whenever you start an episode. It is writt
 | 0:55–1:00 | WIDE | Host points at the camera | "Follow for the next word. Can you crack the sentence?" | Follow prompt |
 
 Repeat the question/reaction/answer block for questions 2 and 3 on shorter episodes: 6 seconds each.
+
+### 4b. THREE.JS IMPLEMENTATION (what is built in `locked-in/three/index.html`)
+
+- Inverted-hull outlines (back-face copy, black, constant pixel thickness).
+- 4-band toon shader, black hatch lines on the two darkest bands, flat colours, one key + one fill light.
+- Heads are carved displaced spheres; eyes are flat unlit discs. No realistic textures.
+- UI: floating pressure meters above each contestant, countdown timer beside the host, score plaques on desks, and the original **padlock token that unlocks green on a correct answer**.
+- Do not run Mixamo directly on the stylised characters.
+- Capture: open `index.html#cap` (fixed 1080x1920), call `window.__frame(t)` per frame, then stitch. Script: `locked-in/three/capture.js` (`node capture.js 0 20 30 frames`).
 
 ### 5. PRODUCTION WORKFLOW
 

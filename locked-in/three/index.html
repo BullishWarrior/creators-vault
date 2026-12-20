@@ -3,41 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Locked In – 3D cast (three.js)</title>
-<meta name="claude:search" content="An interactive 3D viewer of four cartoon game show characters built with three.js: a host and three contestants. Drag to rotate, scroll to zoom and use the buttons to jump to close-ups of each face. Flat toon shading with black outlines and black hatched shadows, like a stylised animated short.">
+<title>Locked In – 3D gameshow set (three.js)</title>
+<meta name="claude:search" content="A vertical 9:16 three.js gameshow scene: a tall host and three contestants at desks, drawn with thick black outlines, flat cel shading and black hatched shadows. Floating pressure dials, a countdown timer and padlock tokens that unlock on correct answers play out in a looping 20 second episode. Similar to a stylised animated TikTok gameshow.">
 <style>
-  :root { --ink:#0b0f14; --paper:#f4e9cd; --accent:#ffd23f; --teal:#0f4c5c; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; background:#0d3a47; color:var(--paper); font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
-  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
-  #c:active { cursor:grabbing; }
-  header { position:fixed; left:16px; top:14px; pointer-events:none; }
-  header h1 { margin:0; font-size:28px; letter-spacing:.04em; color:var(--accent); text-shadow:2px 2px 0 #000; font-weight:900; }
-  header p { margin:2px 0 0; font-size:13px; opacity:.85; }
-  #bar { position:fixed; left:0; right:0; bottom:0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; flex-wrap:wrap; justify-content:center; background:linear-gradient(transparent,rgba(0,0,0,.55)); }
-  button { font:inherit; font-weight:700; font-size:14px; padding:9px 14px; border-radius:10px; border:2px solid #000; background:var(--paper); color:var(--ink); cursor:pointer; box-shadow:2px 2px 0 #000; }
-  button:hover { background:#fff; }
-  button.on { background:var(--accent); }
-  .sep { width:1px; background:rgba(255,255,255,.3); margin:0 4px; }
-  #card { position:fixed; right:16px; top:14px; max-width:230px; padding:10px 12px; border:2px solid #000; border-radius:12px; background:rgba(244,233,205,.95); color:var(--ink); font-size:13px; line-height:1.35; box-shadow:3px 3px 0 #000; }
-  #card b { font-size:16px; display:block; margin-bottom:2px; }
+  html,body { margin:0; height:100%; background:#071a26; color:#f4e9cd; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  #c { display:block; background:#1a7d8c; box-shadow:0 0 0 3px #000, 0 10px 40px rgba(0,0,0,.6); }
+  #ui { position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); display:flex; gap:6px; flex-wrap:wrap; justify-content:center; pointer-events:none; }
+  #ui button, #side button { pointer-events:auto; }
+  button { font:inherit; font-weight:700; font-size:13px; padding:8px 12px; border-radius:10px; border:2px solid #000; background:#f4e9cd; color:#0b1a22; cursor:pointer; box-shadow:2px 2px 0 #000; }
+  button.on { background:#ffd23f; }
+  #side { position:fixed; left:12px; top:12px; display:flex; flex-direction:column; gap:6px; }
+  #side h1 { margin:0 0 4px; font-size:22px; color:#ffd23f; text-shadow:2px 2px 0 #000; letter-spacing:.04em; }
+  #time { font-size:12px; opacity:.8; }
+  body.cap #ui, body.cap #side { display:none; }
+  body.cap #stage { inset:auto; position:static; }
   #fail { display:none; position:fixed; inset:0; align-items:center; justify-content:center; text-align:center; padding:30px; font-size:18px; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<header><h1>LOCKED IN</h1><p>The cast &middot; drag to rotate &middot; scroll to zoom</p></header>
-<div id="card"><b id="cname">Full cast</b><span id="cbio">Host Max Lockwood and contestants Dale, Priya and Big Ron.</span></div>
-<div id="bar">
-  <button data-v="all" class="on">Full cast</button>
-  <button data-v="0">Max</button>
-  <button data-v="1">Dale</button>
-  <button data-v="2">Priya</button>
-  <button data-v="3">Big Ron</button>
-  <span class="sep"></span>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="side"><h1>LOCKED IN</h1><div id="time">0.0 s</div><button id="bPlay" class="on">Playing</button><button id="bRestart">Restart</button></div>
+<div id="ui">
+  <button data-cam="auto" class="on">Auto cuts</button>
+  <button data-cam="wide">Wide</button>
+  <button data-cam="host">Host</button>
+  <button data-cam="c0">Max</button>
+  <button data-cam="c1">Dale</button>
+  <button data-cam="c2">Priya</button>
   <button id="tHatch" class="on">Hatching</button>
   <button id="tLine" class="on">Outlines</button>
-  <button id="tSpin">Auto-turn</button>
 </div>
 <div id="fail">WebGL is not available in this browser, so the 3D view cannot start.</div>
 
@@ -46,30 +42,28 @@
 "use strict";
 (function () {
   if (!window.THREE) { document.getElementById('fail').style.display = 'flex'; return; }
+  const CAP = location.hash.indexOf('cap') >= 0;
+  if (CAP) document.body.classList.add('cap');
   const canvas = document.getElementById('c');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); }
   catch (e) { document.getElementById('fail').style.display = 'flex'; return; }
-  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const DPR = CAP ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(DPR);
-  renderer.setClearColor(0x0d3a47);
-
+  renderer.setClearColor(0x1a7d8c);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 100);
 
   // ---------- shared shader state ----------
   const U = {
-    uLight: { value: new THREE.Vector3(-0.55, 0.6, 0.7) },
+    uLight: { value: new THREE.Vector3(-0.35, 0.5, 0.85) },
     uHatch: { value: 1 },
-    uPeriod: { value: 7 * DPR },
-    uThick: { value: 3.2 * DPR },
-    uRes: { value: new THREE.Vector2(1, 1) },
+    uPeriod: { value: 7 },
+    uThick: { value: 4 },
+    uRes: { value: new THREE.Vector2(1080, 1920) },
     uLine: { value: 1 }
   };
-
-  const toonVS = `
-    varying vec3 vN;
-    void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+  const toonVS = `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
   const toonFS = `
     precision highp float;
     uniform vec3 uColor; uniform vec3 uLight; uniform float uHatch; uniform float uPeriod;
@@ -99,43 +93,35 @@
       clip.xy += dir * (uThick * uLine) / uRes * 2.0 * clip.w;
       gl_Position = clip;
     }`;
-  const hullFS = `void main(){ gl_FragColor = vec4(0.0,0.0,0.0,1.0); }`;
-  const hullMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: hullVS, fragmentShader: hullFS, side: THREE.BackSide });
+  const hullMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: hullVS, fragmentShader: 'void main(){ gl_FragColor = vec4(0.0,0.0,0.0,1.0); }', side: THREE.BackSide });
   const matCache = {};
   function toonMat(hex) {
-    if (matCache[hex]) return matCache[hex];
-    matCache[hex] = new THREE.ShaderMaterial({
+    return matCache[hex] || (matCache[hex] = new THREE.ShaderMaterial({
       uniforms: { uColor: { value: new THREE.Color(hex) }, uLight: U.uLight, uHatch: U.uHatch, uPeriod: U.uPeriod },
-      vertexShader: toonVS, fragmentShader: toonFS
-    });
-    return matCache[hex];
+      vertexShader: toonVS, fragmentShader: toonFS }));
   }
   const basicCache = {};
-  function basicMat(hex) { return basicCache[hex] || (basicCache[hex] = new THREE.MeshBasicMaterial({ color: hex })); }
+  const basicMat = hex => basicCache[hex] || (basicCache[hex] = new THREE.MeshBasicMaterial({ color: hex }));
 
-  // ---------- Blender-style coordinates (x right, y depth (front = -y), z up) -> three ----------
-  const B = (x, y, z) => new THREE.Vector3(x, z, -y);
-  let G = null; // current group
-  const SG = new THREE.SphereGeometry(1, 36, 22);
-  const BG = new THREE.BoxGeometry(2, 2, 2);
-
+  // ---------- coordinate helpers (x right, y depth with front = -y, z up) ----------
+  let ZOFF = 0;
+  const B = (x, y, z) => new THREE.Vector3(x, z + ZOFF, -y);
+  let G = scene, CUR = null;
+  const SG = new THREE.SphereGeometry(1, 36, 22), BG = new THREE.BoxGeometry(2, 2, 2);
   function add(mesh, outline) {
-    if (outline) { const h = new THREE.Mesh(mesh.geometry, hullMat); mesh.add(h); }
+    if (outline) mesh.add(new THREE.Mesh(mesh.geometry, hullMat));
     G.add(mesh); return mesh;
   }
   function sph(loc, sc, color, o) {
     o = o || {};
     const m = new THREE.Mesh(SG, o.flat ? basicMat(color) : toonMat(color));
-    m.position.copy(B(loc[0], loc[1], loc[2]));
-    m.scale.set(sc[0], sc[2], sc[1]);
+    m.position.copy(B(loc[0], loc[1], loc[2])); m.scale.set(sc[0], sc[2], sc[1]);
     return add(m, o.flat ? false : o.ol !== false);
   }
   function cube(loc, sc, color, o) {
     o = o || {};
     const m = new THREE.Mesh(BG, toonMat(color));
-    m.position.copy(B(loc[0], loc[1], loc[2]));
-    m.scale.set(sc[0], sc[2], sc[1]);
-    m.rotation.z = -(o.rotY || 0);
+    m.position.copy(B(loc[0], loc[1], loc[2])); m.scale.set(sc[0], sc[2], sc[1]); m.rotation.z = -(o.rotY || 0);
     return add(m, o.ol !== false);
   }
   function cyl(loc, r, h, color, o) {
@@ -157,23 +143,20 @@
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 24), toonMat(color));
     m.position.copy(a.clone().add(b).multiplyScalar(0.5));
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    add(m, true);
-    sph(p1, [r, r, r], color); sph(p2, [r, r, r], color);
+    add(m, true); sph(p1, [r, r, r], color); sph(p2, [r, r, r], color);
   }
   function smile(loc, R, r, color) {
     const m = new THREE.Mesh(new THREE.TorusGeometry(R, r, 10, 40, Math.PI), toonMat(color));
-    m.position.copy(B(loc[0], loc[1], loc[2]));
-    m.rotation.z = Math.PI;
+    m.position.copy(B(loc[0], loc[1], loc[2])); m.rotation.z = Math.PI;
     return add(m, false);
   }
-  function shade(hex, k) {
-    const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString();
-  }
+  function shade(hex, k) { const c = new THREE.Color(hex); c.multiplyScalar(k); return '#' + c.getHexString(); }
 
-  // ---------- carved head ----------
+  // ---------- carved head: structure kept in eyes/brows/jaw, nose and mouth kept minimal ----------
+  const NOSE_K = 0.5, LIP_K = 0.45, EYE_K = 1.75;
   const gz = (X, Z, cx, cz, sx, sz) => Math.exp(-(((X - cx) / sx) ** 2 + ((Z - cz) / sz) ** 2));
   function makeFeatures(wide, tall, p) {
-    const F = [], ez = 0.2, sp = p.spread, e = p.es * 1.5;
+    const F = [], ez = 0.2, sp = p.spread, e = p.es * EYE_K;
     const lidz = ez + e * (1.55 - p.lid * 1.05) + p.brow_up;
     for (const s of [-1, 1]) {
       const cx = s * sp;
@@ -184,291 +167,366 @@
       F.push([s * wide * 0.62, -0.06, 0.24, 0.17, 0.07 - 0.15 * p.hollow]);
       F.push([s * wide * 0.5, -tall * 0.42, 0.2, 0.2, -0.1 * p.hollow]);
       if (p.jowl) F.push([s * wide * 0.6, -tall * 0.52, 0.26, 0.22, 0.12 * p.jowl]);
-      F.push([s * 0.2, -tall * 0.3, 0.05, 0.22, -0.035]);
     }
     F.push([0, 0.34, wide * 0.8, 0.1, 0.05]);
     const [nw, nl, nf] = p.nose, tipz = ez - nl;
-    for (let i = 0; i < 6; i++) { const t = i / 5; F.push([0, ez - 0.02 - t * (nl - 0.04), nw * 0.7, 0.07, 0.05 + 0.11 * t]); }
-    F.push([0, tipz, nw * 1.1, nw * 1.0, 0.1 + nf * 1.6]);
-    for (const s of [-1, 1]) F.push([s * nw * 1.15, tipz + 0.015, nw * 0.6, nw * 0.6, 0.12 + nf * 0.9]);
+    for (let i = 0; i < 6; i++) { const t = i / 5; F.push([0, ez - 0.02 - t * (nl - 0.04), nw * 0.7, 0.07, (0.05 + 0.11 * t) * NOSE_K]); }
+    F.push([0, tipz, nw * 1.1, nw * 1.0, (0.1 + nf * 1.6) * NOSE_K]);
     const mz = -tall * 0.46, mw = p.mouth_w;
-    F.push([0, mz + 0.045, mw * 0.9, 0.04, 0.07]);
-    F.push([0, mz - 0.065, mw * 0.85, 0.055, 0.1]);
-    F.push([0, mz - 0.005, mw * 1.2, 0.016, -0.06]);
+    F.push([0, mz + 0.045, mw * 0.9, 0.04, 0.07 * LIP_K]);
+    F.push([0, mz - 0.065, mw * 0.85, 0.055, 0.1 * LIP_K]);
     F.push([0, -tall * 0.78, 0.2 + p.chin, 0.14, 0.13]);
     for (let i = 0; i < p.wrinkles; i++) F.push([0, 0.62 + i * 0.1, 0.28 - i * 0.03, 0.022, -0.035]);
     return F;
   }
-  function disp(F, X, Z) { let d = 0; for (const f of F) d += f[4] * gz(X, Z, f[0], f[1], f[2], f[3]); return d; }
+  const disp = (F, X, Z) => { let d = 0; for (const f of F) d += f[4] * gz(X, Z, f[0], f[1], f[2], f[3]); return d; };
   function Yat(F, wide, tall, X, Z) {
-    const r = 1 - (X / wide) ** 2 - (Z / tall) ** 2;
-    const D = 0.92 * Math.sqrt(Math.max(r, 0.02));
-    const w = Math.pow(Math.min(1, D / 0.92), 0.6);
-    return -(D + disp(F, X, Z) * w);
+    const r = 1 - (X / wide) ** 2 - (Z / tall) ** 2, D = 0.92 * Math.sqrt(Math.max(r, 0.02));
+    return -(D + disp(F, X, Z) * Math.pow(Math.min(1, D / 0.92), 0.6));
   }
   function buildHead(hc, H, sk, wide, tall, p) {
     const F = makeFeatures(wide, tall, p);
-    const g = new THREE.SphereGeometry(1, 168, 104);
-    const pos = g.attributes.position;
+    const g = new THREE.SphereGeometry(1, 144, 90), pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      const X = x * wide, Z = y * tall, D = z * 0.92;
-      let nz = D;
-      if (D > 0) nz = D + disp(F, X, Z) * Math.pow(Math.min(1, D / 0.92), 0.6);
-      pos.setXYZ(i, X, Z, nz);
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), X = x * wide, Z = y * tall, D = z * 0.92;
+      pos.setXYZ(i, X, Z, D > 0 ? D + disp(F, X, Z) * Math.pow(Math.min(1, D / 0.92), 0.6) : D);
     }
     g.computeVertexNormals();
     const m = new THREE.Mesh(g, toonMat(sk));
-    m.position.copy(B(hc[0], hc[1], hc[2]));
-    m.scale.set(H, H, H);
+    m.position.copy(B(hc[0], hc[1], hc[2])); m.scale.set(H, H, H);
     add(m, true);
+    if (CUR) CUR.headTop = hc[2] + tall * H + ZOFF;
     return F;
   }
-
   function face(hc, H, sk, o) {
     const d = Object.assign({ wide: .9, tall: 1.2, lid: .45, pupil: .3, tilt: 0, brow_col: '#2a1a12', brow_w: .34, brow_t: .07,
-      nose: [.1, .5, .12], nose_col: null, mouth: 'flat', mouth_w: .2, jowl: 0, chin: 0, bags: true, wrinkles: 0, glasses: false,
+      nose: [.1, .5, .12], mouth: 'flat', mouth_w: .2, jowl: 0, chin: 0, bags: true, wrinkles: 0, glasses: false,
       spread: .34, es: .15, brow_up: 0, lipcol: '#d77a7a', look: 0, hollow: 0, iris: '#5b3a1e' }, o);
-    const [x0, y0, z0] = hc, { wide, tall, es, spread, lid, brow_up, glasses, mouth_w, nose } = d;
-    const F = buildHead(hc, H, sk, wide, tall, d);
-    const dark = shade(sk, 0.78);
+    const [x0, y0, z0] = hc, { wide, tall, es, spread, lid, brow_up } = d;
+    const F = buildHead(hc, H, sk, wide, tall, d), dark = shade(sk, 0.78);
     for (const s of [-1, 1]) {
       sph([x0 + s * H * wide * 0.97, y0 + H * 0.06, z0 - H * 0.02], [H * .11, H * .1, H * .27], sk);
       sph([x0 + s * H * wide * 0.99, y0, z0 - H * 0.02], [H * .05, H * .06, H * .17], dark);
     }
-    const ez = 0.2, e = es * 1.5;
+    const ez = 0.2, e = es * EYE_K;
     for (const s of [-1, 1]) {
       const ex = s * spread, ys = Yat(F, wide, tall, ex, ez), eh = e * H;
-      const cx = x0 + ex * H, cy = y0 + ys * H + eh * 0.45, cz = z0 + ez * H;
-      sph([cx, cy, cz], [eh * 1.05, eh * .8, eh * 1.05], '#f6f4ea', { flat: true });
-      const ir = eh * 0.62, lk = d.look * eh * 0.4;
-      sph([cx + lk, cy - eh * .62, cz - eh * .02], [ir, ir * .3, ir], d.iris, { flat: true });
-      const pr = ir * (0.35 + d.pupil);
-      sph([cx + lk, cy - eh * .72, cz - eh * .02], [pr, pr * .25, pr], '#0b0908', { flat: true });
-      sph([cx + lk - eh * .18, cy - eh * .8, cz + eh * .2], [eh * .11, eh * .05, eh * .11], '#ffffff', { flat: true });
+      const cx = x0 + ex * H, cy = y0 + ys * H + eh * 0.45, cz = z0 + ez * H, lk = d.look * eh * 0.4;
+      const eyeParts = [
+        sph([cx, cy, cz], [eh * 1.05, eh * .8, eh * 1.05], '#f6f4ea', { flat: true }),
+        sph([cx + lk, cy - eh * .62, cz - eh * .02], [eh * .62, eh * .19, eh * .62], d.iris, { flat: true }),
+        sph([cx + lk, cy - eh * .72, cz - eh * .02], [eh * .62 * (.35 + d.pupil), eh * .05, eh * .62 * (.35 + d.pupil)], '#0b0908', { flat: true }),
+        sph([cx + lk - eh * .18, cy - eh * .8, cz + eh * .2], [eh * .11, eh * .05, eh * .11], '#ffffff', { flat: true })];
+      if (CUR) CUR.eyes.push({ parts: eyeParts, cz });
       const lidz = ez + e * (1.55 - lid * 1.05) + brow_up, bz = lidz + e * 0.55, by = Yat(F, wide, tall, ex, bz);
       cube([x0 + ex * H, y0 + by * H - H * 0.02, z0 + bz * H], [d.brow_w * H * .5, .05 * H, d.brow_t * H], d.brow_col, { rotY: s * d.tilt, ol: false });
-      if (glasses) {
-        ring([x0 + ex * H, y0 + ys * H - eh * 1.3, cz], eh * 1.55, H * 0.016, '#111111', { ol: false });
-        cyl([x0 + ex * H + s * eh * 1.55, y0 - H * 0.4, cz], H * 0.014, H * 0.9, '#111111', { depth: true, ol: false });
+      if (d.glasses) {
+        ring([x0 + ex * H, y0 + ys * H - eh * 1.3, cz], eh * 1.45, H * 0.016, '#111111', { ol: false });
+        cyl([x0 + ex * H + s * eh * 1.45, y0 - H * 0.4, cz], H * 0.014, H * 0.9, '#111111', { depth: true, ol: false });
       }
     }
-    if (glasses) cube([x0, y0 + Yat(F, wide, tall, 0, ez + .03) * H - e * H * .9, z0 + (ez + .03) * H], [e * H * .5, .012 * H, .012 * H], '#111111', { ol: false });
-    const mz = -tall * 0.46, my = Yat(F, wide, tall, 0, mz) * H + y0, mzz = z0 + mz * H, mw = mouth_w * H;
+    if (d.glasses) cube([x0, y0 + Yat(F, wide, tall, 0, ez + .03) * H - e * H * .9, z0 + (ez + .03) * H], [e * H * .5, .012 * H, .012 * H], '#111111', { ol: false });
+    const mz = -tall * 0.46, my = Yat(F, wide, tall, 0, mz) * H + y0, mzz = z0 + mz * H, mw = d.mouth_w * H;
     if (d.mouth === 'open') {
-      sph([x0, my + H * .01, mzz], [mw * .95, H * .05, H * .1], '#2a0709', { ol: false });
-      sph([x0, my - H * .015, mzz - H * .075], [mw * .8, H * .05, H * .04], d.lipcol, { ol: false });
+      sph([x0, my + H * .01, mzz], [mw * 1.05, H * .05, H * .11], '#2a0709', { ol: false });
+      sph([x0, my - H * .015, mzz - H * .08], [mw * .8, H * .05, H * .04], d.lipcol, { ol: false });
     } else if (d.mouth === 'grin') {
       sph([x0, my + H * .01, mzz], [mw * 1.6, H * .06, H * .13], '#2a0709', { ol: false });
       cube([x0, my - H * .03, mzz + H * .07], [mw * 1.5, H * .02, H * .04], '#fbfbf5', { ol: false });
-      sph([x0, my - H * .02, mzz - H * .11], [mw * 1.3, H * .06, H * .05], d.lipcol, { ol: false });
     } else if (d.mouth === 'smirk') {
       smile([x0 + H * .06, my - H * .03, mzz], mw * 1.1, H * .03, '#3a0f0f');
-      sph([x0 + H * .04, my - H * .01, mzz - H * .085], [mw * .85, H * .05, H * .045], d.lipcol, { ol: false });
     } else {
-      sph([x0, my - H * .012, mzz - H * .07], [mw * .95, H * .05, H * .045], d.lipcol, { ol: false });
-      sph([x0, my - H * .01, mzz + H * .055], [mw * .75, H * .045, H * .025], d.lipcol, { ol: false });
-      cube([x0, my - H * .005, mzz - H * .005], [mw * 1.05, H * .015, H * .012], '#2a0709', { ol: false });
-    }
-    if (d.nose_col && d.nose_col !== sk) {
-      const [nw, nl] = nose, ty = Yat(F, wide, tall, 0, ez - nl) * H + y0;
-      sph([x0, ty - H * nw * .1, z0 + (ez - nl) * H], [H * nw * 1.45, H * nw * 1.15, H * nw * 1.2], d.nose_col);
+      cube([x0, my - H * .005, mzz], [mw * 1.05, H * .015, H * .014], '#2a0709', { ol: false });
     }
   }
 
-  // ---------- characters (ported from the Blender build) ----------
-  function shoes(ox, oy, gap, color, size) {
-    size = size || 1;
-    for (const s of [-1, 1]) sph([ox + s * gap, oy - .12 * size, .1 * size], [.19 * size, .33 * size, .12 * size], color);
-  }
-  function host(ox, oy) {
-    const L = 1.25, T = 1.0, W = .42, H = .44, gold = '#e8a317', sk = '#f2b27a', red = '#d62839';
-    for (const s of [-1, 1]) limb([ox + s * .17, oy, .2], [ox + s * .18, oy, L], .1, '#1a1f2b');
+  // ---------- cast ----------
+  const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const shoes = (ox, oy, gap, color) => { for (const s of [-1, 1]) sph([ox + s * gap, oy - .12, .1], [.19, .33, .12], color); };
+
+  // HOST: Big Ron. Tall, upright, sharp suit, narrow head.
+  function bigRon(ox, oy) {
+    const L = 1.45, T = 1.2, W = .5, H = .42, suit = '#1b2a49', sk = '#e9a98a';
+    for (const s of [-1, 1]) limb([ox + s * .17, oy, .2], [ox + s * .18, oy, L], .1, '#141c33');
     shoes(ox, oy, .17, '#111111');
-    sph([ox, oy, L + T / 2], [W, .27, T / 2 * 1.08], gold);
-    sph([ox, oy - .12, L + T * .52], [.13, .2, T * .42], '#161a24');
-    sph([ox, oy - .2, L + T * .88], [.14, .07, .08], red);
-    for (const s of [-1, 1]) sph([ox + s * .13, oy - .2, L + T * .88], [.1, .06, .06], red);
-    limb([ox - W * .92, oy, L + T * .82], [ox - .55, oy - .32, L + T * .55], .1, gold);
-    limb([ox - .55, oy - .32, L + T * .55], [ox - .28, oy - .45, L + T * .82], .09, gold);
-    sph([ox - .26, oy - .47, L + T * .85], [.1, .1, .1], sk);
-    cyl([ox - .26, oy - .47, L + T * .97], .035, .3, '#444444');
-    sph([ox - .26, oy - .47, L + T * 1.18], [.1, .1, .1], '#b5b9c2');
-    limb([ox + W * .92, oy, L + T * .82], [ox + .9, oy - .3, L + T * .95], .1, gold);
-    limb([ox + .9, oy - .3, L + T * .95], [ox + 1.15, oy - .38, L + T * 1.15], .09, gold);
-    sph([ox + 1.19, oy - .4, L + T * 1.2], [.12, .07, .15], sk);
-    const hc = [ox, oy, L + T + H * 1.0];
-    cyl([ox, oy, L + T + .04], .11, .15, sk);
-    face(hc, H, sk, { wide: .95, tall: 1.12, lid: .15, pupil: .4, tilt: -.05, brow_col: '#7a4a1a', brow_w: .36, nose: [.11, .42, .14],
-      mouth: 'grin', mouth_w: .2, chin: .12, bags: false, brow_up: .04, es: .15, iris: '#2f6fb0' });
-    sph([hc[0], hc[1] - H * .1, hc[2] + H * 1.2], [H * .78, H * .8, H * .55], '#c9822a');
-    sph([hc[0], hc[1] - H * .5, hc[2] + H * 1.5], [H * .55, H * .5, H * .42], '#c9822a');
-    sph([hc[0], hc[1] + H * .25, hc[2] + H * .55], [H * .98, H * .85, H * .8], '#c9822a');
+    sph([ox, oy, L + T / 2], [W, .27, T / 2 * 1.06], suit);
+    for (const s of [-1, 1]) sph([ox + s * W * .92, oy, L + T * .86], [.2, .2, .17], suit);
+    sph([ox, oy - .15, L + T * .55], [.15, .2, T * .42], '#f4f4ee');
+    sph([ox, oy - .27, L + T * .52], [.05, .04, T * .36], '#d62839');
+    for (const s of [-1, 1]) cube([ox + s * .17, oy - .2, L + T * .6], [.05, .06, T * .38], '#101a30', { rotY: s * -.22 });
+    cube([ox + .3, oy - .26, L + T * .66], [.08, .03, .05], '#ffd23f');
+    limb([ox - W * 1.0, oy, L + T * .86], [ox - .6, oy - .3, L + T * .55], .1, suit);
+    limb([ox - .6, oy - .3, L + T * .55], [ox - .3, oy - .46, L + T * .82], .09, suit);
+    sph([ox - .28, oy - .48, L + T * .85], [.1, .1, .1], sk);
+    cyl([ox - .28, oy - .48, L + T * .97], .035, .3, '#444444');
+    sph([ox - .28, oy - .48, L + T * 1.18], [.1, .1, .1], '#b5b9c2');
+    limb([ox + W * 1.0, oy, L + T * .86], [ox + .78, oy - .12, L + T * .35], .1, suit);
+    limb([ox + .78, oy - .12, L + T * .35], [ox + .66, oy - .3, L + T * .2], .09, suit);
+    sph([ox + .64, oy - .32, L + T * .18], [.1, .1, .1], sk);
+    const hc = [ox, oy, L + T + H * 1.32];
+    cyl([ox, oy, L + T + .1], .1, .3, sk);
+    face(hc, H, sk, { wide: .74, tall: 1.38, lid: .55, pupil: .3, tilt: -.28, brow_col: '#9a9aa6', brow_w: .36, brow_t: .075, nose: [.075, .5, .1],
+      mouth: 'smirk', mouth_w: .2, chin: .1, bags: true, wrinkles: 1, es: .15, look: .25, iris: '#4c7a45', hollow: .4 });
+    sph([hc[0], hc[1] + H * .2, hc[2] + H * .6], [H * .78, H * .86, H * 1.0], '#cfcfd6');
+    sph([hc[0], hc[1] - H * .1, hc[2] + H * 1.1], [H * .66, H * .7, H * .36], '#cfcfd6');
   }
+  // CONTESTANT 1: Max. Casual, round face, wide eyes, hyped.
+  function max(ox, oy) {
+    const L = .9, T = .9, W = .45, H = .46, sk = '#f2b27a', tee = '#ff8a30';
+    for (const s of [-1, 1]) limb([ox + s * .16, oy, .2], [ox + s * .17, oy, L], .11, '#2b4c7e');
+    shoes(ox, oy, .17, '#ffffff');
+    sph([ox, oy, L + T / 2], [W, .3, T / 2 * 1.08], tee);
+    sph([ox, oy - .28, L + T * .62], [.14, .03, .1], '#ffd23f');
+    for (const s of [-1, 1]) {
+      limb([ox + s * W * .92, oy, L + T * .82], [ox + s * .78, oy - .15, L + T * 1.2], .1, tee);
+      limb([ox + s * .78, oy - .15, L + T * 1.2], [ox + s * .86, oy - .22, L + T * 1.65], .09, tee);
+      sph([ox + s * .88, oy - .24, L + T * 1.74], [.11, .09, .12], sk);
+    }
+    const hc = [ox, oy, L + T + H * .95];
+    cyl([ox, oy, L + T + .04], .12, .15, sk);
+    face(hc, H, sk, { wide: 1.05, tall: 1.0, lid: .05, pupil: .22, tilt: .35, brow_col: '#7a4a1a', brow_w: .36, brow_up: .03, nose: [.08, .32, .1],
+      mouth: 'open', mouth_w: .24, chin: .06, bags: false, es: .17, iris: '#2f6fb0', lipcol: '#d77a7a' });
+    sph([hc[0], hc[1] + H * .2, hc[2] + H * .45], [H * 1.04, H * .9, H * .9], '#c9822a');
+    const rnd = mulberry(5);
+    for (let i = 0; i < 6; i++) { const a = -1 + i * .4; sph([hc[0] + Math.sin(a) * H * .8, hc[1] - H * .15, hc[2] + H * (.95 + rnd() * .2)], [H * .2, H * .2, H * .3], '#c9822a'); }
+  }
+  // CONTESTANT 2: Dale. Lanky, long neck, overthinks.
   function dale(ox, oy) {
     const L = 1.4, T = 1.1, W = .34, H = .4, sk = '#f1c7a0';
     for (const s of [-1, 1]) limb([ox + s * .14, oy, .2], [ox + s * .15, oy, L], .085, '#5b6b7a');
-    shoes(ox, oy, .15, '#3a2a20', .95);
+    shoes(ox, oy, .15, '#3a2a20');
     sph([ox, oy, L + T / 2], [W, .22, T / 2 * 1.1], '#fbfbf5');
     sph([ox, oy - .03, L + T * .42], [W * 1.03, .22, T * .4], '#f2c230');
     sph([ox, oy - .2, L + T * .66], [.06, .04, T * .3], '#1f6f78');
     for (const s of [-1, 1]) {
       limb([ox + s * W * .9, oy, L + T * .85], [ox + s * .5, oy - .12, L + T * .45], .075, '#fbfbf5');
-      limb([ox + s * .5, oy - .12, L + T * .45], [ox + s * .36, oy - .32, L + T * .55], .07, '#fbfbf5');
-      sph([ox + s * .35, oy - .34, L + T * .56], [.075, .075, .075], sk);
+      limb([ox + s * .5, oy - .12, L + T * .45], [ox + s * .3, oy - .3, L + T * .8], .07, '#fbfbf5');
+      sph([ox + s * .28, oy - .32, L + T * .84], [.075, .075, .075], sk);
     }
-    const hc = [ox, oy, L + T + H * 1.2];
-    cyl([ox, oy, L + T + .05], .075, .2, sk);
-    face(hc, H, sk, { wide: .8, tall: 1.32, lid: .5, pupil: .28, tilt: .5, brow_col: '#2a1a12', brow_w: .34, nose: [.075, .62, .2],
-      mouth: 'open', mouth_w: .15, chin: -.04, bags: true, wrinkles: 3, glasses: true, spread: .3, es: .14, lipcol: '#c46a6a',
-      hollow: 1.0, iris: '#3d6b8a' });
+    const hc = [ox, oy, L + T + H * 1.2 + .16];
+    cyl([ox, oy, L + T + .12], .075, .36, sk);
+    face(hc, H, sk, { wide: .8, tall: 1.32, lid: .5, pupil: .28, tilt: .5, brow_col: '#2a1a12', brow_w: .34, nose: [.07, .55, .16],
+      mouth: 'open', mouth_w: .14, chin: -.04, bags: true, wrinkles: 3, glasses: true, spread: .3, es: .14, lipcol: '#c46a6a', hollow: 1.0, iris: '#3d6b8a' });
     sph([hc[0], hc[1] + H * .2, hc[2] + H * .55], [H * .84, H * .86, H * .98], '#2f2118');
     const rnd = mulberry(7);
-    for (let i = 0; i < 7; i++) {
-      const a = (rnd() * 2.2 - 1.1);
-      sph([hc[0] + Math.sin(a) * H * .6, hc[1] - H * .3 + (rnd() * .2 - .1) * H, hc[2] + H * (1.25 + rnd() * .2)], [H * .2, H * .2, H * .18], '#2f2118');
-    }
-    for (const s of [-1, 1]) {
-      sph([hc[0] + s * H * .7, hc[1] - H * .6, hc[2] + H * .55], [H * .06, H * .05, H * .11], '#9fdcff');
-      sph([hc[0] + s * H * .4, hc[1] - H * .8, hc[2] + H * .85], [H * .05, H * .04, H * .09], '#9fdcff');
+    for (let i = 0; i < 7; i++) { const a = rnd() * 2.2 - 1.1; sph([hc[0] + Math.sin(a) * H * .6, hc[1] - H * .3 + (rnd() * .2 - .1) * H, hc[2] + H * (1.25 + rnd() * .2)], [H * .2, H * .2, H * .18], '#2f2118'); }
+    for (const [sx, yy, zz] of [[-1, .7, .55], [1, .7, .55], [-1, .4, .85], [1, .4, .85]]) {
+      const b = sph([hc[0] + sx * H * yy, hc[1] - H * .7, hc[2] + H * zz], [H * .06, H * .05, H * .11], '#9fdcff', { flat: true });
+      if (CUR) CUR.beads.push({ m: b, y0: b.position.y });
     }
   }
+  // CONTESTANT 3: Priya. Sleek, calm, focused eyes.
   function priya(ox, oy) {
-    const L = .9, T = .85, W = .4, H = .42, sk = '#b9744a', red = '#e5383b';
-    for (const s of [-1, 1]) limb([ox + s * .15, oy, .2], [ox + s * .16, oy, L], .1, '#2b4c7e');
-    shoes(ox, oy, .16, '#ffffff', 1.05);
-    sph([ox, oy, L + T / 2], [W, .28, T / 2 * 1.08], red);
-    cube([ox, oy - .22, L + T * .25], [.26, .1, .1], '#c42b30');
-    ring([ox, oy + .1, L + T * .98], .24, .1, red);
-    sph([ox, oy + .28, L + T * .92], [.22, .1, .2], red);
-    limb([ox - W * .9, oy, L + T * .82], [ox - .55, oy - .1, L + T * .45], .1, red);
-    limb([ox - .55, oy - .1, L + T * .45], [ox - .42, oy - .35, L + T * .35], .09, red);
-    sph([ox - .4, oy - .38, L + T * .33], [.09, .09, .09], sk);
-    limb([ox + W * .9, oy, L + T * .82], [ox + .62, oy - .2, L + T * .95], .1, red);
-    limb([ox + .62, oy - .2, L + T * .95], [ox + .68, oy - .4, L + T * 1.35], .09, red);
-    sph([ox + .68, oy - .42, L + T * 1.42], [.1, .1, .1], sk);
-    const hc = [ox, oy, L + T + H * .95];
-    cyl([ox, oy, L + T + .03], .09, .12, sk);
-    face(hc, H, sk, { wide: .98, tall: 1.08, lid: .5, pupil: .32, tilt: -.35, brow_col: '#16100e', brow_w: .38, brow_t: .075,
-      nose: [.085, .3, .1], mouth: 'smirk', mouth_w: .2, chin: .02, bags: false, es: .15, look: .4, lipcol: '#b85050', iris: '#2b1a10' });
-    sph([hc[0], hc[1] + H * .22, hc[2] + H * .38], [H * 1.0, H * .88, H * .9], '#16100e');
-    sph([hc[0], hc[1] + H * .05, hc[2] + H * 1.2], [H * .4, H * .4, H * .4], '#16100e');
+    const L = .9, T = .9, W = .38, H = .42, sk = '#b9744a', jacket = '#1d1d27';
+    for (const s of [-1, 1]) limb([ox + s * .14, oy, .2], [ox + s * .15, oy, L], .09, '#2b2b3a');
+    shoes(ox, oy, .15, '#ffffff');
+    sph([ox, oy, L + T / 2], [W, .25, T / 2 * 1.1], jacket);
+    sph([ox, oy - .2, L + T * .7], [.12, .05, T * .28], '#1fa2a6');
+    for (const s of [-1, 1]) {
+      limb([ox + s * W * .92, oy, L + T * .82], [ox + s * .5, oy - .1, L + T * .45], .085, jacket);
+      limb([ox + s * .5, oy - .1, L + T * .45], [ox + s * .3, oy - .32, L + T * .5], .08, jacket);
+      sph([ox + s * .28, oy - .34, L + T * .5], [.085, .085, .085], sk);
+    }
+    const hc = [ox, oy, L + T + H * 1.08];
+    cyl([ox, oy, L + T + .06], .09, .22, sk);
+    face(hc, H, sk, { wide: .86, tall: 1.2, lid: .55, pupil: .3, tilt: -.3, brow_col: '#16100e', brow_w: .38, brow_t: .075, nose: [.07, .3, .08],
+      mouth: 'flat', mouth_w: .16, chin: -.02, bags: false, es: .15, look: .3, iris: '#2b1a10', lipcol: '#b85050' });
+    sph([hc[0], hc[1] + H * .22, hc[2] + H * .45], [H * .9, H * .86, H * .95], '#16100e');
+    for (let i = 0; i < 5; i++) sph([hc[0] + H * .05 * i, hc[1] + H * (.95 + i * .12), hc[2] - H * (.1 + i * .28)], [H * .24 - i * .02 * H, H * .22, H * .28], '#16100e');
   }
-  function ron(ox, oy) {
-    const L = .62, T = 1.0, W = .62, H = .43, sk = '#e9a98a', teal = '#1fa2a6';
-    for (const s of [-1, 1]) {
-      limb([ox + s * .22, oy, .15], [ox + s * .23, oy, L], .13, '#c9b27c');
-      limb([ox + s * .22, oy, .1], [ox + s * .22, oy, .35], .075, sk);
-    }
-    shoes(ox, oy, .22, '#eeeeee', 1.1);
-    sph([ox, oy, L + T / 2], [W, .46, T / 2 * 1.05], teal);
-    sph([ox, oy - .15, L + T * .38], [W * .9, .42, T * .36], teal);
-    const rnd = mulberry(11);
-    for (let i = 0; i < 14; i++) {
-      const a = rnd() * 2 - 1, zc = .15 + rnd() * .7, k = Math.sqrt(Math.max(.05, 1 - (zc * 2 - 1) ** 2));
-      sph([ox + Math.sin(a) * W * .95 * k * .98, oy - .46 * Math.cos(a) * k - .02, L + T * zc], [.07, .025, .07], i % 2 ? '#ff8a30' : '#ffd23f');
-    }
-    for (const s of [-1, 1]) {
-      limb([ox + s * W * .95, oy, L + T * .8], [ox + s * .9, oy - .1, L + T * .5], .12, teal);
-      limb([ox + s * .9, oy - .1, L + T * .5], [ox + s * .8, oy - .38, L + T * .6], .09, sk);
-      sph([ox + s * .8, oy - .4, L + T * .62], [.1, .1, .1], sk);
-    }
-    const hc = [ox, oy, L + T + H * .9];
-    cyl([ox, oy, L + T + .02], .13, .1, sk);
-    face(hc, H, sk, { wide: 1.08, tall: .98, lid: .4, pupil: .3, tilt: .2, brow_col: '#eeeeee', brow_w: .4, brow_t: .085,
-      nose: [.15, .2, .1], nose_col: '#e08a86', mouth: 'grin', mouth_w: .2, jowl: 1.2, chin: .1, bags: true, wrinkles: 1, es: .14,
-      spread: .38, lipcol: '#c85a5a', iris: '#4c7a45' });
-    for (const s of [-1, 1]) {
-      sph([hc[0] + s * H * 1.0, hc[1] + H * .1, hc[2] + H * .2], [H * .2, H * .2, H * .3], '#f5f5f5');
-      sph([hc[0] + s * H * .2, hc[1] - H * .95, hc[2] - H * .2], [H * .24, H * .09, H * .1], '#f5f5f5');
-    }
-  }
-  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   const cast = [
-    { fn: host, x: -3.3, name: 'Max Lockwood', bio: 'The host. Pompadour, gold jacket, one catchphrase: "Welcome back to Locked In!"', head: 2.7 },
-    { fn: dale, x: -1.1, name: 'Dale', bio: 'Contestant 1. Anxious accountant, long worried face, round glasses, sweats through everything.', head: 3.0 },
-    { fn: priya, x: 1.0, name: 'Priya', bio: 'Contestant 2. Confident student in a red hoodie. Heavy lids, permanent smirk.', head: 2.15 },
-    { fn: ron, x: 3.0, name: 'Big Ron', bio: 'Contestant 3. Cheerful retiree in a Hawaiian shirt. Big nose, big jowls, big laugh.', head: 2.0 }
+    { id: 'ron', fn: bigRon, x: 0, y: 2.6, zoff: 1.55, name: 'BIG RON', role: 'host' },
+    { id: 'max', fn: max, x: -2.2, y: -.1, zoff: 0, name: 'MAX', role: 'contestant' },
+    { id: 'dale', fn: dale, x: 0, y: -.1, zoff: -.5, name: 'DALE', role: 'contestant' },
+    { id: 'priya', fn: priya, x: 2.2, y: -.1, zoff: 0, name: 'PRIYA', role: 'contestant' }
   ];
-  cast.forEach(c => { G = new THREE.Group(); scene.add(G); c.fn(c.x, 0); });
+  cast.forEach(c => {
+    G = new THREE.Group(); scene.add(G);
+    c.g = G; c.eyes = []; c.beads = []; CUR = c; ZOFF = c.zoff;
+    c.fn(c.x, c.y);
+  });
+  CUR = null; ZOFF = 0; G = scene;
 
-  // ---------- stage ----------
-  G = scene;
-  (function stage() {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 16), toonMat('#1a7d8c'));
-    wall.position.set(0, 5, -4.5); scene.add(wall);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), toonMat('#e3d3a4'));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.01; scene.add(floor);
+  // ---------- text planes ----------
+  function drawText(u, txt) {
+    const ctx = u.ctx;
+    ctx.clearRect(0, 0, u.w, u.h);
+    if (u.bg) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, u.w, u.h); ctx.fillStyle = u.bg; ctx.fillRect(8, 8, u.w - 16, u.h - 16); }
+    ctx.font = '900 ' + u.px + 'px "Arial Black", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 12; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; ctx.strokeText(txt, u.w / 2, u.h / 2 + 6);
+    ctx.fillStyle = u.color; ctx.fillText(txt, u.w / 2, u.h / 2 + 6);
+    u.tex.needsUpdate = true;
+  }
+  function textPlane(txt, w, h, color, px, pw, ph, bg) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    m.userData = { cv, ctx: cv.getContext('2d'), tex, w, h, px, color, bg };
+    drawText(m.userData, txt);
+    return m;
+  }
+  const setPlane = (m, txt) => drawText(m.userData, txt);
+
+  // ---------- set: flat walls, host platform, desks ----------
+  (function set() {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), toonMat('#1a7d8c')); wall.position.set(0, 8, -7); scene.add(wall);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(20, 64), toonMat('#e3d3a4')); floor.rotation.x = -Math.PI / 2; floor.position.y = -.01; scene.add(floor);
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(7.8, 3.0), basicMat('#000000')); frame.position.set(0, 6.9, -6.95); scene.add(frame);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 2.6), basicMat('#12356b')); scr.position.set(0, 6.9, -6.9); scene.add(scr);
+    const tx = textPlane('LOCKED IN', 900, 260, '#ffd23f', 170, 7.0, 2.0); tx.position.set(0, 6.9, -6.85); scene.add(tx);
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 1.55, 40), toonMat('#e8a317')); plat.position.set(0, .775, -2.6); scene.add(plat); plat.add(new THREE.Mesh(plat.geometry, hullMat));
+    for (let i = 1; i <= 3; i++) {
+      const c = cast[i];
+      const d = new THREE.Mesh(BG, toonMat('#0f4c5c')); d.scale.set(.95, .47, .45); d.position.set(c.x, .47, .72); scene.add(d); d.add(new THREE.Mesh(BG, hullMat));
+      const trim = new THREE.Mesh(BG, toonMat('#ff8a30')); trim.scale.set(.97, .06, .47); trim.position.set(c.x, .96, .72); scene.add(trim); trim.add(new THREE.Mesh(BG, hullMat));
+      c.plaque = textPlane(c.name + '  0', 600, 140, '#f4e9cd', 90, 1.5, .4, '#071a26');
+      c.plaque.position.set(c.x, .5, .72 + .45 + .02); scene.add(c.plaque);
+    }
   })();
 
-  // ---------- camera orbit ----------
-  const view = { tx: 0, ty: 1.7, tz: 0, r: 15.5, az: 0, el: 0.06 };
-  const goal = { tx: 0, ty: 1.7, tz: 0, r: 15.5 };
-  let userMoved = false, spin = false;
-  function applyCam() {
-    const cy = Math.cos(view.el), sy = Math.sin(view.el);
-    camera.position.set(view.tx + view.r * cy * Math.sin(view.az), view.ty + view.r * sy, view.tz + view.r * cy * Math.cos(view.az));
-    camera.lookAt(view.tx, view.ty, view.tz);
-    U.uLight.value.copy(new THREE.Vector3(-0.55, 0.6, 0.7).transformDirection(camera.matrixWorldInverse).multiplyScalar(1));
+  // ---------- floating UI (always faces the camera) ----------
+  const flat = (geo, hex, z) => { const m = new THREE.Mesh(geo, basicMat(hex)); m.position.z = z || 0; return m; };
+  function makeMeter() {
+    const g = new THREE.Group();
+    g.add(flat(new THREE.CircleGeometry(.5, 48), '#000000', -.003));
+    g.add(flat(new THREE.CircleGeometry(.44, 48), '#f4e9cd', 0));
+    [['#3ad1c4', 0], ['#ffd23f', 1], ['#ff4d6d', 2]].forEach(([c, i]) =>
+      g.add(flat(new THREE.RingGeometry(.28, .42, 24, 1, Math.PI * (1 - (i + 1) / 3), Math.PI / 3), c, .004)));
+    const needle = new THREE.Group();
+    const nb = flat(new THREE.PlaneGeometry(.045, .36), '#0b1a22', .008); nb.position.y = .18; needle.add(nb);
+    g.add(needle); g.add(flat(new THREE.CircleGeometry(.06, 20), '#0b1a22', .01));
+    g.userData.needle = needle; return g;
   }
-  // light fixed in world space: convert each frame
-  const worldLight = new THREE.Vector3(-0.35, 0.5, 0.85).normalize();
-  function updateLight() { U.uLight.value.copy(worldLight).transformDirection(camera.matrixWorldInverse); }
-
-  let drag = null;
-  canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener('pointermove', e => {
-    if (!drag) return;
-    view.az -= (e.clientX - drag.x) * 0.006;
-    view.el = Math.max(-0.2, Math.min(1.1, view.el + (e.clientY - drag.y) * 0.004));
-    drag = { x: e.clientX, y: e.clientY }; userMoved = true;
-  });
-  canvas.addEventListener('pointerup', () => { drag = null; });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); goal.r = Math.max(2.2, Math.min(24, goal.r * (1 + e.deltaY * 0.001))); }, { passive: false });
-
-  function setView(v) {
-    document.querySelectorAll('#bar button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    if (v === 'all') { Object.assign(goal, { tx: 0, ty: 1.7, tz: 0, r: 15.5 }); view.az = view.az * 0.2; view.el = 0.06;
-      document.getElementById('cname').textContent = 'Full cast';
-      document.getElementById('cbio').textContent = 'Host Max Lockwood and contestants Dale, Priya and Big Ron.'; return; }
-    const c = cast[+v];
-    Object.assign(goal, { tx: c.x, ty: c.head - 0.05, tz: 0, r: 4.0 });
-    view.az = 0; view.el = 0.02;
-    document.getElementById('cname').textContent = c.name;
-    document.getElementById('cbio').textContent = c.bio;
+  function makeTimer() {
+    const g = new THREE.Group();
+    g.add(flat(new THREE.CircleGeometry(.55, 48), '#000000', -.003));
+    g.add(flat(new THREE.CircleGeometry(.49, 48), '#ffffff', 0));
+    g.userData.wedge = null;
+    g.userData.set = f => {
+      if (g.userData.wedge) { g.remove(g.userData.wedge); g.userData.wedge.geometry.dispose(); g.userData.wedge = null; }
+      if (f <= 0.001) return;
+      const w = flat(new THREE.CircleGeometry(.44, 40, Math.PI / 2, -Math.PI * 2 * f), '#ff4d6d', .004);
+      g.add(w); g.userData.wedge = w;
+    };
+    g.add(flat(new THREE.CircleGeometry(.05, 16), '#0b1a22', .01));
+    return g;
   }
-  document.querySelectorAll('#bar button[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
-  const tog = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { b.classList.toggle('on'); fn(b.classList.contains('on')); }); };
-  tog('tHatch', on => U.uHatch.value = on ? 1 : 0);
-  tog('tLine', on => U.uLine.value = on ? 1 : 0);
-  tog('tSpin', on => spin = on);
-  if (location.hash === '#spin') document.getElementById('tSpin').click();
-  const hv = (location.hash || '').replace('#', '');
-  if (['0', '1', '2', '3'].includes(hv)) setView(hv);
+  function makePadlock() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(BG, toonMat('#ff3b3b')); body.scale.set(.26, .21, .12); g.add(body); body.add(new THREE.Mesh(BG, hullMat));
+    const sh = new THREE.Group(); sh.position.set(.14, .2, 0);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(.14, .035, 10, 24, Math.PI), toonMat('#c8ccd4')); arc.position.x = -.14; sh.add(arc); arc.add(new THREE.Mesh(arc.geometry, hullMat));
+    g.add(sh);
+    g.userData = { body, sh }; return g;
+  }
+  const meters = [], locks = [];
+  for (let i = 1; i <= 3; i++) {
+    const c = cast[i];
+    const m = makeMeter(); m.scale.setScalar(.85); m.position.set(c.x - .72, c.headTop + .5, 0); scene.add(m); meters.push(m);
+    const l = makePadlock(); l.position.set(c.x + .78, c.headTop + .5, 0); scene.add(l); locks.push(l);
+  }
+  const timer = makeTimer(); timer.scale.setScalar(.7); timer.position.set(1.0, cast[0].headTop + .05, -2.6); scene.add(timer);
 
+  // ---------- episode timeline (20 s loop) ----------
+  const LOOP = 20, correct = [true, false, true];
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+  const SHOTS = {
+    wide: t => ({ p: [0, 3.5, lerp(17, 21, t)], t: [0, 3.2, 0], fov: 32 }),
+    host: () => ({ p: [0.9, 5.3, 4.4], t: [0, 5.0, -2.6], fov: 30 }),
+    c0: () => ({ p: [-2.0, 2.8, 5.6], t: [-2.2, 2.85, 0], fov: 36 }),
+    c1: () => ({ p: [0, 3.0, 5.8], t: [0, 3.2, 0], fov: 36 }),
+    c2: () => ({ p: [2.0, 2.8, 5.6], t: [2.2, 2.85, 0], fov: 36 })
+  };
+  let camMode = 'auto';
+  function shotAt(t) {
+    t = ((t % LOOP) + LOOP) % LOOP;
+    if (camMode !== 'auto') return SHOTS[camMode](clamp(t / LOOP, 0, 1));
+    if (t < 3) return SHOTS.host(); if (t < 6) return SHOTS.wide((t - 3) / 3); if (t < 10) return SHOTS.host();
+    if (t < 11.3) return SHOTS.c0(); if (t < 12.6) return SHOTS.c1(); if (t < 14) return SHOTS.c2();
+    if (t < 17) return SHOTS.wide(.9); return SHOTS.c0();
+  }
+  function pressure(i, t) {
+    const base = [0.88, 0.62, 0.42][i], climb = clamp((t - 6) / 8, 0, 1);
+    const v = t < 14 ? climb * base + Math.sin(t * 9 + i * 2) * .03 * climb : lerp(base, .12, clamp((t - 14) / 1.5, 0, 1));
+    return clamp(v, 0, 1);
+  }
+  const scoreShown = [-1, -1, -1];
+  function update(t) {
+    t = ((t % LOOP) + LOOP) % LOOP;
+    cast.forEach((c, i) => {
+      let by = Math.sin(t * 2.2 + i) * .02, bx = 0, rz = Math.sin(t * 1.3 + i) * .015;
+      if (i === 1 && t > 17) by += Math.abs(Math.sin(t * 8)) * .14;
+      if (i === 2 && t > 8 && t < 14) bx += Math.sin(t * 40) * .008 * clamp((t - 8) / 4, 0, 1);
+      if (i === 2 && t > 14 && t < 17) rz += Math.sin((t - 14) * 6) * .04;
+      c.g.position.set(bx, by, 0); c.g.rotation.z = rz;
+      const blink = ((t + i * .9) % 3.4) < .13 ? .12 : 1;
+      c.eyes.forEach(e => e.parts.forEach(p => { if (p.userData.sy === undefined) p.userData.sy = p.scale.y; p.scale.y = p.userData.sy * blink; }));
+      c.beads.forEach((b, j) => { const f = ((t * .7 + j * .27) % 1); b.m.position.y = b.y0 - f * .22; b.m.visible = f < .9 && t > 6; });
+    });
+    for (let i = 0; i < 3; i++) {
+      meters[i].userData.needle.rotation.z = lerp(Math.PI / 2, -Math.PI / 2, pressure(i, t));
+      const L = locks[i], u = L.userData, t0 = 14.2 + i * .3, res = clamp((t - t0) / .5, 0, 1), cx = cast[i + 1].x + .78, hy = cast[i + 1].headTop + .5;
+      L.position.set(cx, hy, 0); u.sh.rotation.z = 0; u.sh.position.y = .2; u.body.material = toonMat('#ff3b3b');
+      if (t >= t0 && correct[i]) { u.body.material = toonMat('#2ecc71'); u.sh.rotation.z = -res * 1.2; u.sh.position.y = .2 + res * .08; L.position.y = hy + Math.sin(t * 5) * .03; }
+      else if (t >= t0) { L.position.x = cx + Math.sin((t - t0) * 50) * .05 * (1 - res); }
+      const sc = (t >= 14.5 && correct[i]) ? 1 : 0;
+      if (scoreShown[i] !== sc) { scoreShown[i] = sc; setPlane(cast[i + 1].plaque, cast[i + 1].name + '  ' + sc); }
+    }
+    timer.userData.set(t < 6 ? .999 : 1 - clamp((t - 6) / 8, 0, .999));
+  }
+  function placeCamera(s) {
+    camera.position.set(s.p[0], s.p[1], s.p[2]); camera.lookAt(s.t[0], s.t[1], s.t[2]);
+    camera.fov = s.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    for (const m of meters) m.quaternion.copy(camera.quaternion);
+    timer.quaternion.copy(camera.quaternion);
+    U.uLight.value.copy(new THREE.Vector3(-0.35, 0.5, 0.85).normalize()).transformDirection(camera.matrixWorldInverse);
+  }
+  function renderAt(t) { update(t); placeCamera(shotAt(t)); renderer.render(scene, camera); }
+
+  // ---------- sizing: always a 9:16 frame ----------
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    let w = 1080, h = 1920;
+    if (!CAP) { const ww = window.innerWidth, wh = window.innerHeight; h = Math.min(wh - 4, ww * 16 / 9 - 4); w = h * 9 / 16; }
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    renderer.setPixelRatio(CAP ? 1 : DPR);
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    // keep the full cast in frame on narrow screens
-    camera.fov = w / h < 1.2 ? 30 * (1.2 / (w / h)) ** 0.85 : 30;
-    camera.fov = Math.min(camera.fov, 70);
-    camera.updateProjectionMatrix();
-    U.uRes.value.set(w * DPR, h * DPR);
+    camera.aspect = 9 / 16; camera.updateProjectionMatrix();
+    const k = CAP ? 1 : (h * DPR) / 1920;
+    U.uRes.value.set(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
+    U.uThick.value = 4 * (CAP ? 1 : Math.max(.5, k * 1.8));
+    U.uPeriod.value = 7 * (CAP ? 1 : Math.max(.55, k * 1.5));
   }
   window.addEventListener('resize', resize); resize();
 
-  function frame() {
-    const k = 0.12;
-    for (const key of ['tx', 'ty', 'tz', 'r']) view[key] += (goal[key] - view[key]) * k;
-    if (spin && !drag) view.az += 0.006;
-    applyCam(); updateLight();
-    renderer.render(scene, camera);
-    requestAnimationFrame(frame);
-  }
-  frame();
+  // ---------- controls ----------
+  let playing = true, clockT = 0, last = performance.now();
+  const bPlay = document.getElementById('bPlay');
+  bPlay.addEventListener('click', () => { playing = !playing; bPlay.classList.toggle('on', playing); bPlay.textContent = playing ? 'Playing' : 'Paused'; });
+  document.getElementById('bRestart').addEventListener('click', () => { clockT = 0; });
+  document.querySelectorAll('#ui button[data-cam]').forEach(b => b.addEventListener('click', () => {
+    camMode = b.dataset.cam; document.querySelectorAll('#ui button[data-cam]').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  const tog = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { b.classList.toggle('on'); fn(b.classList.contains('on')); }); };
+  tog('tHatch', on => U.uHatch.value = on ? 1 : 0);
+  tog('tLine', on => U.uLine.value = on ? 1 : 0);
+
+  window.__frame = t => { renderAt(t); return canvas.toDataURL('image/png'); };   // used for FFmpeg frame capture
+  window.__setCam = m => { camMode = m; };
   window.__ready = true;
+  const hv = (location.hash || '').replace('#', '').replace('cap', '');
+  if (hv && SHOTS[hv]) camMode = hv;
+  const t0 = parseFloat(new URLSearchParams(location.search).get('t'));
+  if (CAP) { renderAt(isNaN(t0) ? 0 : t0); return; }
+  if (!isNaN(t0)) { clockT = t0; playing = false; bPlay.classList.remove('on'); bPlay.textContent = 'Paused'; }
+  const timeEl = document.getElementById('time');
+  (function loop(now) {
+    if (playing) clockT += (now - last) / 1000;
+    last = now;
+    renderAt(clockT);
+    timeEl.textContent = (((clockT % LOOP) + LOOP) % LOOP).toFixed(1) + ' s / ' + LOOP;
+    requestAnimationFrame(loop);
+  })(performance.now());
 })();
 </script>
 </body>
