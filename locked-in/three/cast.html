@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOCKED IN cast (three.js)</title>
+<style>
+  body{margin:0;background:#0b0a10;overflow:hidden;font-family:system-ui,sans-serif;color:#fff}
+  #ui{position:fixed;left:0;right:0;bottom:0;padding:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:linear-gradient(transparent,#000c)}
+  #ui button{background:#2a2438;color:#fff;border:1px solid #4b3f66;border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer}
+  #ui button.on{background:#7b2fbf;border-color:#b47cff}
+  #ui .sep{width:100%;height:0}
+</style></head>
+<body><div id="ui"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* LOCKED IN cast, three.js version: every character is generated from code at load time.
+   One sculpted head mesh per character (eye and mouth openings, hinged jaw) with one morph target per
+   expression, strand hair / brows / lashes / mustache as merged tube geometry (brows and mustache morph too),
+   eyes that look around, a waist-up body with clothes that hug the torso, arms, hands and a podium.
+   Built in Z-up coordinates (same math as the Blender builder) inside a group rotated to three's Y-up. */
+const T = THREE;
+const lin = h => new T.Color(h).convertSRGBToLinear();
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const gx = (u, c, sx, sy, sz) => Math.exp(-(((u.x - c[0]) / sx) ** 2 + ((u.y - c[1]) / sy) ** 2 + ((u.z - c[2]) / sz) ** 2));
+const faceDir = (x, z) => V(x, -Math.sqrt(Math.max(.02, 1 - x * x - z * z)), z).normalize();
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ------------------------------------------------------------ cast & expressions
+const DEFAULT = {H:.5, WIDE:.66, TALL:1.04, EYE_A:.26, EYE_UP:.085, NOSE_TIP_Z:-.3, MW:.17, jowl:0, nose:.11, chin:.05, lipsize:.09, jaw:.12,
+  cheek:.02, bagd:.015, skin:'#f0bf98', lip:'#d98b86', iris:'#7a5a32', bags:.12, stubble:.25, brow:'#2a1d16', brow_t:1, arch:.3,
+  glasses:'round', frame:'#1a1a1a', stache:true, hair:'#2a1f1a', hair2:'#4a3628', hair_style:'slick', hairline:.5, neck:0, neckw:1,
+  jacket:'#4f2363', lapel:'#2a1233', shirt:'#f2efe8', neckwear:'bow', tie:'#151515', earrings:false, body:1, podium:'#7b2fbf', label:'MAX'};
+const CAST = {
+  MAX: {},
+  BIGRON: {H:.56, WIDE:.78, TALL:.98, EYE_A:.24, EYE_UP:.07, jowl:.04, nose:.14, chin:.07, jaw:.3, cheek:.05, bagd:.02, skin:'#eeac8c', lip:'#cf7f7c',
+    iris:'#4f8a4a', bags:.2, stubble:.3, brow:'#8e8e96', brow_t:1.35, arch:.1, glasses:null, stache:false, hair:'#a9a9b2', hair2:'#d0d0d8',
+    hairline:.68, jacket:'#1b2a49', lapel:'#16223c', shirt:'#f4f4ee', neckwear:'tie', tie:'#b3202f', body:1.3, neckw:1.15, podium:'#d62839', label:'BIG RON'},
+  DALE: {H:.48, WIDE:.6, TALL:1.16, EYE_A:.26, EYE_UP:.09, NOSE_TIP_Z:-.33, nose:.12, chin:.05, jaw:.1, bagd:.01, skin:'#f6cfb0', lip:'#dc9690',
+    iris:'#4f8fc8', bags:.1, stubble:0, brow:'#5a4632', brow_t:.85, arch:.45, glasses:'rect', frame:'#5a3a1e', stache:false, hair:'#5a4632',
+    hair2:'#7a6248', hairline:.42, neck:.06, neckw:.85, jacket:'#b8862a', lapel:'#a07420', shirt:'#fbfbf5', neckwear:'tie', tie:'#1f6f78',
+    body:.85, podium:'#f2c230', label:'DALE'},
+  PRIYA: {H:.48, WIDE:.64, TALL:1.0, EYE_A:.27, EYE_UP:.095, nose:.09, chin:.04, lipsize:.1, jaw:.05, jowl:0, bagd:0, skin:'#b8774e',
+    lip:'#a85258', iris:'#4a2e16', bags:.05, stubble:0, brow:'#16100e', brow_t:1.15, arch:.55, glasses:null, stache:false, hair:'#120d0b',
+    hair2:'#2a201c', hair_style:'bun', hairline:.55, jacket:'#1b1b24', lapel:'#1b1b24', shirt:'#1f9fa8', neckwear:'none', earrings:true,
+    body:.9, neckw:.85, podium:'#1f9fa8', label:'PRIYA'},
+};
+const NEUTRAL = {smile:0, frown:0, open:0, wide:0, blink:0, squint:0, raise:0, worry:0, angry:0, look:[0, 0], sweat:0};
+const EXPR = {
+  happy:   {smile:1, open:.38, squint:.4, raise:.3},
+  panic:   {frown:.35, open:.6, wide:.9, worry:1, raise:.35, sweat:7},
+  angry:   {frown:.5, angry:1, squint:.45, open:.1, look:[0, -.1]},
+  smug:    {smile:.45, squint:.3, raise:-.1, angry:.25, look:[.25, 0]},
+  worried: {frown:.25, worry:.8, wide:.3, look:[-.3, .1], sweat:3},
+  blink:   {blink:1},
+};
+const MORPHS = Object.keys(EXPR);
+
+// ------------------------------------------------------------ the face maths (same as the Blender builder)
+function ctx(P, E) {
+  const H = P.H, WIDE = P.WIDE, TALL = P.TALL, DEEP = .92, HC = V(0, 0, 1.6);
+  const EYE_X = .34, EYE_Z = .06, NOSE = P.NOSE_TIP_Z, MOUTH = -.56, CHIN = -.84, MW = P.MW, EA = P.EYE_A;
+  const EU = P.EYE_UP * (1 + 1.2 * E.wide) * (1 - E.blink), EL = .058 * (1 - .45 * E.squint) * (1 - .6 * E.blink) * (1 + .4 * E.wide);
+  const smp = Math.max(0, E.smile);
+  const zc = x => MOUTH + (.085 * E.smile - .05 * E.frown) * Math.min(1, (x / MW) ** 2);
+  const mouthHH = x => (.011 + .012 * smp * E.open) * Math.sqrt(clamp(1 - (x / MW) ** 2)) + .0015;
+  function disp(u) {
+    let d = 0;
+    for (const s of [-1, 1]) {
+      const ex = s * EYE_X;
+      d -= .10 * gx(u, [ex, -.92, EYE_Z], .2, .5, .14);
+      d += .06 * gx(u, [ex, -.92, EYE_Z + .09], .2, .5, .05);
+      d += .05 * gx(u, [s * (EYE_X - .02), -.92, EYE_Z + .27 + .04 * E.raise], .2, .5, .07);
+      d += P.bagd * gx(u, [ex + s * .01, -.92, EYE_Z - .1], .17, .5, .045);
+      d += P.bagd * .6 * gx(u, [ex + s * .02, -.9, EYE_Z - .19], .19, .5, .05);
+      d += (.02 + P.cheek) * gx(u, [s * .58, -.76, -.08], .18, .5, .16);
+      d += .05 * smp * gx(u, [s * .4, -.85, -.27], .14, .5, .12);
+      d -= .03 * gx(u, [s * .5, -.78, -.4], .18, .5, .2);
+      d += .045 * gx(u, [s * .12, -.97, NOSE - .02], .06, .5, .06);
+      d -= (.025 + .03 * smp) * gx(u, [s * (.2 + .04 * smp), -.95, MOUTH + .1], .05, .5, .2);
+      d += P.jowl * gx(u, [s * .3, -.88, CHIN + .2], .15, .5, .15);
+      d += .2 * gx(u, [s * .99, .02, -.06], .1, .07, .14);
+      d += .06 * gx(u, [s * .99, .09, -.02], .1, .03, .15);
+      d -= .05 * gx(u, [s * .99, 0, -.02], .05, .12, .14);
+      d += .03 * gx(u, [s * .66, -.5, -.66], .16, .5, .12);
+    }
+    d += P.nose * .3 * gx(u, [0, -1, (EYE_Z + .15 + NOSE) / 2], .06, .5, .26);
+    d += P.nose * gx(u, [0, -1, NOSE], .08, .5, .075);
+    d -= .03 * gx(u, [0, -.98, EYE_Z + .2], .05, .5, .05);
+    d -= .025 * E.angry * gx(u, [0, -.98, EYE_Z + .16], .09, .5, .06);
+    d += .035 * gx(u, [0, -.98, MOUTH + .055], .2, .5, .045);
+    d += P.lipsize * gx(u, [0, -.97, MOUTH - .055], .2, .5, .05);
+    d -= .03 * gx(u, [0, -.96, MOUTH - .14], .18, .5, .035);
+    d += P.chin * gx(u, [0, -.85, CHIN], .42, .5, .12);
+    return d;
+  }
+  const JAW_DZ = E.open * .14 * H * TALL;
+  function jawW(u) {
+    if (u.y > -.1 || u.z >= zc(u.x)) return 0;
+    const wx = clamp(1 - (Math.abs(u.x) / .62) ** 2), lipf = clamp(1 - (u.x / MW) ** 2) ** .6, k = clamp((zc(u.x) - u.z) / .14);
+    return wx * (lipf * (1 - k) + k) * clamp((-u.y - .1) / .3);
+  }
+  function headPoint(u, out = 0) {
+    const p = u.clone().multiplyScalar(1 + disp(u) + out);
+    const t = clamp((-.3 - u.z) / .6), jaw = (1 + P.jaw * t * t) * (1 + .06 * clamp((u.z + .05) / .5));
+    const z = p.z < .25 ? p.z : .25 + (p.z - .25) * .72;
+    const w = V(p.x * H * WIDE * jaw, p.y * H * DEEP, z * H * TALL);
+    const j = jawW(u); if (j) { w.z -= JAW_DZ * j; w.y += .2 * JAW_DZ * j; }
+    return w.add(HC);
+  }
+  function eyeEdge(s, f, upper) { const t = 1 - f * f; return [s * (EYE_X + EA * f), EYE_Z - .02 * f + (upper ? EU * t ** .7 : -EL * t)]; }
+  function inEye(u, s) {
+    if (u.y > -.3) return false; const dx = (u.x - s * EYE_X) / EA; if (Math.abs(dx) >= 1) return false;
+    const t = 1 - dx * dx, dz = u.z - EYE_Z + .02 * dx; return -EL * t < dz && dz < EU * t ** .7;
+  }
+  const inMouth = u => u.y < -.5 && Math.abs(u.x) < MW && Math.abs(u.z - zc(u.x)) < mouthHH(u.x);
+  return {P, E, H, WIDE, TALL, HC, EYE_X, EYE_Z, NOSE, MOUTH, CHIN, MW, EA, zc, mouthHH, headPoint, eyeEdge, inEye, inMouth, JAW_DZ, smp};
+}
+
+// ------------------------------------------------------------ geometry helpers
+const _mats = {};
+function mat(hex, o = {}) {
+  const key = hex + JSON.stringify(o); if (_mats[key]) return _mats[key];
+  const m = new T.MeshPhysicalMaterial({color: lin(hex), roughness: o.rough ?? .5, metalness: o.metal ?? 0, clearcoat: o.coat ?? 0, clearcoatRoughness: .15,
+    vertexColors: !!o.vc, morphTargets: !!o.morph, morphNormals: !!o.morph, side: o.side ?? T.FrontSide, transparent: !!o.opacity, opacity: o.opacity ?? 1});
+  if (o.sheen) m.sheen = lin(o.sheen);
+  if (o.emit) { m.emissive = lin(hex); m.emissiveIntensity = o.emit; }
+  return _mats[key] = m;
+}
+function blob(parent, loc, s, m, opt = {}) {
+  const g = new T.SphereGeometry(1, opt.seg || 40, opt.ring || 28);
+  const p = g.attributes.position, v = V(0, 0, 0);
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (opt.fn) opt.fn(v); p.setXYZ(i, v.x * s[0], v.y * s[1], v.z * s[2]); }
+  g.computeVertexNormals();
+  const o = new T.Mesh(g, m); o.position.copy(loc); if (opt.q) o.quaternion.copy(opt.q); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
+}
+function box(parent, loc, size, m) {
+  const o = new T.Mesh(new T.BoxGeometry(size[0], size[1], size[2]), m); o.position.copy(loc); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
+}
+// Many tapered tubes merged into one geometry. spline = [{p, r}] or [Vector3]. Fixed topology, so it can carry morph targets.
+function tubePositions(splines, r0, seg = 6, radial = 5, taper = 1, closed = false) {
+  const pos = [], idx = [], up = V(0, 0, 1), side = V(1, 0, 0);
+  for (const sp of splines) {
+    const pts = sp.map(q => q.p || q), rs = sp.map(q => q.r ?? r0);
+    const c = new T.CatmullRomCurve3(pts, closed), base = pos.length / 3, n = closed ? seg * pts.length : seg;
+    for (let j = 0; j <= n; j++) {
+      const t = j / n, p = c.getPoint(t), tan = c.getTangent(t);
+      const f = t * (rs.length - 1), k = Math.min(rs.length - 2, Math.floor(f)), r = (rs[k] + (rs[k + 1] - rs[k]) * (f - k)) * (1 - (1 - taper) * t);
+      const nn = new T.Vector3().crossVectors(tan, Math.abs(tan.z) > .9 ? side : up).normalize(), bb = new T.Vector3().crossVectors(tan, nn);
+      for (let a = 0; a < radial; a++) { const th = a / radial * Math.PI * 2; pos.push(p.x + (nn.x * Math.cos(th) + bb.x * Math.sin(th)) * r, p.y + (nn.y * Math.cos(th) + bb.y * Math.sin(th)) * r, p.z + (nn.z * Math.cos(th) + bb.z * Math.sin(th)) * r); }
+      if (j) for (let a = 0; a < radial; a++) { const a2 = (a + 1) % radial, i0 = base + (j - 1) * radial; idx.push(i0 + a, i0 + radial + a, i0 + a2, i0 + a2, i0 + radial + a, i0 + radial + a2); }
+    }
+  }
+  return {pos, idx};
+}
+function tubes(parent, splines, r, m, o = {}) {
+  const {pos, idx} = tubePositions(splines, r, o.seg, o.radial, o.taper, o.closed);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const mesh = new T.Mesh(g, m); mesh.castShadow = true; parent.add(mesh); return mesh;
+}
+function addMorphs(geo, list) {           // list: array of flat position arrays, one per MORPHS entry
+  geo.morphAttributes.position = []; geo.morphAttributes.normal = [];
+  for (const arr of list) {
+    const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(arr, 3)); g2.setIndex(geo.index); g2.computeVertexNormals();
+    geo.morphAttributes.position.push(g2.attributes.position); geo.morphAttributes.normal.push(g2.attributes.normal);
+  }
+}
+const lookQ = d => new T.Quaternion().setFromUnitVectors(V(0, -1, 0), d.clone().normalize());
+
+// ------------------------------------------------------------ the builder
+function build(name, at) {
+  const P = {...DEFAULT, ...CAST[name]}, root = new T.Group(); root.position.set(at, 0, 0);
+  const C0 = ctx(P, NEUTRAL), Cs = MORPHS.map(k => ctx(P, {...NEUTRAL, ...EXPR[k]}));
+  const rig = {name, P, morphMeshes: [], eyes: [], jaw: null, sweat: [], C0, Cs};
+  const lipr = [0, 1, 2].map(i => lin(P.lip).toArray()[i] / lin(P.skin).toArray()[i]);
+
+  // ---- head: sphere with eye and mouth openings cut at the neutral pose; every expression re-snaps the cut edges ----
+  const sg = new T.SphereGeometry(1, 240, 200), sp = sg.attributes.position, n = sp.count;
+  const dirs = [], removed = new Uint8Array(n), bnd = new Uint8Array(n), upper = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const y3 = V(0, 0, 0).fromBufferAttribute(sp, i), u = V(y3.x, -y3.z, y3.y).normalize();   // three's sphere is Y-up: make it Z-up
+    dirs.push(u); removed[i] = (C0.inEye(u, -1) || C0.inEye(u, 1) || C0.inMouth(u)) ? 1 : 0;
+  }
+  const oldIdx = sg.index.array, idx = [];
+  for (let t = 0; t < oldIdx.length; t += 3) {
+    const a = oldIdx[t], b = oldIdx[t + 1], c = oldIdx[t + 2];
+    if (removed[a] || removed[b] || removed[c]) { for (const q of [a, b, c]) if (!removed[q]) bnd[q] = 1; }
+    else idx.push(a, b, c);                                    // the axis swap is a proper rotation: winding stays outward
+  }
+  for (let i = 0; i < n; i++) if (bnd[i]) {
+    const u = dirs[i]; upper[i] = u.z < (C0.EYE_Z + C0.MOUTH) / 2 ? (u.z > C0.zc(u.x) ? 1 : 0) : (u.z > C0.EYE_Z - .02 * clamp((u.x - Math.sign(u.x) * C0.EYE_X) / (Math.sign(u.x) * C0.EA), -1, 1) ? 1 : 0);
+  }
+  function headPositions(C) {
+    const out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      let u = dirs[i];
+      if (bnd[i]) {
+        if (u.z < (C0.EYE_Z + C0.MOUTH) / 2) { const x = clamp(u.x, -C.MW, C.MW); u = faceDir(x, C.zc(x) + (upper[i] ? C.mouthHH(x) : -C.mouthHH(x))); }
+        else { const s = u.x > 0 ? 1 : -1, f = clamp((u.x - s * C.EYE_X) / (s * C.EA), -1, 1), e = C.eyeEdge(s, f, upper[i]); u = faceDir(e[0], e[1]); }
+      }
+      const p = C.headPoint(u); out[i * 3] = p.x; out[i * 3 + 1] = p.y; out[i * 3 + 2] = p.z;
+    }
+    return out;
+  }
+  const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.BufferAttribute(headPositions(C0), 3)); hg.setIndex(idx);
+  const col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {                                 // skin tone: flush, under-eye shadow, stubble, lips
+    const u = dirs[i], c = [1, 1, 1], mul = (f, w) => { for (let k = 0; k < 3; k++) c[k] *= 1 - w * (1 - f[k]); };
+    let red = .5 * gx(u, [0, -1, C0.NOSE], .1, .5, .09); for (const s of [-1, 1]) red += .45 * gx(u, [s * .45, -.85, -.15], .18, .5, .14) + .5 * gx(u, [s * .99, .1, -.06], .12, .2, .22);
+    mul([1, .86, .84], clamp(red));
+    for (const s of [-1, 1]) { mul([.78, .7, .72], P.bags * gx(u, [s * (C0.EYE_X + .02), -.92, C0.EYE_Z - .1], .21, .5, .07)); mul([.86, .8, .8], .6 * gx(u, [s * C0.EYE_X, -.92, C0.EYE_Z + .1], .2, .5, .04)); }
+    let beard = gx(u, [0, -.9, C0.CHIN + .05], .45, .6, .22) + gx(u, [0, -.98, C0.MOUTH + .07], .22, .5, .04); for (const s of [-1, 1]) beard += gx(u, [s * .6, -.6, -.55], .25, .5, .2);
+    mul([.72, .74, .8], P.stubble * clamp(beard) * (u.z < C0.NOSE - .06 ? 1 : 0));
+    const zc = C0.zc(u.x), top = (u.z - zc) / .045, bot = (zc - u.z) / .075, ex = (u.x / (C0.MW * 1.08)) ** 2, bow = .25 * Math.exp(-((u.x / .05) ** 2));
+    let lm = 0; if (u.y < -.5 && ex < 1) lm = u.z >= zc ? clamp((1 - ex - top - bow * (top > .5)) / .15) : clamp((1 - ex - bot * bot) / .15);
+    for (let k = 0; k < 3; k++) col[i * 3 + k] = c[k] * (1 - lm) + lipr[k] * lm;
+  }
+  hg.setAttribute('color', new T.BufferAttribute(col, 3));
+  hg.computeVertexNormals(); addMorphs(hg, Cs.map(headPositions));
+  const head = new T.Mesh(hg, mat(P.skin, {rough: .5, vc: true, morph: true, sheen: '#5a2a1c'})); head.castShadow = head.receiveShadow = true; root.add(head);
+  rig.morphMeshes.push(head);
+
+  // ---- mouth interior: cavity, teeth (lower teeth and tongue ride the jaw) ----
+  blob(root, C0.headPoint(faceDir(0, C0.MOUTH), -.4).add(V(0, .03, -.03)), [P.H * P.WIDE * .24, P.H * .12, P.H * .14], mat('#8a3038', {rough: .6}));
+  const tooth = mat('#f1ece0', {rough: .25, coat: .5}), bend = v => { v.y += .35 * v.x * v.x; };
+  blob(root, C0.headPoint(faceDir(0, C0.zc(0) + .018), -.085).add(V(0, .02, 0)), [P.H * P.WIDE * .2, P.H * .06, P.H * .035], tooth, {fn: bend});
+  const jaw = new T.Group(); root.add(jaw); rig.jaw = jaw;
+  const lt = C0.headPoint(faceDir(0, C0.zc(0) - .02), -.17);
+  blob(jaw, lt.clone().add(V(0, .01, 0)), [P.H * P.WIDE * .17, P.H * .065, P.H * .03], tooth, {fn: bend});
+  blob(jaw, lt.clone().add(V(0, .05, -.01)), [P.H * P.WIDE * .15, P.H * .12, P.H * .04], mat('#b2454d', {rough: .35}));
+
+  // ---- eyes: each eye is a group pivoting on the eyeball centre, so it can look around ----
+  for (const s of [-1, 1]) {
+    const rim = C0.headPoint(faceDir(s * C0.EYE_X, C0.EYE_Z)), r = P.H * P.WIDE * C0.EA * 1.25, c = rim.clone().add(V(0, r * .8, 0));
+    const g = new T.Group(); g.position.copy(c); root.add(g); rig.eyes.push(g);
+    blob(g, V(0, 0, 0), [r, r, r], mat('#efe9e1', {rough: .2, coat: 1}), {seg: 48, ring: 32});
+    const d = V(-s * .04, -1, -.08).normalize(), q = lookQ(d);
+    blob(g, d.clone().multiplyScalar(r * .93), [r * .6, r * .06, r * .6], mat(P.iris, {rough: .3, coat: 1, emit: .15}), {q});
+    blob(g, d.clone().multiplyScalar(r * .925), [r * .66, r * .055, r * .66], mat('#1c140e', {rough: .4}), {q});
+    blob(g, d.clone().multiplyScalar(r * .955), [r * .26, r * .03, r * .26], mat('#050404', {rough: .3}), {q});
+    blob(g, d.clone().multiplyScalar(r * 1.02).add(V(-r * .2, 0, r * .22)), [r * .09, r * .02, r * .09], mat('#ffffff', {emit: 4}), {q});
+    blob(g, d.clone().multiplyScalar(r * 1.02).add(V(r * .18, 0, -r * .2)), [r * .04, r * .02, r * .04], mat('#ffffff', {emit: 2}), {q});
+    blob(root, C0.headPoint(faceDir(s * .06, C0.NOSE - .07), -.02), [P.H * .028, P.H * .026, P.H * .009], mat('#3a1a14', {rough: .8}));
+    if (P.glasses) {
+      const gl = C0.headPoint(faceDir(s * C0.EYE_X, C0.EYE_Z - .02), .15), Rg = P.H * P.WIDE * .32, fm = mat(P.frame, {rough: .3, metal: P.glasses === 'round' ? .7 : 0, coat: .5});
+      const ring = [];
+      for (let i = 0; i < 40; i++) {
+        const a = i / 40 * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a);
+        ring.push(P.glasses === 'round' ? gl.clone().add(V(Rg * cx, 0, Rg * cz)) : gl.clone().add(V(Rg * 1.15 * Math.sign(cx) * Math.abs(cx) ** .35, 0, Rg * .78 * Math.sign(cz) * Math.abs(cz) ** .35)));
+      }
+      tubes(root, [ring], P.glasses === 'round' ? .0045 : .008, fm, {closed: true, seg: 2, radial: 6});
+      const lens = blob(root, gl.clone().add(V(0, .002, 0)), [Rg * (P.glasses === 'rect' ? 1.1 : .98), .002, Rg * (P.glasses === 'rect' ? .75 : .98)], mat('#dfefff', {rough: 0, coat: 1, opacity: .12}));
+      lens.castShadow = false;
+      const ex = Rg * (P.glasses === 'rect' ? 1.15 : 1);
+      tubes(root, [[gl.clone().add(V(s * ex, 0, .01)), C0.headPoint(faceDir(s * .9, C0.EYE_Z + .02), .04), C0.headPoint(V(s * .97, .12, .02).normalize(), .04)]], .004, fm);
+    }
+  }
+  if (P.glasses) tubes(root, [[C0.headPoint(faceDir(-.14, C0.EYE_Z + .02), .14), C0.headPoint(faceDir(0, C0.EYE_Z + .07), .12), C0.headPoint(faceDir(.14, C0.EYE_Z + .02), .14)]], .004, mat(P.frame, {rough: .3, metal: P.glasses === 'round' ? .7 : 0, coat: .5}));
+
+  // ---- strands that change with the expression: brows, lashes, mustache (one morph target per expression) ----
+  function faceHair(C) {
+    const R = rng(7 + P.label.length), brows = [], lashes = [], stache = [];
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 130; i++) {
+        const f = R() * 2 - 1, wi = (1 - f) / 2, wo = (1 + f) / 2, E = C.E;
+        const x = s * (C.EYE_X + .03 + .17 * f - .025 * E.angry * wi);
+        let z = C.EYE_Z + .17 + P.arch * .06 * (1 - f * f) + .05 * E.raise + .07 * E.worry * wi - .07 * E.angry * wi + .015 * E.angry * wo;
+        z += (R() * 2 - 1) * .02 * P.brow_t * (1 - .5 * wo);
+        const ang = (25 + 40 * wi) * Math.PI / 180, L = .03 + R() * .02, dx = s * Math.cos(ang) * L, dz = Math.sin(ang) * L * (wi > .3 ? 1 : .4);
+        brows.push([C.headPoint(faceDir(x, z), .012), C.headPoint(faceDir(x + dx * .5, z + dz * .5), .02), C.headPoint(faceDir(x + dx, z + dz * .6), .016)]);
+      }
+      lashes.push(C.eyeEdge ? [-1, -.6, -.2, .2, .6, .95].map(f => { const e = C.eyeEdge(s, f, true); return C.headPoint(faceDir(e[0], e[1]), .004); }) : []);
+      for (let i = 0; i < 26; i++) {
+        const f = -.85 + 1.75 * i / 25, e = C.eyeEdge(s, f, true), b = C.headPoint(faceDir(e[0], e[1]), .004), o = V(s * .25 * f, -1, .5).normalize();
+        lashes.push([b, b.clone().addScaledVector(o, .012), b.clone().addScaledVector(o, .02).add(V(0, 0, .006))]);
+      }
+    }
+    if (P.stache) for (let i = 0; i < 620; i++) {
+      const s = R() < .5 ? -1 : 1, t = R(), x = s * (.01 + .3 * t), E = C.E;
+      const z = C.MOUTH + .025 * E.smile * t + .035 + .055 * (1 - t ** 1.5) * (.4 + .6 * R()), drop = .035 + .05 * t, j = (R() * 2 - 1) * .012;
+      stache.push([C.headPoint(faceDir(x, z), .02), C.headPoint(faceDir(x + s * .03 + j, z - drop * .5), .03 + R() * .01), C.headPoint(faceDir(x + s * .045 + 2 * j, z - drop * (.8 + .3 * R())), .022)]);
+    }
+    return {brows, lashes, stache};
+  }
+  const fh0 = faceHair(C0), fhs = Cs.map(faceHair);
+  const strandSets = [['brows', .0028 * P.brow_t, P.brow, {seg: 3, radial: 4, taper: .4}], ['lashes', .0016, '#120c0a', {seg: 4, radial: 4, taper: .5}], ['stache', .0019, P.hair, {seg: 3, radial: 4, taper: .3}]];
+  for (const [k, r, hex, o] of strandSets) {
+    if (!fh0[k].length) continue;
+    const m = tubes(root, fh0[k], r, mat(hex, {rough: .5, morph: true}), o);
+    addMorphs(m.geometry, fhs.map(f => tubePositions(f[k], r, o.seg, o.radial, o.taper).pos)); rig.morphMeshes.push(m);
+  }
+
+  // ---- hair: shell with volume plus swept strands ----
+  const hl = P.hairline, hairline = u => u.y < 0 ? hl - (hl - .05) * Math.min(1, Math.abs(u.x) / .9) ** 2 : -.15;
+  const vol = u => .03 + .05 * clamp(u.z) ** 2;
+  const hsg = new T.SphereGeometry(1, 200, 150), hp = hsg.attributes.position, hn = hp.count, hdir = [], keep = new Uint8Array(hn);
+  for (let i = 0; i < hn; i++) {
+    const y3 = V(0, 0, 0).fromBufferAttribute(hp, i), u = V(y3.x, -y3.z, y3.y).normalize(); hdir.push(u);
+    keep[i] = !(u.z < hairline(u) || (Math.abs(u.x) > .9 && u.y > -.35 && u.y < .3 && u.z < .3)) ? 1 : 0;
+    const p = C0.headPoint(u, vol(u)); hp.setXYZ(i, p.x, p.y, p.z);
+  }
+  const hidx = [], ho = hsg.index.array; for (let t = 0; t < ho.length; t += 3) if (keep[ho[t]] && keep[ho[t + 1]] && keep[ho[t + 2]]) hidx.push(ho[t], ho[t + 1], ho[t + 2]);
+  hsg.setIndex(hidx); hsg.computeVertexNormals();
+  const hairMesh = new T.Mesh(hsg, mat(P.hair, {rough: .4, coat: .2, sheen: P.hair2})); hairMesh.castShadow = true; root.add(hairMesh);
+  const R = rng(99 + P.label.length), su = (phi, el) => V(Math.cos(el) * Math.sin(phi), -Math.cos(el) * Math.cos(phi), Math.sin(el)), hs = [];
+  for (let i = 0; i < 900; i++) {
+    let path;
+    if (P.hair_style === 'bun') { const phi = R() * 2.8 - 1.4, el0 = R() * 1.3 - .1; path = [0, 1, 2, 3, 4].map(k => [phi * (1 - .6 * k / 4), el0 + (1.45 - el0) * k / 4]); }
+    else { const side = R() < .78 ? 1 : -1, phi0 = -.42 + side * R() * .06, el0 = .25 + R() * 1.1, L = (.5 + R() * .8) * (side > 0 ? 1.2 : .6); path = [0, 1, 2, 3, 4].map(k => [phi0 + side * L * k / 4, el0 - .18 * L * (k / 4) ** 1.6]); }
+    const pts = [];
+    for (const [phi, el] of path) { const u = su(phi, el); if (u.z < hairline(u) + .01) break; pts.push(C0.headPoint(u, vol(u) + .004 + .006 * R())); }
+    if (pts.length >= 3) hs.push(pts);
+  }
+  tubes(root, hs, .003, mat(P.hair2, {rough: .35, coat: .2}), {seg: 4, radial: 4, taper: .5});
+  if (P.hair_style === 'bun') {
+    const bc = C0.headPoint(V(0, .3, .95).normalize(), .14), hm = mat(P.hair, {rough: .4, coat: .2, sheen: P.hair2});
+    blob(root, bc, [P.H * .25, P.H * .23, P.H * .19], hm);
+    const wraps = []; for (let k = 0; k < 9; k++) { const w = []; for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8; w.push(bc.clone().add(V(P.H * .255 * Math.cos(a + k * .3), P.H * .235 * Math.sin(a + k * .3), P.H * (.12 * Math.sin(a * 2 + k) - .02)))); } wraps.push(w); }
+    tubes(root, wraps, .003, mat(P.hair2, {rough: .35, coat: .2}), {closed: true, seg: 2, radial: 4});
+  }
+  if (P.earrings) for (const s of [-1, 1]) {
+    const e = C0.headPoint(V(s * .97, -.02, -.33).normalize(), .04), ring = [];
+    for (let j = 0; j < 16; j++) { const a = j * Math.PI / 8; ring.push(e.clone().add(V(0, P.H * .05 * Math.cos(a), -P.H * .05 - P.H * .05 * Math.sin(a)))); }
+    tubes(root, [ring], .0035, mat('#e0b040', {rough: .2, metal: 1}), {closed: true, seg: 2, radial: 6});
+  }
+  // sweat drops (shown for nervous expressions)
+  const drop = mat('#e8f6ff', {rough: 0, coat: 1, opacity: .55});
+  for (const [x, z, k] of [[-.18, .36, .5], [.12, .42, .45], [.36, .3, .4], [-.48, .15, .45], [.3, -.22, .5], [-.05, .3, .35], [.52, .05, .4]]) {
+    const d = blob(root, C0.headPoint(faceDir(x, z), .02), [P.H * .05 * k, P.H * .03 * k, P.H * .08 * k], drop, {fn: v => { if (v.z > 0) { const f = 1 - v.z * .85; v.x *= f; v.y *= f; } }});
+    d.visible = false; d.castShadow = false; rig.sweat.push(d);
+  }
+
+  // ---- body ----
+  const H = P.H, b = P.body, CH = C0.HC.z - H * P.TALL - P.neck;
+  const TC = V(0, .12, CH - 1.12), AX = .7 * b, AY = .3 * Math.sqrt(b), AZ = 1;
+  const rr = z => (1 - Math.min(1, Math.abs((z - TC.z) / AZ)) ** 6) ** (1 / 6);
+  const frontY = (x, z) => { const ax = AX * rr(z), ay = AY * rr(z); return TC.y - ay * Math.sqrt(clamp(1 - (x / Math.max(ax, 1e-3)) ** 2)); };
+  const skinM = mat(P.skin, {rough: .5, sheen: '#5a2a1c'});
+  blob(root, V(0, .05, CH - .02 + P.neck * .4), [H * .36 * P.neckw, H * .33 * P.neckw, .2 + P.neck * .6], skinM, {ring: 24, fn: v => { const r_ = Math.hypot(v.x, v.y), q = (1 - Math.min(1, Math.abs(v.z)) ** 8) ** (1 / 8); if (r_ > 1e-6) { v.x = v.x / r_ * q; v.y = v.y / r_ * q; } }});
+  blob(root, TC, [AX, AY, AZ], mat(P.jacket, {rough: .8}), {seg: 64, ring: 48, fn: v => { const r_ = Math.hypot(v.x, v.y), q = (1 - Math.min(1, Math.abs(v.z)) ** 6) ** (1 / 6); if (r_ > 1e-6) { v.x = v.x / r_ * q; v.y = v.y / r_ * q; } }});
+  function hug(corners, m, off = .006, bulge = 0, seg = [14, 18]) {
+    const g = new T.PlaneGeometry(1, 1, seg[0], seg[1]), p = g.attributes.position;
+    const [A, B, Cc, D] = corners.map(c => new T.Vector2(c[0], c[1]));
+    for (let i = 0; i < p.count; i++) {
+      const uu = p.getX(i) + .5, vv = p.getY(i) + .5, top = A.clone().lerp(B, uu), bot = D.clone().lerp(Cc, uu), q = top.lerp(bot, vv);
+      p.setXYZ(i, q.x, frontY(q.x, q.y) - off - bulge * Math.sin(Math.PI * uu) * Math.sin(Math.PI * vv), q.y);
+    }
+    g.computeVertexNormals(); const o = new T.Mesh(g, m); o.material.side = T.DoubleSide; o.castShadow = o.receiveShadow = true; root.add(o); return o;
+  }
+  const top = TC.z + AZ * .86, shirt = mat(P.shirt, {rough: .6, side: T.DoubleSide}), Vw = P.neckwear !== 'none' ? .1 : .14;
+  hug([[-Vw - .03, top + .05], [Vw + .03, top + .05], [.05, top - .75], [-.05, top - .75]], shirt, .004);
+  for (const s of [-1, 1]) {
+    hug([[s * .02, top + .1], [s * (Vw + .07), top + .13], [s * (Vw + .02), top - .03], [s * .04, top - .07]], shirt, .012, 0, [6, 6]);
+    hug([[s * (Vw + .03), top + .08], [s * (Vw + .22), top + .02], [s * .2, top - .35], [s * .055, top - .8]], mat(P.lapel, {rough: P.neckwear === 'bow' ? .3 : .7, side: T.DoubleSide}), .012, .01);
+  }
+  const band = []; for (let j = 0; j < 24; j++) { const a = j * Math.PI / 12; band.push(V(H * .43 * P.neckw * Math.cos(a), .05 + H * .4 * P.neckw * Math.sin(a), top + .1 + .03 * Math.sin(a))); }
+  tubes(root, [band], .022, mat(P.shirt, {rough: .6}), {closed: true, seg: 2, radial: 8});
+  if (P.neckwear === 'tie') {
+    const tm = mat(P.tie, {rough: .4, side: T.DoubleSide});
+    blob(root, V(0, frontY(0, top + .04) - .03, top + .04), [.045, .03, .045], tm);
+    hug([[-.03, top + .01], [.03, top + .01], [.065, top - .7], [-.065, top - .7]], tm, .018, .008);
+  } else if (P.neckwear === 'bow') {
+    const bw = mat(P.tie, {rough: .35}), z0 = top + .04, y0 = frontY(0, z0);
+    for (const s of [-1, 1]) blob(root, V(0, y0 - .035, z0), [.14, .03, .06], bw, {fn: v => { const u = clamp((v.x + 1) / 2), h = (.35 + .65 * u ** .6) * (1 - .15 * Math.exp(-(((u - .6) / .12) ** 2))); v.z *= h; v.x = s * (.02 + u * .12) / .14; v.y *= .5; }});
+    blob(root, V(0, y0 - .05, z0), [.026, .02, .03], bw);
+    for (let k = 0; k < 3; k++) { const z = top - .15 - k * .17; blob(root, V(0, frontY(0, z) - .012, z), [.014, .008, .014], mat('#0d0d0d', {rough: .15, coat: 1})); }
+  }
+  for (let k = 0; k < (P.neckwear !== 'none' ? 2 : 1); k++) { const z = top - .82 - k * .2; blob(root, V(0, frontY(0, z) - .02, z), [.024, .01, .024], mat(P.jacket === '#1b1b24' ? '#c9a227' : '#111111', {rough: .25, coat: 1, metal: P.jacket === '#1b1b24' ? 1 : 0})); }
+  // arms and hands on the podium
+  const DZ = top - .95, sleeveM = mat(P.jacket, {rough: .8, side: T.DoubleSide}), sb = Math.sqrt(b);
+  for (const s of [-1, 1]) {
+    const sh = V(s * AX * .86, .12, top - .2), el = V(s * (AX + .05), 0, top - .72), wr = V(s * (.3 * b + .05), -.5, DZ + .06), dir = wr.clone().sub(el).normalize();
+    tubes(root, [[{p: sh, r: .12 * sb}, {p: sh.clone().lerp(el, .5).add(V(s * .02, 0, 0)), r: .105 * sb}, {p: el, r: .09 * sb}, {p: el.clone().lerp(wr, .5), r: .08 * sb}, {p: wr, r: .068 * sb}]], 1, sleeveM, {seg: 16, radial: 16});
+    const cuff = wr.clone().addScaledVector(dir, .02);
+    tubes(root, [[{p: cuff, r: .058 * sb}, {p: cuff.clone().addScaledVector(dir, .03), r: .057 * sb}]], 1, mat(P.shirt, {rough: .6}), {seg: 2, radial: 16});
+    const yaw = Math.atan2(dir.x, -dir.y), Rz = new T.Matrix4().makeRotationZ(-yaw), hsz = H / .5 * (.95 + .15 * (b - 1)), base = cuff.clone().addScaledVector(dir, .05);
+    const rz = v => v.applyMatrix4(Rz);
+    blob(root, base.clone().add(rz(V(0, -.06, -.015).multiplyScalar(hsz))), [.05 * hsz, .065 * hsz, .022 * hsz], skinM, {q: new T.Quaternion().setFromRotationMatrix(Rz)});
+    const fingers = [[-.033, .075], [-.011, .085], [.011, .08], [.033, .065]].map(([fx, L]) => {
+      fx *= hsz; L *= hsz; const k0 = base.clone().add(rz(V(fx, -.11 * hsz, -.012 * hsz)));
+      return [{p: k0, r: .0135 * hsz}, {p: k0.clone().add(rz(V(fx * .1, -L * .55, -.004))), r: .0125 * hsz}, {p: k0.clone().add(rz(V(fx * .15, -L, -.016))), r: .0105 * hsz}];
+    });
+    const tb = base.clone().add(rz(V(-s * .045 * hsz, -.04 * hsz, -.01)));
+    fingers.push([{p: tb, r: .015 * hsz}, {p: tb.clone().add(rz(V(-s * .03 * hsz, -.04 * hsz, -.008))), r: .013 * hsz}, {p: tb.clone().add(rz(V(-s * .03 * hsz, -.07 * hsz, -.016))), r: .011 * hsz}]);
+    tubes(root, fingers, 1, skinM, {seg: 6, radial: 8});
+  }
+  // podium with light strips and a name plate
+  box(root, V(0, -.5, DZ - .03), [1.5, .62, .06], mat('#16161c', {rough: .2, coat: 1}));
+  box(root, V(0, -.45, DZ - .8), [1.3, .5, 1.5], mat('#202028', {rough: .4, coat: .3}));
+  box(root, V(0, -.705, DZ - .2), [1.32, .02, .07], mat(P.podium, {emit: 2.5}));
+  box(root, V(0, -.705, DZ - 1.3), [1.32, .02, .04], mat(P.podium, {emit: 2.5}));
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const cx2 = cv.getContext('2d');
+  cx2.fillStyle = '#fff'; cx2.font = 'bold 84px system-ui,sans-serif'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle'; cx2.fillText(P.label, 256, 66);
+  const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding;
+  const plate = new T.Mesh(new T.PlaneGeometry(1.1, .275), new T.MeshBasicMaterial({map: tex, transparent: true})); plate.position.set(0, -.721, DZ - .55); plate.rotation.x = Math.PI / 2; root.add(plate);
+  rig.root = root; rig.headZ = C0.HC.z; return rig;
+}
+
+// ------------------------------------------------------------ renderer, studio, interaction
+const renderer = new T.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.physicallyCorrectLights = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new T.Scene(); scene.background = lin('#0d0b14');
+const world = new T.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);           // Z-up build space -> Y-up scene
+// soft studio reflections: an environment made of glowing panels
+const envScene = new T.Scene(); envScene.background = lin('#151320');
+for (const [p, s, c, k] of [[[-4, 3, 5], [5, 4], '#fff1e0', 6], [[5, 2, 4], [6, 4], '#dfe8ff', 2.5], [[0, 5, -5], [8, 3], '#ffe4ff', 3], [[0, -3, 0], [20, 20], '#20182c', 1]]) {
+  const m = new T.Mesh(new T.PlaneGeometry(s[0], s[1]), new T.MeshBasicMaterial({color: lin(c).multiplyScalar(k), side: T.DoubleSide})); m.position.set(...p); m.lookAt(0, 1, 0); envScene.add(m);
+}
+const pmrem = new T.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(envScene, .04).texture;
+const key = new T.DirectionalLight(lin('#fff0dc'), 3.2); key.position.set(-3.5, 4, 4.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, {left: -5, right: 5, top: 4, bottom: -2, near: .5, far: 20}); key.shadow.bias = -.0004; key.shadow.normalBias = .01; scene.add(key);
+const fill = new T.DirectionalLight(lin('#dfe8ff'), 1.0); fill.position.set(4, 2.5, 5); scene.add(fill);
+const rim = new T.DirectionalLight(lin('#ffd6ff'), 2.2); rim.position.set(0, 4, -4); scene.add(rim);
+scene.add(new T.HemisphereLight(lin('#c9c4ff'), lin('#2a1e18'), .35));
+// set: back wall with light bars and a floor
+const wall = new T.Mesh(new T.PlaneGeometry(30, 12), new T.MeshStandardMaterial({color: lin('#191424'), roughness: .8})); wall.position.set(0, 2, -3.5); wall.receiveShadow = true; scene.add(wall);
+for (let i = -6; i <= 6; i++) { const bar = new T.Mesh(new T.BoxGeometry(.06, 3.2, .05), new T.MeshStandardMaterial({color: 0, emissive: lin(i % 2 ? '#7b2fbf' : '#e8a317'), emissiveIntensity: 2.2})); bar.position.set(i * 1.3, 2.4, -3.4); scene.add(bar); }
+const floor = new T.Mesh(new T.PlaneGeometry(30, 20), new T.MeshStandardMaterial({color: lin('#100e16'), roughness: .35, metalness: .2})); floor.rotation.x = -Math.PI / 2; floor.position.y = -1.75; floor.receiveShadow = true; scene.add(floor);
+
+const ORDER = ['BIGRON', 'DALE', 'MAX', 'PRIYA'], rigs = {};
+ORDER.forEach((n, i) => { const r = build(n, -2.85 + 1.9 * i); world.add(r.root); rigs[n] = r; r.target = {}; r.cur = {}; MORPHS.forEach(k => { r.target[k] = 0; r.cur[k] = 0; }); r.look = [0, 0]; r.lookT = [0, 0]; r.blinkAt = 1 + Math.random() * 3; });
+
+const camera = new T.PerspectiveCamera(30, innerWidth / innerHeight, .05, 100);
+const views = {lineup: {pos: V(-.6, 2.1, 9.5), tgt: V(0, 1.15, 0), fov: 26}};
+ORDER.forEach((n, i) => { const x = -2.85 + 1.9 * i, z = rigs[n].headZ; views[n] = {pos: V(x - .7, z + .25, 3.6), tgt: V(x, z - .12, 0), fov: 22}; });
+let view = 'lineup', camT = 1, camFrom = null, orbit = 0, drag = null;
+function setView(v) { camFrom = {pos: camera.position.clone(), tgt: curTgt.clone(), fov: camera.fov}; view = v; camT = 0; orbit = 0; refreshUI(); }
+const curTgt = views.lineup.tgt.clone(); camera.position.copy(views.lineup.pos); camera.fov = views.lineup.fov;
+function setExpr(who, ex) {
+  for (const n of (who === 'ALL' ? ORDER : [who])) { const r = rigs[n]; MORPHS.forEach(k => r.target[k] = k === ex ? 1 : 0); r.expr = ex; r.lookT = (EXPR[ex] || NEUTRAL).look || [0, 0]; }
+  refreshUI();
+}
+function applyRig(r, dt, t) {
+  r.blinkAt -= dt; let blink = 0; if (r.blinkAt < 0) { blink = Math.max(0, 1 - Math.abs(r.blinkAt + .09) / .09); if (r.blinkAt < -.18) r.blinkAt = 2 + Math.random() * 4; }
+  for (const k of MORPHS) { const tg = k === 'blink' ? Math.max(r.target[k], blink) : r.target[k]; r.cur[k] += (tg - r.cur[k]) * Math.min(1, (k === 'blink' ? 40 : 7) * dt); }
+  const inf = MORPHS.map(k => r.cur[k]);
+  for (const m of r.morphMeshes) m.morphTargetInfluences = inf;
+  // jaw follows the mouth-open amount of the active expressions; eyes follow their look targets with a little drift
+  let open = 0, sweat = 0; MORPHS.forEach(k => { open += (EXPR[k].open || 0) * r.cur[k]; sweat = Math.max(sweat, (EXPR[k].sweat || 0) * r.cur[k]); });
+  r.jaw.position.set(0, .2 * open * .14 * r.P.H * r.P.TALL, -open * .14 * r.P.H * r.P.TALL);
+  r.sweat.forEach((d, i) => { d.visible = i < sweat - .3; d.position.z += 0; });
+  r.look[0] += (r.lookT[0] + .05 * Math.sin(t * .7 + r.P.label.length) - r.look[0]) * Math.min(1, 6 * dt); r.look[1] += (r.lookT[1] - r.look[1]) * Math.min(1, 6 * dt);
+  for (const g of r.eyes) g.rotation.set(r.look[1] * .5, 0, r.look[0] * .6);
+}
+const clock = new T.Clock();
+function frame(dtOverride) {
+  const dt = dtOverride ?? Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  ORDER.forEach(n => applyRig(rigs[n], dt, t));
+  const v = views[view]; camT = Math.min(1, camT + dt * 1.4); const e = camT * camT * (3 - 2 * camT);
+  const pos = camFrom ? camFrom.pos.clone().lerp(v.pos, e) : v.pos.clone(), tgt = camFrom ? camFrom.tgt.clone().lerp(v.tgt, e) : v.tgt.clone();
+  const off = pos.clone().sub(tgt).applyAxisAngle(V(0, 1, 0), orbit); camera.position.copy(tgt).add(off); curTgt.copy(tgt); camera.lookAt(tgt);
+  camera.fov = camFrom ? camFrom.fov + (v.fov - camFrom.fov) * e : v.fov; camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+}
+function loop() { frame(); requestAnimationFrame(loop); }
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+renderer.domElement.addEventListener('pointerdown', e => drag = e.clientX); addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => { if (drag !== null) { orbit = clamp(orbit - (e.clientX - drag) * .005, -1.2, 1.2); drag = e.clientX; } });
+
+// UI
+const ui = document.getElementById('ui');
+function refreshUI() {
+  ui.innerHTML = '';
+  const add = (label, on, fn) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.onclick = fn; ui.appendChild(b); };
+  add('Lineup', view === 'lineup', () => setView('lineup')); ORDER.forEach(n => add(CAST[n].label || 'MAX', view === n, () => setView(n)));
+  ui.appendChild(Object.assign(document.createElement('div'), {className: 'sep'}));
+  const who = view === 'lineup' ? 'ALL' : view, curEx = view === 'lineup' ? null : rigs[view].expr;
+  add('neutral', !curEx, () => setExpr(who, 'neutral')); MORPHS.filter(k => k !== 'blink').forEach(k => add(k, curEx === k, () => setExpr(who, k)));
+}
+// URL hash for capture: #lineup  or  #MAX:happy  ;  #pose sets the lineup to a game-show moment
+const h = decodeURIComponent(location.hash.slice(1)).replace(/^cap/, '');
+if (h.includes(':')) { const [n, ex] = h.split(':'); view = n; camFrom = null; camT = 1; setExpr(n, ex); }
+else if (h === 'pose' || h === 'lineup') { setExpr('BIGRON', 'panic'); setExpr('DALE', 'worried'); setExpr('MAX', 'happy'); setExpr('PRIYA', 'smug'); }
+refreshUI();
+window.__frame = n => { for (let i = 0; i < n; i++) frame(1 / 30); return renderer.domElement.toDataURL('image/png'); };
+window.__ready = true;
+if (!location.hash.startsWith('#cap')) loop();
+</script>
+</body></html>
