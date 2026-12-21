@@ -4,6 +4,7 @@ Usage: python clay_cast.py <out.png> [percent] [lineup|solo NAME|lib]
 """
 import bpy, bmesh, math, sys, os
 from mathutils import Vector, Matrix
+V3 = Vector
 from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/tmp/clay.png'
@@ -61,7 +62,8 @@ def sstep(a, b, x):
     t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 
 # ---------------------------------------------------------------- head
-HX, HY, HZ = .098, .108, .125
+TOON = True
+HX, HY, HZ = (.118, .108, .104) if TOON else (.098, .108, .125)
 def head_shape(P):
     """Unit-sphere head with sculpted face features (front = -Y)."""
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=112, v_segments=84, radius=1)
@@ -70,14 +72,14 @@ def head_shape(P):
         x, y, z = v.co
         fr = sstep(.05, -.45, y)
         def G(cx, cz, sx, sz, a): return a * fr * math.exp(-(((x - cx) ** 2) / (2 * sx * sx) + ((z - cz) ** 2) / (2 * sz * sz)))
-        d = 0
+        d = 0; tk = .22 if TOON else 1.0
         for s in (-1, 1):
-            d += G(s * .30, .31, .24, .07, .055 * brow) + G(s * .34, .12, .13, .10, -.075)
-            d += G(s * .10, -.17, .06, .07, .05 * nose) + G(s * .53, -.22, .21, .18, .05 * cheek)
-            d += G(s * .33, -.02, .15, .05, .02 * cheek)
-            d += G(s * .22, -.36, .06, .15, -.018)                        # nasolabial folds
-        d += G(0, .27, .12, .07, .03 * brow) + G(0, .05, .07, .20, .075) + G(0, -.17, .09, .08, .17 * nose)
-        d += G(0, -.46, .30, .035, -.05) + G(0, -.40, .17, .035, .03) + G(0, -.52, .16, .04, .04) + G(0, -.78, .21, .13, .09 * chin)
+            d += G(s * .30, .31, .24, .07, .055 * brow * tk) + G(s * .34, .12, .13, .10, -.075 * tk)
+            d += G(s * .10, -.17, .06, .07, .05 * nose * tk) + G(s * .53, -.22, .21, .18, (.09 if TOON else .05) * cheek)
+            d += G(s * .33, -.02, .15, .05, .02 * cheek * tk)
+            d += G(s * .22, -.36, .06, .15, -.018 * tk)                        # nasolabial folds
+        d += G(0, .27, .12, .07, .03 * brow * tk) + G(0, .05, .07, .20, .075 * tk) + G(0, -.17, .09, .08, .17 * nose * tk)
+        d += G(0, -.46, .30, .035, -.05 * tk) + G(0, -.40, .17, .035, .03 * tk) + G(0, -.52, .16, .04, .04 * tk) + G(0, -.78, .21, .13, .09 * chin * (.5 if TOON else 1))
         p = Vector((x, y, z)) * (1 + d)
         # lower-face shaping: narrower jaw, longer chin
         if z < 0:
@@ -91,29 +93,34 @@ def head_shape(P):
 class Char: pass
 
 def build_head(C, P, parent):
-    sk = mat(P['skin'], .55, sss=.3)
+    sk = mat(P['skin'], .45, coat=.12) if TOON else mat(P['skin'], .55, sss=.3)
     hb = head_shape(P); C.head = to_obj(C.name + '_head', hb, sk, parent=parent)
     me = C.head.data; bm = bmesh.new(); bm.from_mesh(me); bvh = BVHTree.FromBMesh(bm); bm.free(); C.bvh = bvh
     # ears
     for s in (-1, 1):
-        ellipsoid(C.name + '_ear', (s * HX * .98, .004, 0), (.014, .02, .036), sk, parent)
+        ellipsoid(C.name + '_ear', (s * HX * .98, .004, 0), (.016, .024, .034) if TOON else (.014, .02, .036), sk, parent)
     # eyes: sclera, iris, pupil, lids
     C.lids = []; C.eyes = []
-    ex, ey, ez = .34 * HX, -.80 * HY, .13 * HZ; r = .0215
+    ex, ey, ez = (.36 * HX, -.80 * HY, .16 * HZ) if TOON else (.34 * HX, -.80 * HY, .13 * HZ); r = .031 if TOON else .0215
     for s in (-1, 1):
         piv = empty(C.name + '_eye', (s * ex, ey, ez), parent); C.eyes.append(piv)
         ellipsoid('sclera', (0, 0, 0), (r, r, r), mat('#f2eee6', .25), piv, 20)
-        ellipsoid('iris', (0, -r * .90, 0), (r * .58, r * .16, r * .58), mat(P['iris'], .2, coat=.5), piv, 20)
-        ellipsoid('pupil', (0, -r * .99, 0), (r * .29, r * .08, r * .29), mat('#050505', .1), piv, 14)
+        ellipsoid('iris', (0, -r * .90, 0), (r * (.66 if TOON else .58), r * .16, r * (.66 if TOON else .58)), mat(P['iris'], .2, coat=.5), piv, 20)
+        ellipsoid('pupil', (0, -r * .99, 0), (r * (.38 if TOON else .29), r * .08, r * (.38 if TOON else .29)), mat('#050505', .1), piv, 14)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=20, radius=1)
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -.60], context='VERTS')
         for v in bm.verts: v.co *= r * 1.10
         up = to_obj('lid_up', bm, sk, parent=piv); C.lids.append(up)
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=20, radius=1)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > -.50 or v.co.y > .2], context='VERTS')
-        for v in bm.verts: v.co *= r * 1.10
-        to_obj('lid_lo', bm, sk, parent=piv)
+        if not TOON:
+            bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=20, radius=1)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > -.50 or v.co.y > .2], context='VERTS')
+            for v in bm.verts: v.co *= r * 1.10
+            to_obj('lid_lo', bm, sk, parent=piv)
     C.brows = []; C.mouth = []; C.hp = parent
+    if TOON:
+        h = C.bvh.ray_cast(V3((0, -1, -.05 * HZ)), V3((0, 1, 0)), 2)
+        ny = (h[0].y if h[0] is not None else -HY) - .004
+        ellipsoid(C.name + '_nose', (0, ny, -.05 * HZ), (.021 * P.get('nose', 1) ** .5, .02, .017), sk, parent, 16)
     return sk
 
 def surf(C, ux, uz, off=0.0):
@@ -140,12 +147,12 @@ def expr(C, P, brow=0, tilt=0, lid=.75, smile=0, open=0, look=(0, 0), brow_asym=
     for s in (-1, 1):
         pts = []
         for i in range(9):
-            t = i / 8; ux = s * (.10 + .42 * t); uz = .335 + .075 * brow + (tilt * (1 - t) * .08) * 1.0 + .03 * math.sin(math.pi * t) * (1 + .3 * brow)
+            t = i / 8; ux = s * (.12 + (.30 if TOON else .42) * t); uz = (.43 if TOON else .335) + .075 * brow + (tilt * (1 - t) * .08) * 1.0 + .03 * math.sin(math.pi * t) * (1 + .3 * brow)
             uz += brow_asym * (.05 if s > 0 else 0)
             p = surf(C, ux, uz, .004); pts.append(p)
-        C.brows.append(tube(C.name + '_brow', pts, P.get('brow_t', .0065), bm_, C.hp, 5))
+        C.brows.append(tube(C.name + '_brow', pts, P.get('brow_t', .0065) * (1.9 if TOON else 1), bm_, C.hp, 5))
     # mouth
-    w = P.get('mouth_w', .2); zm = -.455 - open * .02
+    w = P.get('mouth_w', .2) * (.75 if TOON else 1); zm = (-.50 if TOON else -.455) - open * .02
     lipm = mat(P['lip'], .35, sss=.1); up = []; lo = []
     for i in range(13):
         t = i / 12; x = (t * 2 - 1); ux = x * w
@@ -164,7 +171,8 @@ def expr(C, P, brow=0, tilt=0, lid=.75, smile=0, open=0, look=(0, 0), brow_asym=
             tb = a + (b - a) * .38; vs.append((bm.verts.new(a + Vector((0, -.0012, 0))), bm.verts.new(tb + Vector((0, -.0012, 0)))))
         for i in range(1, 11): bm.faces.new((vs[i][0], vs[i + 1][0], vs[i + 1][1], vs[i][1]))
         C.mouth.append(to_obj(C.name + '_teeth', bm, mat('#efe9dc', .3), False, C.hp))
-    C.mouth.append(tube(C.name + '_lipU', up, .0042, lipm, C.hp, 5)); C.mouth.append(tube(C.name + '_lipL', lo, .0048, lipm, C.hp, 5))
+    lw = .0075 if TOON else .0042
+    C.mouth.append(tube(C.name + '_lipU', up, lw, lipm, C.hp, 5)); C.mouth.append(tube(C.name + '_lipL', lo, lw * 1.1, lipm, C.hp, 5))
 
 # ---------------------------------------------------------------- hair
 def build_hair(C, P, parent):
@@ -178,11 +186,11 @@ def build_hair(C, P, parent):
         return z > thr + (.04 if style != 'buzz' else 0) and not (y < -.3 and z < .5 and style == 'buns' and False)
     bad = [f for f in bm.faces if not all(keep(v) for v in f.verts)]
     bmesh.ops.delete(bm, geom=bad, context='FACES')
-    for _ in range(40):
+    for _ in range(120):
         bd = [v for v in bm.verts if any(e.is_boundary for e in v.link_edges)]
         bmesh.ops.smooth_vert(bm, verts=bd, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.verts.ensure_lookup_table(); bm.normal_update()
-    th = {'buzz': .004, 'slick': .012, 'part': .014, 'buns': .012}[style]
+    th = {'buzz': .012, 'slick': .022, 'part': .024, 'buns': .02}[style]
     for v in bm.verts:
         n = v.normal.copy(); x, y, z = v.co.x / HX, v.co.y / HY, v.co.z / HZ
         extra = 0
@@ -194,7 +202,7 @@ def build_hair(C, P, parent):
     ho = to_obj(C.name + '_hair', bm, hm, parent=parent)
     mod = ho.modifiers.new('s', 'SOLIDIFY'); mod.thickness = .004; mod.offset = -1
     if style == 'buns':
-        for s in (-1, 1): ellipsoid(C.name + '_bun', (s * .05, .04, .165), (.03, .03, .03), hm, parent)
+        for s in (-1, 1): ellipsoid(C.name + '_bun', (s * .072, .035, .092), (.042, .042, .042), hm, parent)
 
 # ---------------------------------------------------------------- body
 def superellipse(a, b, n=40, p=2.6):
@@ -240,8 +248,8 @@ def build_body(C, P, root):
     loft(C.name + '_collar', [(1.485, .066, .068, 0), (1.545, .062, .064, 0)], shirt, root, 28)
     # V of shirt + lapels
     top = 1.50; bot = 1.14
-    patch(C, C.name + '_shirt', [(-.075, top), (.075, top), (.014, bot), (-.014, bot)], shirt, .004, root)
-    for s in (-1, 1):
+    if not TOON: patch(C, C.name + '_shirt', [(-.075, top), (.075, top), (.014, bot), (-.014, bot)], shirt, .004, root)
+    for s in (() if TOON else (-1, 1)):
         patch(C, C.name + '_lapel', [(s * .075, top), (s * .165, 1.43), (s * .085, 1.22), (s * .014, bot), (s * .06, 1.36)], mat(P.get('lapel', P['suit']), .5, sheen=.2), .011, root)
     nw = P.get('neckwear')
     if nw == 'tie':
@@ -252,7 +260,7 @@ def build_body(C, P, root):
         bw = mat(P['tie'], .3, sheen=.4); y0 = C.tbvh.ray_cast(Vector((0, -1, 1.48)), Vector((0, 1, 0)), 2)[0].y - .016
         for s in (-1, 1): ellipsoid(C.name + '_bow', (s * .04, y0, 1.48), (.04, .016, .026), bw, root)
         ellipsoid(C.name + '_bk', (0, y0 - .004, 1.48), (.014, .014, .014), bw, root)
-    for k in range(3):
+    for k in range(0 if TOON else 3):
         z = 1.08 - k * .07; h = C.tbvh.ray_cast(Vector((.0, -1, z)), Vector((0, 1, 0)), 2)
         if h[0] is not None and nw is not None: ellipsoid(C.name + '_btn', (.0, h[0].y - .006, z - .03), (.011, .006, .011), mat('#14110f', .3, coat=.8), root)
     # arms: pivot empties
@@ -266,9 +274,9 @@ def build_body(C, P, root):
         fa = loft('fa', [(0, ru * .86, ru * .86, 0), (-.14, ru * .78, ru * .78, 0), (-.27, ru * .68, ru * .68, 0)], jm, el, 20)
         loft('cuff', [(-.235, ru * .78, ru * .78, 0), (-.285, ru * .76, ru * .76, 0)], shirt, el, 20)
         wr = empty('wr', (0, 0, -.285), el)
-        ellipsoid('palm', (0, 0, -.045), (.036, .018, .052), sk, wr, 16)
-        for i, fx in enumerate((-.024, -.008, .008, .024)):
-            ellipsoid('fin', (fx, 0, -.105 + (0 if i not in (0, 3) else .008)), (.0072, .0092, .037), sk, wr, 8)
+        ellipsoid('palm', (0, 0, -.05), (.05, .03, .06), sk, wr, 16)
+        for i, fx in enumerate((-.032, -.011, .011, .032)):
+            ellipsoid('fin', (fx, 0, -.12 + (0 if i not in (0, 3) else .01)), (.0125, .0135, .045), sk, wr, 8)
         th = empty('th', (-s * .03, -.004, -.03), wr); th.rotation_euler = (0, math.radians(s * 28), 0)
         ellipsoid('thumb', (0, -.004, -.026), (.0105, .0105, .028), sk, th, 8)
         C.arm[sd] = (sh, el, wr)
@@ -288,7 +296,7 @@ def make(name, P, loc=(0, 0, 0), yaw=0, scale=(1, 1, 1)):
     C = Char(); C.name = name; C.P = P
     root = empty(name + '_root', loc); root.rotation_euler = (0, 0, math.radians(yaw)); root.scale = scale; C.root = root
     build_body(C, P, root) if False else None
-    hs = P.get('hs', 1.22); hp = empty(name + '_head', (0, -.004, 1.585 + P.get('neck', 0) + (hs - 1) * .11), root); hp.scale = (hs, hs, hs); C.hp = hp
+    hs = P.get('hs', 1.55 if TOON else 1.22); hp = empty(name + '_head', (0, -.004, 1.585 + P.get('neck', 0) + (hs - 1) * .11), root); hp.scale = (hs, hs, hs); C.hp = hp
     build_head(C, P, hp); build_hair(C, P, hp)
     # body needs shirt mat etc.; built after head so neck can use skin
     build_body(C, P, root)
@@ -296,18 +304,18 @@ def make(name, P, loc=(0, 0, 0), yaw=0, scale=(1, 1, 1)):
 
 CAST = {
     'MAX': dict(skin='#e0a883', iris='#4a7f9a', brow_c='#1c1612', lip='#b86a62', hair='#1a1614', hair_style='slick', suit='#5a2a78', lapel='#2b1440', tie='#0d0d10', neckwear='bow',
-                jaw=.18, chin=1.3, nose=1.1, brow=1.1, cheek=.9, body=(.205, .105, .0), neck=.035, mouth_w=.2),
+                jaw=.18, chin=1.3, nose=1.1, brow=1.1, cheek=.9, body=(.2, .11, .0), neck=-.02, arm_r=.062, mouth_w=.2),
     'BIGRON': dict(skin='#d89a78', iris='#5b4636', brow_c='#6e6a68', lip='#a85a55', hair='#8a8683', hair_style='buzz', suit='#1d2d52', lapel='#111b33', tie='#b3202f', neckwear='tie',
-                   jaw=-.05, chin=1.6, nose=1.2, brow=1.6, cheek=1.3, body=(.27, .14, .07), neck=.02, mouth_w=.23, brow_t=.009, arm_r=.065),
+                   jaw=-.05, chin=1.6, nose=1.2, brow=1.6, cheek=1.3, body=(.26, .14, .05), neck=-.025, mouth_w=.23, brow_t=.009, arm_r=.075),
     'DALE': dict(skin='#e8bf9a', iris='#6a8f4a', brow_c='#6a4328', lip='#c0766c', hair='#5a3418', hair_style='part', suit='#c8962c', lapel='#8f6a1a', tie='#1f6f78', neckwear='tie',
-                 jaw=.3, chin=.8, nose=1.5, brow=.9, cheek=.6, body=(.17, .092, -.0), neck=.045, mouth_w=.17, arm_r=.042),
+                 jaw=.3, chin=.8, nose=1.5, brow=.9, cheek=.6, body=(.18, .1, .0), neck=-.015, mouth_w=.17, arm_r=.058),
     'PRIYA': dict(skin='#b9784f', iris='#3b2a1c', brow_c='#120d0b', lip='#9c4a4e', hair='#100c0c', hair_style='buns', suit='#1c1c22', lapel='#2c2c36', shirt='#1f9fa8', tie=None, neckwear=None,
-                  jaw=.3, chin=.7, nose=.9, brow=.7, cheek=1.0, body=(.175, .095, .0), neck=.035, mouth_w=.19, arm_r=.043),
+                  jaw=.3, chin=.7, nose=.9, brow=.7, cheek=1.0, body=(.18, .1, .0), neck=-.02, mouth_w=.19, arm_r=.058),
 }
 
 # ---------------------------------------------------------------- render helpers
-def stage(bg='#17121f'):
-    w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = lin(bg); w.node_tree.nodes['Background'].inputs[1].default_value = .12
+def stage(bg='#17121f', strength=.12):
+    w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = lin(bg); w.node_tree.nodes['Background'].inputs[1].default_value = strength
     sc.world = w
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 28; sc.cycles.use_denoising = True; sc.cycles.device = 'CPU'
     sc.view_settings.view_transform = 'AgX'
@@ -324,7 +332,7 @@ def cam(loc, tgt, lens, w, h):
     sc.render.resolution_x = w; sc.render.resolution_y = h; sc.render.resolution_percentage = PCT
 
 if MODE != 'lib':
-    stage()
+    stage('#cfd9ec', .9)
     EX = {'MAX': dict(brow=.4, lid=.8, smile=.5, open=.25), 'BIGRON': dict(brow=-.2, tilt=-.8, lid=.6, smile=-.5),
           'DALE': dict(brow=.9, tilt=.7, lid=1.0, open=.7, smile=-.2), 'PRIYA': dict(brow=.3, lid=.8, smile=.4, open=.1)}
     xs = {'MAX': -1.5, 'BIGRON': -.5, 'DALE': .5, 'PRIYA': 1.5}
@@ -333,8 +341,8 @@ if MODE != 'lib':
         chars[n] = make(n, CAST[n], loc=(xs[n], 0, 0)); expr(chars[n], CAST[n], **EX[n]); pose(chars[n], ua=(8, 6), fa=20)
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1)
     for v in bm.verts: v.co = Vector((v.co.x * 14, v.co.y * .2 + 1.6, v.co.z * 8 + 2))
-    to_obj('wall', bm, mat('#3a0f1c', .7), False)
-    light('key', (1.5, -3, 3), (0, 0, 1.5), 260, 3); light('rim', (-3, 2, 2.5), (0, 0, 1.5), 500, 2, (1, .3, .4)); light('rim2', (3, 2, 2.5), (0, 0, 1.5), 400, 2, (.4, .5, 1))
+    to_obj('wall', bm, mat('#e8d9b8', .8), False)
+    light('key', (1.5, -3, 3), (0, 0, 1.5), 700, 4); light('rim', (-3, 2, 2.5), (0, 0, 1.5), 300, 2, (1, .8, .7)); light('rim2', (3, 2, 2.5), (0, 0, 1.5), 300, 2, (.8, .9, 1))
     if MODE == 'solo':
         tg = chars[SOLO]; ox = xs[SOLO]
         cam((ox + .2, -1.9, 1.62), (ox, 0, 1.55), 85, 1080, 1350)
