@@ -256,7 +256,7 @@ def shot_max(T, t, d, arms=None):
     ar = arms or ('welcome' if t < 2.3 else 'present')
     setc('MAX', T, 'host', ar, head=(0, 3 * math.sin(T * 3), 6 * math.sin(T * 2)))
     k = t / d; mx, my = MAXPOS
-    cam_to((mx + 1.1 - .2 * k, my - 2.6 + .3 * k, 1.78), (mx, my, 1.52), 70)
+    cam_to((mx + .85 - .15 * k, my - 2.1 + .15 * k, 1.72), (mx - .02, my, 1.56), 85)
 
 def shot_meet(T, t, d):
     idx = min(2, int(t // 2)); n = ('BIGRON', 'DALE', 'PRIYA')[idx]; lt = t - idx * 2
@@ -276,7 +276,7 @@ def shot_question(T, t, d, R):
     contestants(T, moods={'BIGRON': 'think', 'DALE': 'worry', 'PRIYA': 'think'}, talk=False)
     setc('MAX', T, 'host', 'present', head=(0, 2 * math.sin(T * 3), 5 * math.sin(T * 2)))
     mx, my = MAXPOS; k = t / d
-    cam_to((mx + 1.0 - .15 * k, my - 2.7, 1.75), (mx, my, 1.55), 72)
+    cam_to((mx + .85 - .1 * k, my - 2.1, 1.72), (mx - .02, my, 1.56), 85)
 
 def shot_lock(T, t, d, R):
     idx = min(2, int(t // 1.1)); n = ('BIGRON', 'DALE', 'PRIYA')[idx]; lt = t - idx * 1.1
@@ -296,7 +296,7 @@ def shot_answer(T, t, d, R):
     contestants(T, moods=mood, arms=arms, talk=False)
     setc('MAX', T, 'host', 'present' if t < 1.2 else 'cheer', head=(0, 0, 6 * math.sin(T * 3)))
     if t < 1.2:
-        mx, my = MAXPOS; cam_to((mx + 1.0, my - 2.7, 1.75), (mx, my, 1.55), 72)
+        mx, my = MAXPOS; cam_to((mx + .85, my - 2.1, 1.72), (mx - .02, my, 1.56), 85)
     else:
         n = lo; loc, tgt, lens = CU(n, .12, -1.45 + .08 * (t - 1.2), tz=1.55); cam_to(loc, tgt, lens)
 
@@ -389,7 +389,7 @@ def shot_outro(T, t, d):
     for k_ in DEV.values(): vis(k_['root'], True)
     if t < 3: cam_to((.5, -7.2 + .6 * t / 3, 2.0), (.5, 0, 1.45), 42)
     else:
-        mx, my = MAXPOS; cam_to((mx + 1.0, my - 2.7, 1.75), (mx, my, 1.55), 72)
+        mx, my = MAXPOS; cam_to((mx + .85, my - 2.1, 1.72), (mx - .02, my, 1.56), 85)
 
 HAND = {'cold': shot_cold, 'logo': shot_logo, 'max_med': shot_max, 'meet': shot_meet, 'device': shot_device, 'question': shot_question, 'lockin': shot_lock, 'answer': shot_answer, 'punish': shot_punish, 'outro': shot_outro}
 

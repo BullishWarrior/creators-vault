@@ -48,7 +48,9 @@ def caption(d, T, shot):
             words = txt.split(); chunks = [words[i:i + 3] for i in range(0, len(words), 3)]
             k = min(len(chunks) - 1, int((T - a) / (b - a) * len(chunks))); ch = chunks[k]
             lt = (T - a) / (b - a) * len(chunks) - k; sz = int(78 * (1 + .12 * (1 - ease_out(lt * 5))))
-            f = F(sz); total = sum(d.textlength(w + ' ', font=f) for w in ch); x = W / 2 - total / 2 + 0
+            f = F(sz)
+            while sum(d.textlength(w.upper() + ' ', font=f) for w in ch) > 900 and sz > 40: sz -= 4; f = F(sz)
+            total = sum(d.textlength(w.upper() + ' ', font=f) for w in ch); x = W / 2 - total / 2
             for w in ch:
                 key = w.upper().strip('.,!?') in KEYW
                 stroke_text(d, (x, 1320), w.upper(), f, YEL if key else WHT, 11, 'lm'); x += d.textlength(w.upper() + ' ', font=f)
@@ -130,13 +132,13 @@ def render_overlay(T, shot, ov_cache={}):
         else: lock_icon(d, W / 2, 1230, 52, False, (200, 200, 210))
     elif k == 'answer':
         if t < 1.2:
-            header(d, f'ROUND {R["n"]}  ·  LOCKED IN', 190, YEL, 34); options(d, R, t, None, True, 380)
+            header(d, f'ROUND {R["n"]}  ·  LOCKED IN', 190, YEL, 34); options(d, R, t, None, True, 470)
             stroke_text(d, (W / 2, 330), 'THE ANSWER IS...', F(58), WHT, 9)
         else:
             lo = R['loser']
             n_cu = lo; win = R['picks'][n_cu] == R['correct']
             s = pop((t - 1.2) / .4)
-            options(d, R, t, True, True, 380)
+            options(d, R, t, True, True, 470)
             col = GRN if win else RED; txt = 'SAFE' if win else f'GOES IN THE {R["title"].replace("THE ", "")}'
             chip(d, W / 2, 1100, plan.NAMES[n_cu], COL[n_cu], 52)
             if t > 1.6: chip(d, W / 2, 1210, txt, col, int(42 * s) if t < 1.9 else 42)
