@@ -86,8 +86,8 @@ def look_rot(d):                                     # rotation taking -Y (forwa
     return Vector((0, -1, 0)).rotation_difference(d.normalized()).to_matrix()
 
 # ------------------------------------------------------------------ characters & expressions
-DEFAULT = dict(H=.5, WIDE=.66, TALL=1.04, EYE_A=.26, EYE_UP=.085, NOSE_TIP_Z=-.3, MW=.17, jowl=.0, nose=.11, chin=.05, lipsize=.09, jaw=.12,
-               cheek=.02, bagd=.015, skin='#f0bf98', lip='#d98b86', iris='#7a5a32', bags=.12, stubble=.25, brow='#2a1d16', brow_t=1.0, arch=.3,
+DEFAULT = dict(H=.5, WIDE=.6, TALL=1.14, EYE_A=.21, EYE_UP=.06, NOSE_TIP_Z=-.3, MW=.17, jowl=.0, nose=.2, chin=.1, lipsize=.09, jaw=.22,
+               cheek=.04, bagd=.015, skin='#f0bf98', lip='#d98b86', iris='#7a5a32', bags=.05, stubble=.25, brow='#2a1d16', brow_t=1.9, arch=.12,
                glasses='round', frame='#1a1a1a', stache=True, hair='#2a1f1a', hair2='#4a3628', hair_style='slick', hairline=.5, neck=0.0, neckw=1.0,
                jacket='#4f2363', lapel='#2a1233', shirt='#f2efe8', neckwear='bow', tie='#151515', earrings=False, body=1.0, podium='#7b2fbf', label='MAX')
 CAST = {
@@ -261,7 +261,7 @@ def build(P, E, at=(0, 0, 0), podium=True):
             ang = math.radians(25 + 40 * wi); L_ = rnd.uniform(.03, .05)
             dx, dz = s * math.cos(ang) * L_, math.sin(ang) * L_ * (1 if wi > .3 else .4)
             bs.append([head_point(face_dir(x, z), .012), head_point(face_dir(x + dx * .5, z + dz * .5), .02), head_point(face_dir(x + dx, z + dz * .6), .016)])
-        strands('brow', bs, .0028 * P['brow_t'], mat(P['brow'], rough=.55))
+        strands('brow', bs, .0026 * P['brow_t'], mat(P['brow'], rough=.55))
         # nostrils
         blob('nostril', head_point(face_dir(s * .06, NOSE - .07), -.02), (H * .028, H * .026, H * .009), mat('#3a1a14', rough=.8))
         # glasses
@@ -309,7 +309,7 @@ def build(P, E, at=(0, 0, 0), podium=True):
     def vol(u): return .03 + .05 * clamp(u.z) ** 2                  # more volume on top than at the sides
     PART = -.42                                                      # side part on the character's right
     hs = []
-    for i in range(900):
+    for i in range(480):
         if P['hair_style'] == 'bun':                                 # pulled straight back toward the bun
             phi = rnd.uniform(-1.4, 1.4); el0 = rnd.uniform(-.1, 1.2); path = [(phi * (1 - .6 * k / 4), el0 + (1.45 - el0) * k / 4) for k in range(5)]
         else:                                                        # swept sideways away from the part, falling slightly down the side
@@ -322,7 +322,7 @@ def build(P, E, at=(0, 0, 0), podium=True):
             if u.z < hairline(u) + .01: break
             pts.append(head_point(u, vol(u) + .004 + .006 * rnd.random()))
         if len(pts) >= 3: hs.append(pts)
-    strands('hair_strands', hs, .003, mat(P['hair2'], rough=.35, coat=.2))
+    strands('hair_strands', hs, .0055, mat(P['hair2'], rough=.35, coat=.2))
     if P['hair_style'] == 'bun':
         bc = head_point(Vector((0, .3, .95)).normalized(), .14)
         blob('bun', bc, (H * .25, H * .23, H * .19), mat(P['hair'], rough=.45, sheen=.4))
