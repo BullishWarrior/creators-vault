@@ -32,14 +32,14 @@ R0 = [10, 40, 70]; REVEAL_AT = [r + 25.0 for r in R0]
 def shotfile(n): return os.path.join(SHOTS, n + '.png')
 SEGS = []   # (t0, t1, shot, zoom0, zoom1, cx, cy)
 def seg(a, b, shot, z0=1.0, z1=1.07, cx=.5, cy=.5): SEGS.append((a, b, shot, z0, z1, cx, cy))
-seg(0, 4, 'host_cu_neutral', 1.0, 1.1); seg(4, 10, 'wide_idle', 1.0, 1.35, .5, .4)
+seg(0, 4, 'host_cu_neutral', 1.0, 1.1); seg(4, 10, 'wide_idle', 1.0, 1.12, .5, .45)
 for i, R in enumerate(ROUNDS):
     r = R0[i]; seg(r, r + 8, 'host_med_neutral', 1.0, 1.1)
     for k, n in enumerate(('BIGRON', 'DALE', 'PRIYA')): seg(r + 8 + k * 2.67, r + 8 + (k + 1) * 2.67, f"c_{n}_{'shock' if (n == 'DALE' and i < 2) else 'think'}", 1.0, 1.14)
     seg(r + 16, r + 19, 'host_cu_think', 1.0, 1.12)
-    seg(r + 19, r + 22, 'wide_idle', 1.2, 1.3, .5, .4); seg(r + 22, r + 25, f'wide_r{i + 1}', 1.3, 1.45, .5, .4)
+    seg(r + 19, r + 22, 'wide_idle', 1.0, 1.06, .5, .45); seg(r + 22, r + 25, f'wide_r{i + 1}', 1.06, 1.14, .5, .45)
     seg(r + 25, r + 27, f"c_{R['loser']}_{R['loser_pose']}", 1.0, 1.1); seg(r + 27, r + 30, f"c_{R['winner']}_cheer", 1.0, 1.12)
-seg(100, 103, 'wide_final', 1.0, 1.4, .5, .4); seg(103, 110, 'host_cu_cheer', 1.0, 1.12)
+seg(100, 103, 'wide_final', 1.0, 1.15, .5, .45); seg(103, 110, 'host_cu_cheer', 1.0, 1.12)
 
 CAPS = [(0.2, 3.9, 'Welcome back to', 'LOCKED IN!'), (4.2, 7.0, 'Tonight: Big Ron, Dale and Priya.', ''), (7.0, 10, 'Somebody stole Mochi the dog.', 'Crack the sentence. Find him.')]
 for i, R in enumerate(ROUNDS):
@@ -154,13 +154,13 @@ def frame(t):
     if 4.2 <= t < 10 and kind == 'wide':      # names at the intro
         for n, p in heads.items():
             if n == 'MAX': continue
-            gx, gy = tx(p); pill(d, (gx - 150, gy + 330 * z * .6, gx + 150, gy + 330 * z * .6 + 72), COL[n] + (255,), (0, 0, 0), 7, 20); stroke_text(d, (gx, gy + 330 * z * .6 + 36), NAMES[n], F(40), (255, 255, 255), 6)
+            gx, gy = tx(p); yy = gy - 130 * z; pill(d, (gx - 130, yy, gx + 130, yy + 70), COL[n] + (255,), (0, 0, 0), 7, 20); stroke_text(d, (gx, yy + 35), NAMES[n], F(40), (255, 255, 255), 6)
     if t < 4:      # logo slam
         k = ease(t / .3); sc_ = 1.6 - .6 * k;
         stroke_text(d, (540, 560), 'LOCKED IN', F(int(150 * sc_ / 1.6 * 1.6)), YEL, 14)
     for (a_, b_, l1, l2) in CAPS:
         if a_ <= t < b_: caption(d, a_, b_, l1, l2, t)
-    if t >= 100 and kind == 'wide' or t >= 103: stroke_text(d, (540, 1000), 'NEXT EPISODE: ONE MORE HINT', F(48), YEL, 8) if t > 106.5 else None
+    if t >= 100 and kind == 'wide' or t >= 103: stroke_text(d, (540, 1250), 'NEXT EPISODE: ONE MORE HINT', F(48), YEL, 8) if t > 106.5 else None
     return Image.alpha_composite(img, ov).convert('RGB')
 
 n0, n1 = int(T0 * FPS), int(T1 * FPS)
