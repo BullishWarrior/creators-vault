@@ -88,7 +88,7 @@ def look_rot(d):                                     # rotation taking -Y (forwa
 # ------------------------------------------------------------------ characters & expressions
 DEFAULT = dict(H=.5, WIDE=.6, TALL=1.14, EYE_A=.21, EYE_UP=.06, NOSE_TIP_Z=-.3, MW=.17, jowl=.0, nose=.2, chin=.1, lipsize=.09, jaw=.22,
                cheek=.04, bagd=.015, skin='#f0bf98', lip='#d98b86', iris='#7a5a32', bags=.05, stubble=.25, brow='#2a1d16', brow_t=1.9, arch=.12,
-               glasses='round', frame='#1a1a1a', stache=True, hair='#2a1f1a', hair2='#4a3628', hair_style='slick', hairline=.5, neck=0.0, neckw=1.0,
+               glasses='round', frame='#1a1a1a', stache=True, hair='#2a1f1a', hair2='#4a3628', hair_style='slick', hairline=.36, neck=0.0, neckw=1.0,
                jacket='#4f2363', lapel='#2a1233', shirt='#f2efe8', neckwear='bow', tie='#151515', earrings=False, body=1.0, podium='#7b2fbf', label='MAX')
 CAST = {
     'MAX':    dict(),
@@ -322,7 +322,22 @@ def build(P, E, at=(0, 0, 0), podium=True):
             if u.z < hairline(u) + .01: break
             pts.append(head_point(u, vol(u) + .004 + .006 * rnd.random()))
         if len(pts) >= 3: hs.append(pts)
-    strands('hair_strands', hs, .0055, mat(P['hair2'], rough=.35, coat=.2))
+    # sculpted locks: far fewer, much fatter tapered clumps (matte, no shine) so the hair reads as solid shapes with grooves between them
+    locks = []
+    for i in range(46):
+        if P['hair_style'] == 'bun':
+            phi = -1.35 + 2.7 * i / 45 + rnd.uniform(-.03, .03); el0 = rnd.uniform(-.05, .5); path = [(phi * (1 - .6 * k / 4), el0 + (1.45 - el0) * k / 4) for k in range(5)]
+        else:
+            side = 1 if i % 4 else -1; phi0 = PART + side * (.05 + .06 * (i // 2 % 12)); el0 = rnd.uniform(.15, .9) if side > 0 else rnd.uniform(.2, .7)
+            L_ = rnd.uniform(.55, .85) * (1.25 if side > 0 else .65)
+            path = [(phi0 + side * L_ * k / 4, el0 + .14 * math.sin(math.pi * k / 4) - .2 * L_ * (k / 4) ** 1.6) for k in range(5)]
+        pts = []
+        for k, (phi, el) in enumerate(path):
+            u = scalp_u(phi, el)
+            if u.z < hairline(u) + .01: break
+            pts.append((head_point(u, vol(u) + .012), .03 * (1 - .75 * (k / 4) ** 1.4)))
+        if len(pts) >= 3: locks.append(pts)
+    strands('hair_locks', locks, 1.0, mat(P['hair2'], rough=.55), res=6)
     if P['hair_style'] == 'bun':
         bc = head_point(Vector((0, .3, .95)).normalized(), .14)
         blob('bun', bc, (H * .25, H * .23, H * .19), mat(P['hair'], rough=.45, sheen=.4))
@@ -350,7 +365,7 @@ def build(P, E, at=(0, 0, 0), podium=True):
     def torso_shape(v):
         r_ = math.hypot(v.co.x, v.co.y); q = (1 - min(1.0, abs(v.co.z)) ** 6) ** (1 / 6)
         if r_ > 1e-6: v.co.x, v.co.y = v.co.x / r_ * q, v.co.y / r_ * q
-    blob('neck', Vector((0, .05, CH - .02 + P['neck'] * .4)), (H * .4 * P['neckw'], H * .37 * P['neckw'], .2 + P['neck'] * .6), mat(P['skin'], rough=.5, sss=.15), ring=24)
+    blob('neck', Vector((0, .05, CH - .02 + P['neck'] * .4)), (H * .4 * P['neckw'], H * .37 * P['neckw'], .2 + P['neck'] * .6), mat(P['skin'], rough=.5, sss=.15), ring=24, fn=lambda v: (setattr(v.co, 'x', v.co.x * (1 + .28 * max(0, -v.co.z))), setattr(v.co, 'y', v.co.y * (1 + .22 * max(0, -v.co.z)))))
     blob('torso', TC, (AX, AY, AZ), mat(P['jacket'], rough=.75, sheen=.5, bump=.03), fn=torso_shape, seg=64, ring=48)
     def hug(name, corners, m, off=.006, thick=.008, seg=(14, 18), bulge=0.0):
         """Panel lying on the torso front: corners are (x, z), the panel follows the torso surface."""
