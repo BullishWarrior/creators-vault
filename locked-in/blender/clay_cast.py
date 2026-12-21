@@ -99,7 +99,7 @@ def build_head(C, P, parent):
         ellipsoid(C.name + '_ear', (s * HX * .98, .004, 0), (.014, .02, .036), sk, parent)
     # eyes: sclera, iris, pupil, lids
     C.lids = []; C.eyes = []
-    ex, ey, ez = .34 * HX, -.80 * HY, .13 * HZ; r = .0185
+    ex, ey, ez = .34 * HX, -.80 * HY, .13 * HZ; r = .0215
     for s in (-1, 1):
         piv = empty(C.name + '_eye', (s * ex, ey, ez), parent); C.eyes.append(piv)
         ellipsoid('sclera', (0, 0, 0), (r, r, r), mat('#f2eee6', .25), piv, 20)
@@ -178,9 +178,9 @@ def build_hair(C, P, parent):
         return z > thr + (.04 if style != 'buzz' else 0) and not (y < -.3 and z < .5 and style == 'buns' and False)
     bad = [f for f in bm.faces if not all(keep(v) for v in f.verts)]
     bmesh.ops.delete(bm, geom=bad, context='FACES')
-    for _ in range(14):
+    for _ in range(40):
         bd = [v for v in bm.verts if any(e.is_boundary for e in v.link_edges)]
-        bmesh.ops.smooth_vert(bm, verts=bd, factor=.6, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bmesh.ops.smooth_vert(bm, verts=bd, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.verts.ensure_lookup_table(); bm.normal_update()
     th = {'buzz': .004, 'slick': .012, 'part': .014, 'buns': .012}[style]
     for v in bm.verts:
@@ -194,7 +194,7 @@ def build_hair(C, P, parent):
     ho = to_obj(C.name + '_hair', bm, hm, parent=parent)
     mod = ho.modifiers.new('s', 'SOLIDIFY'); mod.thickness = .004; mod.offset = -1
     if style == 'buns':
-        for s in (-1, 1): ellipsoid(C.name + '_bun', (s * .062, .035, .125), (.04, .04, .04), hm, parent)
+        for s in (-1, 1): ellipsoid(C.name + '_bun', (s * .05, .04, .165), (.03, .03, .03), hm, parent)
 
 # ---------------------------------------------------------------- body
 def superellipse(a, b, n=40, p=2.6):
@@ -235,7 +235,7 @@ def build_body(C, P, root):
     C.torso = loft(C.name + '_jacket', secs, jm, root)
     bm = bmesh.new(); bm.from_mesh(C.torso.data); C.tbvh = BVHTree.FromBMesh(bm); bm.free()
     # neck + collar
-    nk = loft(C.name + '_neck', [(1.46, .052, .052, 0), (1.56, .047, .05, -.002), (1.62, .05, .052, -.003)], sk, root, 24)
+    nk = loft(C.name + '_neck', [(1.46, .062, .06, 0), (1.56, .056, .058, -.002), (1.64, .058, .06, -.003)], sk, root, 24)
     shirt = mat(P.get('shirt', '#f2f0ea'), .5)
     loft(C.name + '_collar', [(1.485, .066, .068, 0), (1.545, .062, .064, 0)], shirt, root, 28)
     # V of shirt + lapels
@@ -288,7 +288,7 @@ def make(name, P, loc=(0, 0, 0), yaw=0, scale=(1, 1, 1)):
     C = Char(); C.name = name; C.P = P
     root = empty(name + '_root', loc); root.rotation_euler = (0, 0, math.radians(yaw)); root.scale = scale; C.root = root
     build_body(C, P, root) if False else None
-    hp = empty(name + '_head', (0, -.004, 1.585 + P.get('neck', 0)), root); C.hp = hp
+    hs = P.get('hs', 1.22); hp = empty(name + '_head', (0, -.004, 1.585 + P.get('neck', 0) + (hs - 1) * .11), root); hp.scale = (hs, hs, hs); C.hp = hp
     build_head(C, P, hp); build_hair(C, P, hp)
     # body needs shirt mat etc.; built after head so neck can use skin
     build_body(C, P, root)
@@ -299,7 +299,7 @@ CAST = {
                 jaw=.18, chin=1.3, nose=1.1, brow=1.1, cheek=.9, body=(.205, .105, .0), neck=.035, mouth_w=.2),
     'BIGRON': dict(skin='#d89a78', iris='#5b4636', brow_c='#6e6a68', lip='#a85a55', hair='#8a8683', hair_style='buzz', suit='#1d2d52', lapel='#111b33', tie='#b3202f', neckwear='tie',
                    jaw=-.05, chin=1.6, nose=1.2, brow=1.6, cheek=1.3, body=(.27, .14, .07), neck=.02, mouth_w=.23, brow_t=.009, arm_r=.065),
-    'DALE': dict(skin='#e8bf9a', iris='#6a8f4a', brow_c='#6a4328', lip='#c0766c', hair='#8a5a38', hair_style='part', suit='#c8962c', lapel='#8f6a1a', tie='#1f6f78', neckwear='tie',
+    'DALE': dict(skin='#e8bf9a', iris='#6a8f4a', brow_c='#6a4328', lip='#c0766c', hair='#5a3418', hair_style='part', suit='#c8962c', lapel='#8f6a1a', tie='#1f6f78', neckwear='tie',
                  jaw=.3, chin=.8, nose=1.5, brow=.9, cheek=.6, body=(.17, .092, -.0), neck=.045, mouth_w=.17, arm_r=.042),
     'PRIYA': dict(skin='#b9784f', iris='#3b2a1c', brow_c='#120d0b', lip='#9c4a4e', hair='#100c0c', hair_style='buns', suit='#1c1c22', lapel='#2c2c36', shirt='#1f9fa8', tie=None, neckwear=None,
                   jaw=.3, chin=.7, nose=.9, brow=.7, cheek=1.0, body=(.175, .095, .0), neck=.035, mouth_w=.19, arm_r=.043),
