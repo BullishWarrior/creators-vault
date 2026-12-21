@@ -50,13 +50,14 @@ def dom_group(v, names, dl):
     if not v[dl]: return ''
     g = max(v[dl].items(), key=lambda kv: kv[1])[0]; return names.get(g, '')
 
-def garment(body, arm, name, keep, zmin, off, m, zmax=9, face_cut=None, lapel=None, neck=None, wrist=None):
+def garment(body, arm, name, keep, zmin, off, m, zmax=9, face_cut=None, lapel=None, neck=None, wrist=None, keep_fn=None):
     """Duplicate part of the body skin (by dominant bone), push it out along the normals, give it a material. Keeps the armature modifier."""
     me = body.data.copy(); ob = body.copy(); ob.data = me; ob.name = name; link(ob, body)
     bm = bmesh.new(); bm.from_mesh(me); dl = bm.verts.layers.deform.verify(); names = {g.index: g.name for g in body.vertex_groups}
     def bad(v):
         if not dom_group(v, names, dl).startswith(keep) or v.co.z < zmin or v.co.z > zmax: return True
         if neck is not None and (abs(v.co.x) < .2 and v.co.z > neck - max(0.0, abs(v.co.x) - .075) * .5): return True      # smooth neckline sloping down over the trapezius
+        if keep_fn is not None and not keep_fn(v.co): return True
         if wrist is not None and abs(v.co.x) > wrist: return True                                      # straight cuff line
         return False
     kill = [v for v in bm.verts if bad(v)]
@@ -167,6 +168,8 @@ def build(name, P):
     zv = zt - .02; vb = zv - .36
     wx = abs(arm.data.bones['hand_l'].head_local.x) - .005
     jm = jacket_mat(P, zv, vb)
+    pants = garment(body, arm, name + '_pants', ('pelvis', 'thigh', 'calf', 'spine_01'), -1, .012, mat(P.get('pants', '#1a1a22'), .6), zmax=zw + .14); _pending.append(pants)
+    shoes = garment(body, arm, name + '_shoes', ('foot', 'ball'), -1, .01, mat('#0c0c0c', .35, coat=.4)); _pending.append(shoes)
     jk = garment(body, arm, name + '_jacket', ('spine', 'clavicle', 'upperarm', 'lowerarm', 'pelvis'), zw, .017, jm, neck=zt + .004, wrist=wx)
     sh = jk
     # collar band + neckwear sit on the shirt front
@@ -181,9 +184,10 @@ def build(name, P):
             if q: ell(name + '_stud', (0, q.y - .004, q.z), (.005, .003, .005), mat('#0c0c0c', .15, coat=1))
     elif P['neckwear'] == 'tie':
         tm = mat(P['tie'], .4, sheen=.3); ell(name + '_knot', (0, y0 - .012, zv - .01), (.017, .013, .016), tm)
-        for i in range(12):
-            z = zv - .03 - i * .026; w = .011 + .0095 * min(1, i / 7) - (.006 * max(0, i - 9)); q = front_hit(sh, 0, z)
-            if q: ell(name + '_blade', (0, q.y - .003, z), (w, .004, .03), tm)
+        def tie_w(z):
+            t = max(0.0, min(1.0, (zv - .03 - z) / .3)); return .02 + .016 * min(1, t / .8) - .02 * max(0, t - .8) / .2
+        def tie_keep(c): return c.y < -.01 and zv - .335 < c.z < zv - .02 and abs(c.x) < tie_w(c.z)
+        tb = garment(body, arm, name + '_tie', ('spine', 'clavicle'), zv - .34, .0215, tm, zmax=zv - .02, keep_fn=tie_keep); _pending.append(tb)
     for k in range(2):
         q = front_hit(jk, 0, zv - .42 - k * .1)
         if q: ell(name + '_btn', (0, q.y - .004, q.z), (.007, .004, .007), mat('#0c0c0c', .2, coat=1))
@@ -223,8 +227,8 @@ def build(name, P):
     # ---- pose: arms down and forward onto the podium ----
     for sgn, side in ((1, 'l'), (-1, 'r')):
         rot_bone(arm, f'upperarm_{side}', 'Y', 72 * sgn); rot_bone(arm, f'lowerarm_{side}', 'X', -75)
-    arm.scale = P['scale']; arm.location = (P['x'], 0, 0)
-    if MODE != 'solo':
+    arm.scale = P['scale']; arm.location = (P['x'], P.get('y', 0), P.get('z', 0))
+    if MODE not in ('solo', 'lib'):
         pm = mat('#1c1a26', .25, coat=.6); sx = .68
         for (cx, cy, cz, w, d, h, m_) in ((0, -.4, .52, sx * 2, .5, 1.04, pm), (0, -.4, 1.06, sx * 2 + .06, .56, .05, mat('#2a2738', .2, coat=.8)), (0, -.66, .5, sx * 1.8, .02, .06, mat(P['pod'], .4, emit=P['pod']))):
             bm_ = bmesh.new(); bmesh.ops.create_cube(bm_, size=1)
@@ -232,29 +236,30 @@ def build(name, P):
             me_ = bpy.data.meshes.new('pod'); bm_.to_mesh(me_); bm_.free(); o_ = bpy.data.objects.new('pod', me_); me_.materials.append(m_); sc.collection.objects.link(o_)
     return dict(arm=arm, ez=ez, scale=P['scale'])
 
-built = {}
-if MODE == 'solo': names = [SOLO]
-else: names = ['BIGRON', 'DALE', 'MAX', 'PRIYA']
-for n in names: built[n] = build(n, CAST[n])
-if MODE == 'solo': built[SOLO]['arm'].location = (0, 0, 0)
+if MODE != 'lib':
+    built = {}
+    if MODE == 'solo': names = [SOLO]
+    else: names = ['BIGRON', 'DALE', 'MAX', 'PRIYA']
+    for n in names: built[n] = build(n, CAST[n])
+    if MODE == 'solo': built[SOLO]['arm'].location = (0, 0, 0)
 
-# ---------- studio ----------
-w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.045, .04, .07, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .6; sc.world = w
-wall = bpy.data.objects.new('wall', bpy.data.meshes.new('wall')); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=14); bm.to_mesh(wall.data); bm.free()
-wall.rotation_euler[0] = math.pi / 2; wall.location = (0, 2.2, 1.5); wall.data.materials.append(mat('#1a1626', .8)); sc.collection.objects.link(wall)
-for i in range(-6, 7):
-    bar = ell('bar', (i * .9, 2.0, 1.6), (.02, .02, 1.2), mat('#7b2fbf' if i % 2 else '#e8a317', .5, emit='#7b2fbf' if i % 2 else '#e8a317'));
-def area(loc, tgt, e, size, col=(1, 1, 1)):
-    l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.location = loc
-    t = bpy.data.objects.new('t', None); sc.collection.objects.link(t); t.location = tgt; c = o.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
-area((-3, -4, 4), (0, 0, 1.4), 900, 5, (1, .94, .86)); area((4, -3, 2.5), (0, 0, 1.3), 300, 5, (.85, .9, 1)); area((0, 3, 3.5), (0, 0, 1.5), 500, 4, (1, .85, 1))
-cd = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cd); sc.collection.objects.link(co); sc.camera = co
-if MODE == 'solo':
-    cd.lens = 85; ez = built[SOLO]['ez'] * built[SOLO]['scale'][2]; co.location = (-.35, -2.2, ez - .08); tg = Vector((0, 0, ez - .22))
-else:
-    cd.lens = 40; co.location = (0, -8.0, 1.5); tg = Vector((0, 0, 1.15))
-t = bpy.data.objects.new('t', None); sc.collection.objects.link(t); t.location = tg
-k = co.constraints.new('TRACK_TO'); k.target = t; k.track_axis = 'TRACK_NEGATIVE_Z'; k.up_axis = 'UP_Y'
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 32; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'
-sc.render.resolution_x, sc.render.resolution_y = (1080, 1350) if MODE == 'solo' else (1920, 1080); sc.render.resolution_percentage = PCT
-sc.render.filepath = OUT; bpy.ops.render.render(write_still=True); print('rendered', OUT)
+    # ---------- studio ----------
+    w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.045, .04, .07, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .6; sc.world = w
+    wall = bpy.data.objects.new('wall', bpy.data.meshes.new('wall')); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=14); bm.to_mesh(wall.data); bm.free()
+    wall.rotation_euler[0] = math.pi / 2; wall.location = (0, 2.2, 1.5); wall.data.materials.append(mat('#1a1626', .8)); sc.collection.objects.link(wall)
+    for i in range(-6, 7):
+        bar = ell('bar', (i * .9, 2.0, 1.6), (.02, .02, 1.2), mat('#7b2fbf' if i % 2 else '#e8a317', .5, emit='#7b2fbf' if i % 2 else '#e8a317'));
+    def area(loc, tgt, e, size, col=(1, 1, 1)):
+        l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.location = loc
+        t = bpy.data.objects.new('t', None); sc.collection.objects.link(t); t.location = tgt; c = o.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
+    area((-3, -4, 4), (0, 0, 1.4), 900, 5, (1, .94, .86)); area((4, -3, 2.5), (0, 0, 1.3), 300, 5, (.85, .9, 1)); area((0, 3, 3.5), (0, 0, 1.5), 500, 4, (1, .85, 1))
+    cd = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cd); sc.collection.objects.link(co); sc.camera = co
+    if MODE == 'solo':
+        cd.lens = 85; ez = built[SOLO]['ez'] * built[SOLO]['scale'][2]; co.location = (-.35, -2.2, ez - .08); tg = Vector((0, 0, ez - .22))
+    else:
+        cd.lens = 40; co.location = (0, -8.0, 1.5); tg = Vector((0, 0, 1.15))
+    t = bpy.data.objects.new('t', None); sc.collection.objects.link(t); t.location = tg
+    k = co.constraints.new('TRACK_TO'); k.target = t; k.track_axis = 'TRACK_NEGATIVE_Z'; k.up_axis = 'UP_Y'
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 32; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'
+    sc.render.resolution_x, sc.render.resolution_y = (1080, 1350) if MODE == 'solo' else (1920, 1080); sc.render.resolution_percentage = PCT
+    sc.render.filepath = OUT; bpy.ops.render.render(write_still=True); print('rendered', OUT)
