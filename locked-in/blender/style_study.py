@@ -43,11 +43,17 @@ def toon(hexc, shade=True, hatch=True, tone=False):
     if hatch:
         tc = N('ShaderNodeTexCoord'); sep = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Window'], sep.inputs[0])
         sx = N('ShaderNodeMath'); sx.operation = 'MULTIPLY'; L(sep.outputs[0], sx.inputs[0]); sx.inputs[1].default_value = 9 / 16   # square pixels in 9:16
+        # hand-drawn feel: strokes wobble a little, and get fatter as the shadow deepens
+        nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 7; nz.inputs['Detail'].default_value = 1; L(tc.outputs['Window'], nz.inputs['Vector'])
+        wob = N('ShaderNodeMath'); wob.operation = 'MULTIPLY_ADD'; L(nz.outputs['Fac'], wob.inputs[0]); wob.inputs[1].default_value = .006; wob.inputs[2].default_value = -.003
+        wid = N('ShaderNodeMath'); wid.operation = 'MULTIPLY_ADD'; L(dot.outputs['Value'], wid.inputs[0]); wid.inputs[1].default_value = -.35; wid.inputs[2].default_value = .27
+        wid.use_clamp = True
         def stripes(sign, freq):
             s = N('ShaderNodeMath'); s.operation = 'MULTIPLY_ADD'; L(sx.outputs[0], s.inputs[0]); s.inputs[1].default_value = sign; L(sep.outputs[1], s.inputs[2])
-            f = N('ShaderNodeMath'); f.operation = 'MULTIPLY'; L(s.outputs[0], f.inputs[0]); f.inputs[1].default_value = freq
+            s2 = N('ShaderNodeMath'); s2.operation = 'ADD'; L(s.outputs[0], s2.inputs[0]); L(wob.outputs[0], s2.inputs[1])
+            f = N('ShaderNodeMath'); f.operation = 'MULTIPLY'; L(s2.outputs[0], f.inputs[0]); f.inputs[1].default_value = freq
             fr = N('ShaderNodeMath'); fr.operation = 'FRACT'; L(f.outputs[0], fr.inputs[0])
-            ln = N('ShaderNodeMath'); ln.operation = 'LESS_THAN'; L(fr.outputs[0], ln.inputs[0]); ln.inputs[1].default_value = .34; return ln.outputs[0]
+            ln = N('ShaderNodeMath'); ln.operation = 'LESS_THAN'; L(fr.outputs[0], ln.inputs[0]); L(wid.outputs[0], ln.inputs[1]); return ln.outputs[0]
         d1, d2 = stripes(1, 105), stripes(-1, 105)
         in_mid = N('ShaderNodeMath'); in_mid.operation = 'LESS_THAN'; L(lit, in_mid.inputs[0]); in_mid.inputs[1].default_value = .5      # not lit
         in_dark = N('ShaderNodeMath'); in_dark.operation = 'LESS_THAN'; L(mid, in_dark.inputs[0]); in_dark.inputs[1].default_value = .5   # darkest band
@@ -254,6 +260,13 @@ for v in bm.verts:                          # snap the cut edge onto the smooth 
 bm.to_mesh(hair.data); bm.free()
 for v in hair.data.vertices: u = v.co.normalized(); v.co = head_point(u, .03)
 prep(hair, 'hair', '#2a1f1a', t=.012)
+# side part and comb strokes, so the hair reads as slicked hair, not a helmet
+def scalp(x0, t, out=.05):
+    a = .35 + t * 1.25                                   # angle from the front hairline over the top toward the back
+    return head_point(Vector((x0 * (1 - .25 * t), -math.cos(a), math.sin(a) * .95)).normalized(), out)
+curve('part', [scalp(-.3, t, .052) for t in (.2, .35, .5, .7, .9)], .006, '#0a0a0a')
+for x0, t0, t1 in ((-.42, .05, .7), (-.55, .1, .6), (-.66, .15, .55), (-.14, .02, .8), (.02, .0, .75), (.18, .03, .7), (.34, .06, .65), (.5, .1, .6), (.64, .15, .5)):
+    t0 = max(t0, .24); curve('strand', [scalp(x0, t0 + (t1 - t0) * k / 4, .05) for k in range(5)], .0035, '#0a0a0a')
 # sweat drops on forehead and cheek
 for (x, z, k) in ((-.18, .36, .55), (.12, .4, .5), (.36, .3, .45), (-.48, .15, .5), (.3, -.22, .55), (-.05, .3, .4), (.52, .05, .45)):
     p = head_point(face_dir(x, z), .07)
