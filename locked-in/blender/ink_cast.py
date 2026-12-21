@@ -35,9 +35,9 @@ def toon(hexc, shade=True, hatch=True, tone=False):
     # band value: 1.0 lit, .74 mid, .52 shadow
     def thr(v, t):
         c = N('ShaderNodeMath'); c.operation = 'GREATER_THAN'; L(v, c.inputs[0]); c.inputs[1].default_value = t; return c.outputs[0]
-    lit, mid = thr(dot.outputs['Value'], .12), thr(dot.outputs['Value'], -.25)
-    a = N('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; L(lit, a.inputs[0]); a.inputs[1].default_value = .26; L(mid, a.inputs[2])   # lit*.26 + mid
-    band = N('ShaderNodeMath'); band.operation = 'MULTIPLY_ADD'; L(a.outputs[0], band.inputs[0]); band.inputs[1].default_value = .22; band.inputs[2].default_value = .52
+    lit, mid = thr(dot.outputs['Value'], .3), thr(dot.outputs['Value'], -.1)
+    a = N('ShaderNodeMath'); a.operation = 'MULTIPLY_ADD'; L(lit, a.inputs[0]); a.inputs[1].default_value = 1.29; L(mid, a.inputs[2])   # lit*.26 + mid
+    band = N('ShaderNodeMath'); band.operation = 'MULTIPLY_ADD'; L(a.outputs[0], band.inputs[0]); band.inputs[1].default_value = .28; band.inputs[2].default_value = .36
     col = N('ShaderNodeMix'); col.data_type = 'RGBA'; col.blend_type = 'MULTIPLY'; col.inputs[0].default_value = 1
     L(basecol, col.inputs[6]); L(band.outputs[0], col.inputs[7]); cur = col.outputs[2]
     if hatch:
@@ -54,11 +54,11 @@ def toon(hexc, shade=True, hatch=True, tone=False):
             f = N('ShaderNodeMath'); f.operation = 'MULTIPLY'; L(s2.outputs[0], f.inputs[0]); f.inputs[1].default_value = freq
             fr = N('ShaderNodeMath'); fr.operation = 'FRACT'; L(f.outputs[0], fr.inputs[0])
             ln = N('ShaderNodeMath'); ln.operation = 'LESS_THAN'; L(fr.outputs[0], ln.inputs[0]); L(wid.outputs[0], ln.inputs[1]); return ln.outputs[0]
-        d1, d2 = stripes(1, 105), stripes(-1, 105)
+        d1, d2 = stripes(1, 80), stripes(-1, 80)
         in_mid = N('ShaderNodeMath'); in_mid.operation = 'LESS_THAN'; L(lit, in_mid.inputs[0]); in_mid.inputs[1].default_value = .5      # not lit
         in_dark = N('ShaderNodeMath'); in_dark.operation = 'LESS_THAN'; L(mid, in_dark.inputs[0]); in_dark.inputs[1].default_value = .5   # darkest band
         h1 = N('ShaderNodeMath'); h1.operation = 'MULTIPLY'; L(d1, h1.inputs[0]); L(in_mid.outputs[0], h1.inputs[1])
-        h2 = N('ShaderNodeMath'); h2.operation = 'MULTIPLY'; L(d2, h2.inputs[0]); L(in_dark.outputs[0], h2.inputs[1])
+        h2 = N('ShaderNodeMath'); h2.operation = 'MULTIPLY'; L(in_dark.outputs[0], h2.inputs[0]); h2.inputs[1].default_value = .8      # darkest band: near-solid ink shape
         hh = N('ShaderNodeMath'); hh.operation = 'MAXIMUM'; L(h1.outputs[0], hh.inputs[0]); L(h2.outputs[0], hh.inputs[1])
         ink = N('ShaderNodeMix'); ink.data_type = 'RGBA'; L(hh.outputs[0], ink.inputs[0]); L(cur, ink.inputs[6]); ink.inputs[7].default_value = (.02, .02, .02, 1)
         cur = ink.outputs[2]
@@ -70,7 +70,7 @@ def outline_mat():
     em.inputs['Color'].default_value = (0, 0, 0, 1)
     nt.links.new(g.outputs['Backfacing'], mx.inputs[0]); nt.links.new(em.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); return m
 BLACK = outline_mat(); INK = toon('#0a0a0a', False)
-def outline(o, t=.012):
+def outline(o, t=.018):
     n = len(o.data.materials)
     for _ in range(n): o.data.materials.append(BLACK)          # one outline slot per material, so every face's shell turns black
     md = o.modifiers.new('outline', 'SOLIDIFY'); md.thickness = t; md.offset = 1; md.use_flip_normals = True; md.material_offset = n
@@ -102,7 +102,7 @@ def gx4(u, c, sx, sy, sz):                      # flat-topped bump with steep si
     return math.exp(-((((u.x - c[0]) / sx) ** 2 + ((u.y - c[1]) / sy) ** 2 + ((u.z - c[2]) / sz) ** 2)) ** 2)
 
 
-DEFAULT = dict(H=.5, WIDE=.58, TALL=1.56, EYE_A=.225, EYE_UP=.052, NOSE_TIP_Z=-.36, jowl=.02, nose=.19, chin=.07, lipsize=.14, jaw=.5,
+DEFAULT = dict(H=.5, WIDE=.58, TALL=1.56, EYE_A=.225, EYE_UP=.028, NOSE_TIP_Z=-.36, jowl=.02, nose=.19, chin=.07, lipsize=.14, jaw=.28,
                skin='#f0c79c', lip='#e8939b', iris='#8a6a3a', bags=.62, stubble=1.0, brow='#1f1612', brow_t=1.0, brow_tilt=.14, glasses=True, stache=True,
                frown=.012, hair='#2a1f1a', hair_style='slick', hairline=.5, drops=7, neck=0.0, jacket='#5d2d73', lapel='#2b1a33', shirt='#f4f1ea',
                neckwear='bow', tie='#d62839', tie2='#7a1020', earrings=False, body=1.0, pos=(0, 0, 0))
@@ -212,7 +212,7 @@ def build(P):
     me.materials.append(toon(SKIN, tone=True)); me.materials.append(toon('#e8939b'))
     for p in me.polygons:
         if in_lip(Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices)).normalized()): p.material_index = 1
-    head.name = 'head'; bpy.context.view_layer.objects.active = head; bpy.ops.object.shade_smooth(); outline(head, .013)
+    head.name = 'head'; bpy.context.view_layer.objects.active = head; bpy.ops.object.shade_smooth(); outline(head, .02)
     # the in_lip test used positions, so redo it with directions for accuracy
     for p in me.polygons:
         c = Vector(sum((me.vertices[i].co - HC for i in p.vertices), Vector()) / len(p.vertices))
