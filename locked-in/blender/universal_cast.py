@@ -133,11 +133,11 @@ def rot_bone(arm, bone, axis, deg):
 
 CAST = {
     'MAX':    dict(sex='Male', skin='#f4d2b8', hair_style='Hair_SimpleParted', hair='#3a2a20', brow='#2a1d16', jacket='#5a2a78', lapel='#1a0d26', shirt='#f4f1ea',
-                   neckwear='bow', tie='#101010', glasses='round', stache=True, scale=(1, 1, 1), x=.85, pod='#7b2fbf'),
+                   neckwear='bow', tie='#101010', glasses=None, stache=False, scale=(1, 1, 1), x=.85, pod='#7b2fbf'),
     'BIGRON': dict(sex='Male', skin='#f0c0a4', hair_style='Hair_Buzzed', hair='#b8b8c0', brow='#a0a0a8', jacket='#1d2d52', lapel='#16223c', shirt='#f4f4ee',
                    neckwear='tie', tie='#b3202f', glasses=None, stache=False, scale=(1.22, 1.12, .97), x=-2.55, pod='#d62839'),
     'DALE':   dict(sex='Male', skin='#f6d4bc', hair_style='Hair_SimpleParted', hair='#8a5a38', brow='#6a4630', jacket='#c8962c', lapel='#a07420', shirt='#fbfbf5',
-                   neckwear='tie', tie='#1f6f78', glasses='rect', stache=False, scale=(.84, .92, 1.1), x=-.85, pod='#f2c230'),
+                   neckwear='tie', tie='#1f6f78', glasses=None, stache=False, scale=(.84, .92, 1.1), x=-.85, pod='#f2c230'),
     'PRIYA':  dict(sex='Female', skin='#c58a62', hair_style='Hair_Buns', hair='#120d0b', brow='#16100e', jacket='#1b1b24', lapel='#1b1b24', shirt='#1f9fa8',
                    neckwear='none', tie=None, glasses=None, stache=False, scale=(.95, .95, .98), x=2.55, pod='#1f9fa8', female=True),
 }
@@ -227,6 +227,13 @@ def build(name, P):
     # ---- pose: arms down and forward onto the podium ----
     for sgn, side in ((1, 'l'), (-1, 'r')):
         rot_bone(arm, f'upperarm_{side}', 'Y', 72 * sgn); rot_bone(arm, f'lowerarm_{side}', 'X', -75)
+    # ---- stylise: big sculpted head, long neck, clay skin (reference look) ----
+    hs = P.get('head', 1.28); hp = arm.pose.bones['Head']; hp.scale = (hs * P.get('hw', 1.0), hs * P.get('hh', 1.04), hs)
+    npb = arm.pose.bones['neck_01']; npb.scale = (1.15, 1.3, 1.15)
+    sk = body.data.materials[0].node_tree.nodes['Principled BSDF']
+    sk.inputs['Roughness'].default_value = .62
+    for k, v in (('Subsurface Weight', .35), ('Subsurface Radius', (1.0, .35, .2))):
+        if k in sk.inputs: sk.inputs[k].default_value = v
     arm.scale = P['scale']; arm.location = (P['x'], P.get('y', 0), P.get('z', 0))
     if MODE not in ('solo', 'lib'):
         pm = mat('#1c1a26', .25, coat=.6); sx = .68
