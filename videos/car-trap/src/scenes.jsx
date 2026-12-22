@@ -58,7 +58,6 @@ export const Question = ({c}) => { const t = useT(); const months = t<c(6)?48:Ma
 export const OfficeScene = ({c}) => { const t = useT(); return <>
   <Office/>
   <Person x={420} y={800} mood="sad"/>
-  <rect x={640} y={720} width={900} height={50} rx={14} fill="#6f4e37" stroke={C.ink} strokeWidth={8}/>
   <Person kind="fin" x={1650} y={800} mood="happy"/>
   <Head text="THE FINANCE OFFICE" at={0.2}/>
   <Pop at={c(1)} until={c(4)} x={960} y={360}><Bubble lines={t<c(2)?['Where dealers make','serious money']:t<c(3)?['The car is sold.']:['Now sell everything','AROUND the car']} w={700} tail="right"/></Pop>
