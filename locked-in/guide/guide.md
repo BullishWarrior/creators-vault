@@ -60,6 +60,8 @@ One video goes through nine stages. The order matters more than anything else in
 
 **Your computer.** Any reasonably modern laptop will do, because the render uses very few light rays. For scale: the demo episode is 89 seconds long, has 2,670 frames at 1080×1920, and each frame took about 6 to 8 seconds of work on one processor core. With four running side by side that is roughly an hour and a quarter. A slower machine still works. It just takes longer.
 
+**No computer? A phone works.** Claude Code can run on an online machine that you control from the Claude app, so the phone only shows you the results. The steps are at the end of section 4.
+
 **What the voices cost.** All the voices and effects for the 89-second demo episode used about 1,650 ElevenLabs credits. Check that against the monthly credits in the plan you are looking at.
 
 **The licence trap.** ElevenLabs says audio made on its free plan cannot be used commercially, even if you upgrade later. If you plan to earn anything, subscribe before you generate the voices you will publish.
@@ -83,6 +85,20 @@ Set up this folder for making 3D animated shorts in code.
 
 If something will not install, tell me exactly what failed and give me the simplest alternative. Do not pretend a step worked.
 ```
+
+**Doing it all on a phone**
+
+The show behind the demo clip was made in Claude Code cloud sessions. The drawing happens on Anthropic's machines, so an old phone is fine.
+
+1. **Get a paid Claude plan** that includes Claude Code. The free plan does not include cloud sessions.
+2. **Make a free GitHub account** and an empty private repository, which is an online folder with a history. This is where your show is kept.
+3. **Open the Code tab in the Claude app**, connect GitHub and start a session with that repository.
+4. **Paste the setup prompt above**, then carry on with the rest of this guide in the same way.
+5. **If the Blender download is blocked**, open the settings of your cloud environment and add `download.blender.org` to the allowed websites. Then ask Claude to try again.
+6. **End every work session with this:** "Commit and push everything I need to keep." The online machine is temporary. Anything that was not pushed can disappear.
+7. **Ask for the finished video in the chat**, save it to your phone and post it.
+
+**What is harder on a phone.** Long prompts are fiddly to edit, small mistakes are harder to spot, and a long render can be cut off if the machine goes to sleep. Ask Claude to draw in short batches and to skip frames that already exist. If you can borrow a computer for the set and character stage, do.
 
 # 5. The style, explained
 
