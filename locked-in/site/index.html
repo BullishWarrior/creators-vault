@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ink style animation kit</title>
+<meta name="claude:search" content="Sales page for a downloadable kit that teaches how to make 3D animated shorts in an engraved ink style with an AI coding assistant and Blender. Shows a demo clip, what is inside, one free prompt to copy, what buyers need, the price and answers to common questions. Teal game show stage with red curtains and gold bulbs. Also a landing page or product page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap">
+<style>
+:root{color-scheme:dark;--teal:#1f4649;--deep:#17363a;--red:#8f2f33;--gold:#f2b92a;--cream:#f7ecc8;--ink:#130f11}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--teal);color:var(--cream);font:400 17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img,video{max-width:100%;display:block}h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,40px);margin-bottom:22px}h3{font-size:20px;margin-bottom:6px}p{margin:0 0 14px;max-width:62ch}a{color:inherit}
+.band{padding:clamp(40px,6vw,76px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);padding:9px max(5vw,16px)}nav .in{display:flex;align-items:center;gap:22px}nav b{font-weight:900;margin-right:auto}nav a{text-decoration:none;padding:10px 0;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 26px;background:var(--gold);color:var(--ink);font:900 18px Inter,sans-serif;text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);cursor:pointer}.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--ink)}nav .btn{min-height:44px;font-size:15px;padding:6px 16px;box-shadow:none}.btn[aria-disabled]{background:#cdbf98;cursor:default;transform:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hero{background:var(--deep);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);border-bottom:5px solid var(--ink)}.hero>div{padding:clamp(36px,6vw,84px) 5vw;padding-left:max(5vw,calc((100vw - 1160px)/2));align-self:center}.hero p{font-size:19px;margin:20px 0 28px}.hero img{width:100%;height:min(82vh,760px);object-fit:cover;object-position:50% 22%;border-left:5px solid var(--ink)}
+.bulbs{height:26px;background:radial-gradient(circle,#fff3c4 0 6px,var(--ink) 6.5px 8px,transparent 8.5px) 0 0/30px 26px,#d79b2f;border-block:4px solid var(--ink)}
+.demo{background:var(--red)}.demo .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}video{width:100%;aspect-ratio:9/16;border:5px solid var(--ink);background:#000}
+.look{list-style:none;padding:0;margin:0}.look li{padding:13px 0;border-top:2px solid #0004}.look b{display:block}
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 30px}.cast img{border:4px solid var(--ink);width:100%}
+.get{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 40px}.get strong{display:block;font-size:46px;font-weight:900;line-height:1;color:var(--gold);margin-bottom:8px}
+.cream{background:var(--cream);color:var(--ink)}
+.toc{columns:3 220px;column-gap:44px;list-style:none;padding:0;margin:0}.toc li{break-inside:avoid;padding:8px 0;border-bottom:1.5px solid #130f1130}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px;padding:22px;background:var(--ink);color:var(--cream);font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(28px,5vw,72px)}ul.p{padding-left:20px;margin:0}ul.p li{margin-bottom:9px}
+.buy{background:var(--red);text-align:center}.buy p{margin-inline:auto}.price{font-size:clamp(64px,10vw,104px);font-weight:900;line-height:1;margin:6px 0 16px;color:var(--gold)}
+details{border-top:2px solid #0005;padding:4px 0}summary{cursor:pointer;font-weight:600;padding:13px 0;font-size:18px}
+footer{background:var(--ink);font-size:15px}footer p{margin:0}
+@media(max-width:760px){nav a:not(.btn){display:none}.hero,.demo .in,.two,.get{grid-template-columns:minmax(0,1fr)}.hero img{height:auto;aspect-ratio:1/1;border-left:0;border-top:5px solid var(--ink)}.hero>div{padding-inline:max(5vw,16px)}.cast{grid-template-columns:repeat(2,minmax(0,1fr))}.demo video{max-width:340px;margin:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style></head><body>
+<nav><div class="in"><b>Ink style kit</b><a href="#inside">What you get</a><a href="#free">Free prompt</a><a href="#questions">Questions</a><a class="btn" href="#buy">Get the kit</a></div></nav>
+<header class="hero"><div><h1>Make 3D animated shorts like these without drawing anything</h1><p>A step-by-step guide and 19 prompts. You type what you want, an AI coding assistant writes the code, and Blender draws every frame.</p><a class="btn" href="#buy">Get the kit for&nbsp;<span class="pr"></span></a></div><img src="hero.jpg" alt="Big Ron, stretched to twice his normal height, standing between two shocked contestants on a game show stage"></header>
+<div class="bulbs"></div>
+<section class="band demo"><div class="in"><video controls playsinline preload="none" poster="poster.jpg" src="demo.mp4" aria-label="22-second demo clip"></video><div><h2>This clip was made with the method in the kit</h2><ul class="look"><li><b>Everybody bops on the beat</b>The heads, cuts, props and music all follow one 150 BPM clock.</li><li><b>Ink on real 3D shapes</b>The camera can move anywhere, but every frame still looks drawn.</li><li><b>The mouths follow the voices</b>The recordings drive the animation, so there is no lip-syncing by hand.</li><li><b>Captions land with the words</b>Each caption is timed to the moment the word is spoken.</li></ul></div></div></section>
+<section class="band" id="inside"><div class="in"><h2>What you get</h2><div class="cast"><img src="max.jpg" alt="Max, the host in a purple suit"><img src="ron.jpg" alt="Big Ron, bald with a grey moustache"><img src="dale.jpg" alt="Dale, thin with ginger hair and soot on his face"><img src="priya.jpg" alt="Priya in a mustard blazer"></div><div class="get"><div><strong>31 pages</strong>A PDF guide that takes you from an empty folder to a posted video, with a seven-day plan and a table of fixes.</div><div><strong>19 prompts</strong>In a text file, ready to paste: style, characters, expressions, sets, props, script, voices, music, camera, captions and sound.</div><div><strong>6 characters</strong>New starter characters written out in full. Change them, name them and use them in your own videos. The four above are ours and are not included.</div></div></div></section>
+<section class="band cream"><div class="in"><h2>Inside the guide</h2><ul class="toc" id="toc"></ul></div></section>
+<section class="band" id="free"><div class="in"><h2>Try one prompt for free</h2><p>This one works on any video you have made, animated or not. Paste it in with your script and some screenshots.</p><pre id="fp">Act as a stranger scrolling on their phone who owes me nothing. Look at a frame from every second of the finished video and read the script.
+
+Tell me:
+1. The exact second you would swipe away, and why.
+2. The three weakest moments.
+3. What is confusing if you have never seen this series.
+4. One thing to cut and one thing to move earlier.
+
+No compliments. If something is fine, leave it out.</pre><button class="btn" id="copy">Copy the prompt</button></div></section>
+<section class="band cream"><div class="in"><h2>Read this before you buy</h2><div class="two"><div><h3>You will need</h3><ul class="p"><li>A laptop or desktop computer</li><li>A paid Claude plan, or pay as you go, to run Claude Code</li><li>A paid ElevenLabs plan if you will earn money from your videos, or your own voice recordings</li><li>Blender, Python and FFmpeg, which are all free</li></ul></div><div><h3>What it is not</h3><ul class="p"><li>It is not an app. There is no button that makes the video for you.</li><li>It is not instant. Expect your first full video to take several days.</li><li>It is not a promise of views or income.</li></ul></div></div></div></section>
+<div class="bulbs"></div>
+<section class="band buy" id="buy"><div class="in"><h2>Get the whole kit</h2><div class="price pr"></div><p>One payment. The guide, all 19 prompts and the demo clip in one download. Keep everything you earn from the videos you make.</p><a class="btn" id="go">Buy the kit</a></div></section>
+<section class="band" id="questions"><div class="in"><h2>Questions</h2>
+<details open><summary>Do I need to know how to code or animate?</summary><p>No. You describe what you want and judge the pictures. You do need patience, because you will ask for changes many times.</p></details>
+<details><summary>Can I use a different AI assistant?</summary><p>Probably. The prompts are plain English, so an assistant that can write files and run commands should be able to follow them. It has only been tested with Claude Code.</p></details>
+<details><summary>Will my computer cope?</summary><p>Most modern ones will. The 89-second episode behind the demo clip took about an hour and a quarter to draw on four processor cores. A slower computer just takes longer.</p></details>
+<details><summary>Can I sell the videos I make?</summary><p>Yes, as long as the characters, voices and music are yours to use. The guide has a section on this. You cannot resell the guide or the prompts.</p></details>
+<details><summary>Is the code included?</summary><p>No. The prompts have your assistant write the code for your own characters and set.</p></details>
+</div></section>
+<footer class="band"><div class="in"><p>Demo voices are AI-generated. Not affiliated with Anthropic, Blender or ElevenLabs.</p></div></footer>
+<script>{
+// ---- CHANGE THESE TWO LINES ----
+const PRICE = '$9';
+const CHECKOUT = '';   // paste your checkout link between the quotes
+// --------------------------------
+document.querySelectorAll('.pr').forEach(e => e.textContent = PRICE);
+const go = document.getElementById('go');
+if (/^https:\/\//.test(CHECKOUT)) go.href = CHECKOUT; else { go.textContent = 'Checkout opens soon'; go.setAttribute('aria-disabled', 'true'); }
+document.getElementById('toc').innerHTML = ['Read this first','How the whole thing works','Tools you need','Setting up, step by step','The style, explained','Colour palette','Designing your own characters','The master style prompt','The character prompt','Expressions','Poses and body language','Building the set','Props that do something','Writing the script','Voices','Music and the bop','Camera and shots','Rendering','Captions, graphics and sound mix','The checklist before you post','Posting and improving','When it goes wrong','Small prompts worth keeping','Your first seven days','A worked example','Rights and staying out of trouble','Words you will meet'].map(x => `<li>${x}</li>`).join('');
+const c = document.getElementById('copy');
+c.addEventListener('click', async () => { try { await navigator.clipboard.writeText(document.getElementById('fp').textContent); c.textContent = 'Copied'; } catch { c.textContent = 'Select the text to copy it'; } setTimeout(() => c.textContent = 'Copy the prompt', 2000); });
+}</script></body></html>

@@ -97,8 +97,10 @@ def frame(S, t):
         if k == 'after': cam = (mix((x + 1.3, -.9, 2.5), (x + .3, -.7, 2.7), ease(u)), mix((x, y, 2.15), (x, y, 2.45), u), 40)
         elif k == 'tilt': w = ease(dt / 1.25); cam = (mix((x + .3, -.7, 2.7), (x - .6, -1.6, hz + .1), w), mix((x, y, 2.45), (x, y, hz + .40), w), 40 + 3 * w, 3 * math.sin(w * 3))
         else: w = ease((dt - le - .15) / 1.6); cam = (mix(mix((x - .6, -1.6, hz + .1), (x + .2, -.6, hz + .25), ease(dt / le)), (x + 1.6, -8.6, 4.0), w), mix((x, y, hz + .40), (x, y, 4.35), w), 43 - 4 * w, -3 * (1 - w))
-    elif k == 'plug':      # quick aside to camera, on the other side of the stage
-        MX((0, 'wow', 'up', None, (0, -4, -4)), (.6, 'talk', 'chest', None, (6, 0, 5)), (le * .62, 'grin', 'tocam', None, (-4, 0, -4)), (le - .1, 'sly', 'wide', None, (0, -4, 5))); rack(S, 0); w = out(dt / .4); cam = (mix(mix((hx - 1.9, -5.0, 3.1), (hx - 1.0, -3.6, 3.3), w), (hx + .35, -2.6, 3.5), ease(u)), (hx, .4, 3.3), 46, -5 * (1 - w))
+    elif k == 'plug':      # Max does an advert while Ron is already strapped in behind him
+        RON([(0, 'grump', (0, -4, 0)), (le * .45, 'angry', (12, -6, 0)), (le * .8, 'dead', (10, 0, 6))])
+        MX((0, 'wow', 'up', None, (0, -4, -4)), (.6, 'talk', 'chest', None, (6, 0, 5)), (le * .62, 'grin', 'tocam', None, (-4, 0, -4)), (le - .1, 'sly', 'wide', None, (0, -4, 5)), pos=(-6.95, -3.0))
+        w = out(dt / .4); cam = (mix(mix((-9.0, -11.6, 3.0), (-8.6, -10.4, 3.3), w), (-7.6, -9.6, 3.4), ease(u)), (-8.1, 0, 3.75), 50, -4 * (1 - w))
     elif k == 'next':
         MX((0, 'talk', 'chest', None, (0, 0, 4)), (.9, 'sly', 'side', None, (14, 0, 4)), (1.9, 'sly', 'wide', None, (4, 0, -4)), pos=(4.0, .8)); cam = (mix((2.4, -5.2, 3.0), (5.2, -4.6, 3.7), ease(u)), (4.8, 1.4, 3.2), 42)
     else:
