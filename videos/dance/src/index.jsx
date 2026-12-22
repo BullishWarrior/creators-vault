@@ -44,20 +44,24 @@ const CAST = [
    torso:TORSO_F, spine:0.44, sh:0.155, hw:0.078, upper:0.25, fore:0.23, thigh:0.37, shin:0.36, neck:0.08, head:0.98},
 ];
 
-const Face = ({L}) => <group>
-  {[-1,1].map(d => <group key={d} position={[d*0.044, 0.012, 0.102]} rotation={[0, d*0.3, d*0.07]}>
+const Face = ({L, e}) => { const [bl, br, jaw, smile, puck] = e; const open = Math.max(0, jaw-0.04); return <group>
+  {[-1,1].map(d => { const lid = 1 - 0.9*(d<0 ? br : bl); return <group key={d} position={[d*0.044, 0.012, 0.102]} rotation={[0, d*0.3, d*0.07]}>
+    <group scale={[1, lid, 1]}>
     <Ball r={0.024} c="#fbf7f0" s={[1.15, 0.72, 0.45]} line={false}/>
     <Ball p={[-d*0.002, -0.001, 0.0095]} r={0.0115} c={L.iris} s={[1,1,0.4]} line={false}/>
     <Ball p={[-d*0.002, -0.001, 0.0135]} r={0.0058} c={INK} s={[1,1,0.4]} line={false}/>
     <mesh position={[0.004, 0.004, 0.0165]}><sphereGeometry args={[0.0025, 8, 8]}/><meshBasicMaterial color="#fff"/></mesh>
     <mesh position={[0, 0.0015, 0.012]} scale={[1, 0.62, 1]}><torusGeometry args={[0.027, 0.0036, 6, 24, Math.PI]}/><meshBasicMaterial color={INK}/></mesh>
-    <mesh position={[0, 0.037, 0.008]} rotation={[0,0,Math.PI/2 - d*0.12]}><capsuleGeometry args={[0.0048, 0.036, 4, 8]}/><meshBasicMaterial color={L.hair}/></mesh>
-  </group>)}
+    </group>
+    <mesh position={[0, 0.037+open*0.02, 0.008]} rotation={[0,0,Math.PI/2 - d*0.12]}><capsuleGeometry args={[0.0048, 0.036, 4, 8]}/><meshBasicMaterial color={L.hair}/></mesh>
+  </group>; })}
   <mesh position={[0, -0.022, 0.115]} rotation={[0.25,0,0]} scale={[1,1,0.8]}><coneGeometry args={[0.017, 0.055, 10]}/><Toon c={L.skin}/></mesh>
-  <Ball p={[0, -0.066, 0.096]} r={0.027} c={L.lip} s={[1, 0.3, 0.45]} line={false}/>
-  <Ball p={[0, -0.079, 0.092]} r={0.022} c={L.lip} s={[1, 0.34, 0.45]} line={false}/>
+  {open>0.05 && <Ball p={[0, -0.074, 0.094]} r={0.02} c="#3d1216" s={[1.2-puck*0.4, Math.min(1.1, open*2.6), 0.4]} line={false}/>}
+  <Ball p={[0, -0.064+smile*0.002, 0.096+puck*0.008]} r={0.027} c={L.lip} s={[1+smile*0.35-puck*0.4, 0.3+puck*0.2, 0.45]} line={false}/>
+  <Ball p={[0, -0.078-open*0.05, 0.092+puck*0.008]} r={0.022} c={L.lip} s={[1+smile*0.3-puck*0.35, 0.34+puck*0.2, 0.45]} line={false}/>
+  {smile>0.25 && [-1,1].map(d => <Ball key={'s'+d} p={[d*(0.028+smile*0.008), -0.066+smile*0.006, 0.095]} r={0.006} c={L.lip} line={false}/>)}
   {[-1,1].map(d => <Ball key={d} p={[d*0.114, 0.0, 0]} r={0.028} c={L.skin} s={[0.55,1,0.7]}/>)}
-</group>;
+</group>; };
 
 const Hair = ({name, c}) => <group>
   <group rotation={[-0.62, 0, 0]} position={[0, 0.02, -0.004]}>
@@ -69,6 +73,22 @@ const Hair = ({name, c}) => <group>
       {[-1,1].map(d => <Ball key={'t'+d} p={[d*0.072, 0.098, 0.0]} r={0.022} c="#f4c542"/>)}
       {[-1,1].map(d => <mesh key={'r'+d} position={[d*0.118, -0.045, 0.01]}><torusGeometry args={[0.022, 0.004, 8, 24]}/><meshBasicMaterial color="#f4c542"/></mesh>)}</>}
 </group>;
+
+const CHAINS = [[0,1,2,3,4],[0,5,6,7,8],[0,9,10,11,12],[0,13,14,15,16],[0,17,18,19,20]];
+const Hand = ({wrist, elbow, pts, side, L}) => {
+  let j;
+  if (pts) { j = Array.from({length:21}, (_, i) => V([pts[i*3], pts[i*3+1], pts[i*3+2]]).multiplyScalar(1.15).add(wrist)); }
+  else { // not visible in the source: relaxed hand continuing the forearm
+    const d = wrist.clone().sub(elbow).normalize(); const n = d.clone().cross(V([0,0,1])).normalize();
+    j = [wrist]; [-2,-1,0,1,2].forEach(k => [0.035, 0.065, 0.085, 0.102].forEach(r => j.push(wrist.clone().addScaledVector(d, r*(k===-2?0.75:1)).addScaledVector(n, k*side*0.012*(0.4+r*8)))));
+  }
+  const rad = (i) => i===0 ? 0.03 : [0.017,0.013,0.011,0.009][(i-1)%4];
+  return <>
+    {CHAINS.map((ch, c) => ch.slice(1).map((v, k) => <Bone key={c+'-'+k} a={j[ch[k]]} b={j[v]} r1={k ? rad(ch[k]) : 0.019} r2={rad(v)} c={L.skin} joint={false}/>))}
+    {j.map((p, i) => <Ball key={i} p={p} r={rad(i)} c={L.skin} line={i>0 && i%4===0}/>)}
+    {[5,9,13].map(i => <Bone key={'p'+i} a={j[i]} b={j[i+4]} r1={0.017} r2={0.017} c={L.skin} joint={false}/>)}
+  </>;
+};
 
 const Dancer = ({L, data, f}) => {
   const raw = data.j[f].map(V); // nose, ears, shoulders, elbows, wrists, index, hips, knees, ankles, toes
@@ -103,7 +123,7 @@ const Dancer = ({L, data, f}) => {
   const neckBase = root.clone().addScaledVector(up, L.spine*0.98);
   const headPos = neckBase.clone().addScaledVector(up, L.neck+0.09);
 
-  return <group position={[data.x[f], lift, data.z[f]]}>
+  return <group position={[data.x[f], lift + (data.y ? data.y[f] : 0), data.z[f]]}>
     <group quaternion={qT}>
       <Lathe pts={L.torso} c={L.top} s={[1, 1, 0.68]}/>
       <mesh position={[0, 0.02, 0]} scale={[1,1,0.7]}><cylinderGeometry args={[0.15, 0.152, 0.05, 28, 1, true]}/><Toon c={L.cuff}/></mesh>
@@ -119,14 +139,11 @@ const Dancer = ({L, data, f}) => {
     {[0,1].map(i => <React.Fragment key={'arm'+i}>
       <Bone a={shoulder[i]} b={elbow[i]} r1={0.07} r2={0.05} c={L.sleeve}/>
       <Bone a={elbow[i]} b={wrist[i]} r1={0.05} r2={0.036} c={L.sleeve} stripe={L.cuff}/>
-      <group position={hand[i]} quaternion={new THREE.Quaternion().setFromUnitVectors(UP, dir(wrist[i], hand[i]))}>
-        <Ball r={0.042} c={L.skin} s={[0.85, 1.25, 0.55]}/>
-        <Ball p={[(i?1:-1)*0.035, -0.012, 0.008]} r={0.017} c={L.skin} s={[0.8,1.3,0.8]}/>
-      </group>
+      <Hand wrist={wrist[i]} elbow={elbow[i]} pts={data.h[i][f]} side={i?-1:1} L={L}/>
     </React.Fragment>)}
     <Bone a={neckBase} b={headPos} r1={0.048} r2={0.044} c={L.skin} joint={false}/>
     <group position={headPos} quaternion={qH} scale={L.head*1.06}>
-      <Lathe pts={HEAD} c={L.skin} s={[0.98, 1, 1]}/><Face L={L}/><Hair name={L.name} c={L.hair}/>
+      <Lathe pts={HEAD} c={L.skin} s={[0.98, 1, 1]}/><Face L={L} e={data.f[f]}/><Hair name={L.name} c={L.hair}/>
     </group>
   </group>;
 };
