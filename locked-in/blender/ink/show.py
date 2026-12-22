@@ -23,7 +23,7 @@ def pose_at(keys, dt):
     for k in ('teeth', 'sweat', 'pin'): e[k] = 1 if (e1 if ue > .4 else e0).get(k) else 0
     return e, P[0], P[1], mix(prv[4], cur[4], min(w, 1.05))
 def actor(S, t, dt, name, keys, pos=None, yaw=0, meta=None, **k):
-    e, L, R, h = pose_at(keys, dt); L, R = [(mix(p[0], (p[0][0], p[0][1] - .12, p[0][2]), 1), (p[1][0], p[1][1] - .26, p[1][2]), p[2]) if p and name == 'BIGRON' else p for p in (L, R)]; ev = env_at(t, name); sd = {'MAX': 0, 'BIGRON': 1.7, 'DALE': 3.1, 'PRIYA': 4.4}[name]
+    e, L, R, h = pose_at(keys, dt); L, R = [(mix(p[0], (p[0][0], p[0][1] - .12, p[0][2]), 1), (p[1][0], p[1][1] - .16, p[1][2] + .17 * min(max((-.45 - p[1][2]) / .25, 0), 1)), p[2]) if p and name == 'BIGRON' else p for p in (L, R)]; ev = env_at(t, name); sd = {'MAX': 0, 'BIGRON': 1.7, 'DALE': 3.1, 'PRIYA': 4.4}[name]
     if ev is not None:
         g = round(ev * .17 / .03) * .03; g = min(g, .15 if name == 'DALE' else .18)
         e = dict(e, gap=max(g, .02 if e.get('teeth') else 0), teeth=1 if (g < .10 and e.get('teeth')) else 0); h = (h[0] + 2.5 * math.sin(t * 5 + sd), h[1] - 5 * ev, h[2] + 2 * math.sin(t * 3.3 + sd))
@@ -65,7 +65,7 @@ def frame(S, t):
         trio(S, t, dt, m, [(0, 'worry', *R0, (-10, 0, 0)), (.9, 'shock', *R0, (8, 0, 0))], [(0, 'grump', *R0, N0), (.8, 'angry', *R0, (10, 0, 0))], [(0, 'smug', *R0, N0), (1.1, 'neutral', *R0, (-12, 0, 0))]); cam = (mix((-3.6, -3.4, 2.9), (2.6, -3.4, 3.3), ease(u)), mix((-1.7, 3.1, 3.1), (1.3, 3.1, 3.1), ease(u)), 34); o.update(amb=.72, tint='#d8d2ee')
     elif k in ('intro', 'intro2'):
         MX((0, 'grin', 'down'), (.25, 'wow', 'wide', None, (0, -4, 3)), (1.3, 'grin', 'low', None, (4, 0, 5))) if k == 'intro' else MX((0, 'grin', 'low', None, (4, 0, 5)), (.5, 'talk', 'present', None, (-6, 0, 0)), (1.7, 'sly', 'side', None, (-12, 0, -4)), (2.6, 'grin', 'chest', None, (0, 0, 4)))
-        if k == 'intro': trio(S, t, dt, m); bull(S); crowd(S, t, 1); m.pop('DALE', 0); m.pop('BIGRON', 0); m.pop('PRIYA', 0); cam = (mix((-3.0, -9.6, 7.4), (hx + .5, -5.4, 3.7), ease(u * 1.05)), mix((CX, 8, 5.9), (hx + .1, .4, 3.2), ease(u * 1.15)), 35)
+        if k == 'intro': trio(S, t, dt, m); bull(S); crowd(S, t, 1); m.pop('DALE', 0); m.pop('BIGRON', 0); m.pop('PRIYA', 0); cam = (mix((-3.0, -9.6, 7.4), (hx + .25, -3.5, 3.55), ease(u * 1.25)), mix((CX, 8, 5.9), (hx + .05, .4, 3.3), ease(u * 1.3)), 35 + 13 * ease(u * 1.25))
         else: bull(S); actor(S, t, dt, 'DALE', [(0, 'worry', *R0, N0)], meta={}); actor(S, t, dt, 'BIGRON', [(0, 'grump', *R0, N0)], meta={}); cam = (mix((hx + 1.5, -4.2, 3.6), (hx - 1.5, -3.5, 3.4), ease(u)), (hx, .4, 3.2), 50)
     elif k.startswith('meet_'):
         n = {'ron': 'BIGRON', 'priya': 'PRIYA', 'dale': 'DALE'}[k[5:]]; x, y = SPOTS[n]; s = dict(BIGRON=1, PRIYA=-1, DALE=1)[n]
