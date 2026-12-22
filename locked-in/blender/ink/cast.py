@@ -101,6 +101,10 @@ def face_art(C, e):
     if nm == 'DALE':
         rr = np.random.default_rng(5); [A.dot(s * (.10 + rr.uniform(0, .11)), .335 + rr.uniform(-.035, .045), .0055, '#b8763f') for s in (-1, 1) for _ in range(11)]
     if nm == 'PRIYA': A.dot(.115, .215, .008)
+    if C.get('soot'):
+        rr = np.random.default_rng(9)
+        for x, z, r in ((-.17, .30, .055), (.19, .40, .045), (.02, .72, .07), (-.20, .62, .04), (.10, .16, .035), (.23, .62, .04)):
+            A.fill([(x + r * rr.uniform(.6, 1.2) * math.cos(t), z + r * .7 * rr.uniform(.6, 1.2) * math.sin(t)) for t in np.linspace(0, 5.5, 8)], '#4a3a36', a=.75)
     if sweat:
         for x, z, r in ((-.20, .74, .017), (.13, .80, .015), (.235, .66, .018), (-.07, .70, .013), (.235, .36, .015), (-.235, .33, .015)):
             A.fill([(x, z + r * 2.1), (x + r * .85, z), (x, z - r * 1.1), (x - r * .85, z)], '#9fd8d8', .007)
@@ -129,7 +133,9 @@ def hair(g, C, f):
         line = np.minimum(np.maximum(.80 - 1.9 * np.maximum(y + .24, 0), .36), 9); line = np.where(y > .06, np.maximum(line - 2.2 * (y - .06), .12), line); h = np.maximum(f - .022, line - z)
         h = smin(h, ell(g, (.05, -.15, 1.00), (.28, .20, .105), -.20), .09); return smin(h, ell(g, (-.02, .05, .95), (.27, .28, .10)), .08)
     if n == 'BIGRON':  # bald on top, hair round the back and sides
-        line = np.where(y > .04, np.maximum(.42 - 2.0 * (y - .04), .16), .46); return smax(smax(f - .050, np.maximum(line - z, -(y + .06)), .03), z - .66 - .012 * np.sin(40 * y), .05)
+        line = np.where(y > .04, np.maximum(.42 - 2.0 * (y - .04), .16), .46); h = smax(f - .030, np.maximum(line - z, -(y - .02)), .03)
+        for dy, dz, q in ((.02, .50, .085), (.05, .42, .080), (.10, .54, .10), (.13, .42, .10), (.20, .50, .11), (.24, .38, .10)): h = smin(h, np.sqrt((x - .345 + .35 * np.maximum(dy - .08, 0)) ** 2 + (y - dy) ** 2 + (z - dz) ** 2) - q * .82, .03)
+        return smax(h, z - .67, .03)
     if n == 'DALE':    # mop of curls
         line = np.maximum(.79 - 2.0 * np.maximum(y + .2, 0), .40); line = np.where(y > .06, np.maximum(line - 2.2 * (y - .06), .16), line); h = np.maximum(f - .022, line - z); r = np.random.default_rng(11)
         for i in range(46):
@@ -144,7 +150,7 @@ def hair_col(C):
     c, k = rgb(C['hair']), C['name']; hi = np.clip(c * 1.55 + .10, 0, 1)
     def fn(p, n):
         x, y, z = p.T
-        if k == 'DALE': a = 3.2 * np.sin(11 * x + 2) + 2.6 * np.sin(13 * z + 5 * y); v = np.sin(75 * (x * np.cos(a * .5) + z * np.sin(a * .5)))
+        if k == 'DALE': a = 3.2 * np.sin(11 * x + 2) + 2.6 * np.sin(13 * z + 5 * y); v = np.sin(46 * (x * np.cos(a * .5) + z * np.sin(a * .5)) + 5 * y) * .97
         elif k == 'MAX': v = np.where(z > .80, np.sin(85 * (x + .55 * (z - .8) + 1.3 * (z - .95) ** 2 * 3)), np.sin(90 * (y + .35 * z)))
         elif k == 'PRIYA': v = np.where(z > 1.045, np.sin(80 * (z - .5 * x + 2 * x * x)), np.sin(26 * np.arctan2(x, .35 + np.abs(1.05 - z)) * 1.6))
         else: v = np.sin(120 * (z + .5 * y))
@@ -197,70 +203,93 @@ POSE = dict(  # elbow, wrist (relative to shoulder, x outward), hand shape
 def unit(v): v = np.array(v, float); return v / (np.linalg.norm(v) + 1e-9)
 def grid(pts, pad, h): p = np.array(pts); return G(p.min(0) - pad, p.max(0) + pad, h)
 
-def hand(S, M, C, w, d, s, shape, k):
+def hand(S, M, C, w, d, s, shape, k, key=None):
     d = unit(d); up = np.array((0, 0, 1.)) if abs(d[2]) < .8 else np.array((0, -1., 0)); side = unit(np.cross(d, up)) * s; nrm = unit(np.cross(side, d)); side = side if shape != 'open' else side
     w = np.array(w); P = lambda a, b, c: w + k * (a * d + b * side + c * nrm)
-    g = grid([P(a, b, c) for a in (-.05, .42) for b in (-.17, .17) for c in (-.16, .16)], .02, .0085)
-    f = smin(cap(g, P(.0, 0, 0), P(.08, 0, 0), .058 * k, .066 * k), smin(cap(g, P(.10, -.045, 0), P(.15, -.045, 0), .052 * k, .046 * k), cap(g, P(.10, .045, 0), P(.15, .045, 0), .052 * k, .046 * k), .03), .04)
-    for i in range(4):
-        b = -.072 + .048 * i; L = (.13, .155, .15, .115)[i]; r = .026 * k; fan = (b * .55) if shape == 'open' else 0
-        curl = {'relax': .55, 'open': .06, 'fist': 1.0, 'mic': 1.0, 'point': 0.0 if i == 0 else 1.0}[shape]
-        a0 = P(.165, b, 0); t1 = curl * 1.45; a1 = P(.165 + L * .5 * math.cos(t1), b + fan, -L * .5 * math.sin(t1)); t2 = curl * 3.0; a2 = P(.165 + L * (.5 * math.cos(t1) + .5 * math.cos(t2)), b + fan * 1.8, -L * .5 * (math.sin(t1) + math.sin(t2)))
-        f = smin(f, np.minimum(cap(g, a0, a1, r * 1.05, r), cap(g, a1, a2, r, r * .86)), .010)
-    th = (P(.02, -.05, -.01), P(.10, -.125, -.03), P(.18, -.145, -.03)) if shape in ('open', 'relax') else (P(.03, -.05, -.02), P(.11, -.105, -.06), P(.16, -.045, -.10))
-    f = smin(f, np.minimum(cap(g, th[0], th[1], .036 * k, .030 * k), cap(g, th[1], th[2], .030 * k, .024 * k)), .02); S.add(mesh(g, f), M, flat(C['skin']), hatch=.9); return P
+    def hm():
+        g = grid([P(a, b, c) for a in (-.05, .42) for b in (-.17, .17) for c in (-.16, .16)], .02, .0085)
+        f = smin(cap(g, P(.0, 0, 0), P(.08, 0, 0), .058 * k, .066 * k), smin(cap(g, P(.10, -.045, 0), P(.15, -.045, 0), .052 * k, .046 * k), cap(g, P(.10, .045, 0), P(.15, .045, 0), .052 * k, .046 * k), .03), .04)
+        for i in range(4):
+            b = -.072 + .048 * i; L = (.13, .155, .15, .115)[i]; r = .026 * k; fan = (b * .55) if shape == 'open' else 0
+            curl = {'relax': .55, 'open': .06, 'fist': 1.0, 'mic': 1.0, 'point': 0.0 if i == 0 else 1.0}[shape]
+            a0 = P(.165, b, 0); t1 = curl * 1.45; a1 = P(.165 + L * .5 * math.cos(t1), b + fan, -L * .5 * math.sin(t1)); t2 = curl * 3.0; a2 = P(.165 + L * (.5 * math.cos(t1) + .5 * math.cos(t2)), b + fan * 1.8, -L * .5 * (math.sin(t1) + math.sin(t2)))
+            f = smin(f, np.minimum(cap(g, a0, a1, r * 1.05, r), cap(g, a1, a2, r, r * .86)), .006)
+        th = (P(.02, -.05, -.01), P(.10, -.125, -.03), P(.18, -.145, -.03)) if shape in ('open', 'relax') else (P(.03, -.05, -.02), P(.11, -.105, -.06), P(.16, -.045, -.10))
+        f = smin(f, np.minimum(cap(g, th[0], th[1], .036 * k, .030 * k), cap(g, th[1], th[2], .030 * k, .024 * k)), .02); return mesh(g, f)
+    S.add(hm, M, flat(C['skin']), hatch=.8, key=key, dz=.035, crease=.1); return P
 
-def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True):
+HS = {'BIGRON': 1.28, 'PRIYA': .88}
+FACES = {}
+def face(C, e):
+    k = (C['name'], C.get('soot', 0), tuple(sorted((a, round(float(b), 2)) for a, b in e.items())))
+    if k not in FACES:
+        if len(FACES) > 90: FACES.pop(next(iter(FACES)))
+        FACES[k] = face_art(C, e).sampler(C['skin'], -.02)
+    return FACES[k]
+STAT = {}
+def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True, lean=(0, 0), bust=False, over=None):
     """head = (yaw, nod, tilt) degrees; L/R are the figure's screen-right / screen-left arms"""
-    C = dict(CAST[name], name=name); e = EXPR[expr] if isinstance(expr, str) else expr; M = Matrix.Translation(loc) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Scale(scale, 4)
-    piv = Vector((0, .06, -.02)); H = M @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(head[0]), 4, 'Z') @ Matrix.Rotation(math.radians(head[1]), 4, 'X') @ Matrix.Rotation(math.radians(head[2]), 4, 'Y') @ Matrix.Translation(-piv)
-    g = G((-.60, -.66, -.34), (.60, .52, 1.42), .0105); f, bare, ears = head_sdf(g, C, e.get('gap', 0)); S.add(mesh(g, f), H, face_art(C, e).sampler(C['skin'], -.02), hatch=.95); S.add(mesh(g, smax(hair(g, C, bare), -(ears - .012), .015)), H, hair_col(C), hatch=1.0)
-    sh, dp, ws, bel = C['body']; sz = -.43 - 1.1 * (C['arm'] - .12); nk = C['neck']; bot = -1.62 if name == 'DALE' else -1.74
-    # torso
-    g = G((-sh - .3, -.75, bot - .05), (sh + .3, .55, .02), .016)
-    f = prof(g, [(bot, ws * 1.08), (-1.45, ws * 1.06), (-1.15, ws), (-.7, sh * .92), (-.4, sh), (0, sh)], [(bot, -dp * 1.0), (-1.15, -dp - bel), (-.7, -dp * 1.05 - bel * .4), (-.3, -dp * .8), (0, -dp * .6)], [(bot, dp), (-.7, dp), (0, dp * .7)], (-.42, -.13), (bot + .06, bot - .2), 2.6)
-    f = smin(f, cap(g, (0, .05, -.18), (0, .06, -.12), nk * 1.5, nk * 1.25), .16)
-    if C.get('fem'): f = smin(f, ell(g, (0, -dp * .72, -.62), (sh * .60, .17, .17)), .14)
-    f = np.maximum(f, bot - g.z); S.add(mesh(g, f), M, torso_art(C).sampler(C['suit'], .02))
-    # collar
-    ch = .13 if name != 'PRIYA' else .20; g = G((-.4, -.4, -.24), (.4, .5, .12), .010); rr = np.sqrt(g.x ** 2 + (g.y - .055) ** 2) - (nk * 1.16 + .018 + .10 * np.maximum(-.08 - g.z, 0)); top = -.015 + .25 * (g.y - .05)
-    f = np.maximum(np.abs(rr) - .017, np.maximum(g.z - top, -.22 - g.z))
-    if name in ('MAX', 'DALE'): f = np.maximum(f, -(np.abs(g.x) - .02 + (g.z - .0) * .55 + .5 * np.maximum(g.y, 0) * 0 + 10 * (g.y > 0)) * .8)
-    S.add(mesh(g, f), M, flat(C['shirt']), hatch=.7, bend=.15)
-    if name == 'MAX':   # big bow tie
-        y = -nk * 1.16 - .03; g = G((-.30, y - .12, -.30), (.30, y + .14, .04), .0085); f = ell(g, (0, y - .035, -.125), (.038, .035, .042))
-        for s in (-1, 1): X = s * g.x; f = np.minimum(f, smax(smax(np.abs(g.z + .125) - (.030 + .27 * X), np.abs(g.y - y + .015) - .035, .02), np.maximum(X - .215, .02 - X), .03))
+    C = dict(CAST[name], name=name, **(over or {})) if not over else {**CAST[name], 'name': name, **over}; e = EXPR[expr] if isinstance(expr, str) else expr
+    M = Matrix.Translation(loc) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Scale(scale, 4); foot = Matrix.Translation((0, 0, FEET + 1)); M = M @ foot @ Matrix.Rotation(math.radians(lean[0]), 4, 'X') @ Matrix.Rotation(math.radians(lean[1]), 4, 'Y') @ foot.inverted()
+    S.anchor = tuple(M @ Vector((0, 0, 0))); piv = Vector((0, .06, -.02)); H = M @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(head[0]), 4, 'Z') @ Matrix.Rotation(math.radians(head[1]), 4, 'X') @ Matrix.Rotation(math.radians(head[2]), 4, 'Y') @ Matrix.Translation(-piv)
+    gap = round(e.get('gap', 0), 2) if e.get('gap', 0) > .08 else 0
+    def hs(): g = G((-.60, -.66, -.34), (.60, .52, 1.42), .0115); return g, head_sdf(g, C, gap)
+    def hm(): g, (f, b, r) = hs(); return mesh(g, f)
+    def rm(): g, (f, b, r) = hs(); return mesh(g, smax(hair(g, C, b), -(r - .012), .015))
+    if (name, 'hc') not in STAT: STAT[name, 'hc'] = hair_col(C); STAT[name, 'tc'] = torso_art(C).sampler(C['suit'], .02)
+    S.head = S.add(hm, H, face(C, e), hatch=.95, key=('head', name, gap)); S.add(rm, H, STAT[name, 'hc'], key=('hair', name))
+    sh, dp, ws, bel = C['body']; sz = -.43 - 1.1 * (C['arm'] - .12); nk = C['neck']; bot = -.52 if bust else -1.62 if name == 'DALE' else -1.74; b0 = -1.62 if name == 'DALE' else -1.74
+    def tm():
+        g = G((-sh - .3, -.75, bot - .05), (sh + .3, .55, .02), .017)
+        f = prof(g, [(b0, ws * 1.08), (-1.45, ws * 1.06), (-1.15, ws), (-.7, sh * .92), (-.4, sh), (0, sh)], [(b0, -dp * 1.0), (-1.15, -dp - bel), (-.7, -dp * 1.05 - bel * .4), (-.3, -dp * .8), (0, -dp * .6)], [(b0, dp), (-.7, dp), (0, dp * .7)], (-.42, -.13), (b0 + .06, b0 - .2), 2.6)
+        f = smin(f, cap(g, (0, .05, -.18), (0, .06, -.12), nk * 1.5, nk * 1.25), .16)
+        if C.get('fem'): f = smin(f, ell(g, (0, -dp * .72, -.62), (sh * .60, .17, .17)), .14)
+        return mesh(g, np.maximum(f, bot - g.z))
+    S.add(tm, M, STAT[name, 'tc'], key=('torso', name, bust))
+    def cm():
+        g = G((-.4, -.4, -.24), (.4, .5, .12), .010); rr = np.sqrt(g.x ** 2 + (g.y - .055) ** 2) - (nk * 1.16 + .018 + .10 * np.maximum(-.08 - g.z, 0)); f = np.maximum(np.abs(rr) - .017, np.maximum(g.z + .015 - .25 * (g.y - .05), -.22 - g.z))
+        return mesh(g, np.maximum(f, -(np.abs(g.x) - .02 + g.z * .55 + 10 * (g.y > 0)) * .8) if name in ('MAX', 'DALE') else f)
+    S.add(cm, M, flat(C['shirt']), hatch=.7, bend=.15, key=('collar', name))
+    if name == 'MAX':
+        def bm():
+            y = -nk * 1.16 - .03; g = G((-.30, y - .12, -.30), (.30, y + .14, .04), .0085); f = ell(g, (0, y - .035, -.125), (.038, .035, .042))
+            for s in (-1, 1): X = s * g.x; f = np.minimum(f, smax(smax(np.abs(g.z + .125) - (.030 + .27 * X), np.abs(g.y - y + .015) - .035, .02), np.maximum(X - .215, .02 - X), .03))
+            return mesh(g, f)
         def bow(p, n): x = np.abs(p[:, 0]); a = (np.abs(p[:, 2] + .125) - .10 * x) * 90; c = np.broadcast_to(rgb('#f2b92a'), (len(p), 3)).copy(); c[(x > .05) & (x < .13) & (np.abs(np.sin(a * .5)) < .16)] = INK; return c
-        S.add(mesh(g, f), M, bow, hatch=.9)
-    # arms
-    ar = C['arm']; sleeve = C['shirt'] if name == 'DALE' else C['suit']; out = {}
+        S.add(bm, M, bow, hatch=.9, key=('bow',))
+    ar = C['arm']; sleeve = C['shirt'] if name == 'DALE' else C['suit']; st = rgb(C['dark']); sl = rgb(sleeve); out = {}
     for s, pn in ((1, L), (-1, R)):
-        el, wr, shp = POSE[pn] if isinstance(pn, str) else pn; a = np.array((s * (sh - ar * .80), .02, sz)); b = a + np.array((s * el[0], el[1], el[2])); c = a + np.array((s * wr[0], wr[1], wr[2])); d = unit(c - b); c0 = c - d * .06
-        g = grid([a, b, c], ar * 1.6, .0125); f = smin(cap(g, a, b, ar * 1.12, ar * .92), cap(g, b, c0, ar * .92, ar * .74), .05); f = np.maximum(f, (g.x - c0[0]) * d[0] + (g.y - c0[1]) * d[1] + (g.z - c0[2]) * d[2])
-        st = rgb(C['dark']); sl = rgb(sleeve)
-        def scol(p, n, a=a, b=b):
+        if pn is None: continue
+        el, wr, shp = POSE[pn] if isinstance(pn, str) else pn; el = tuple(round(v * 50) / 50 for v in el); wr = tuple(round(v * 50) / 50 for v in wr); kk = (name, s, el, wr)
+        a = np.array((s * (sh - ar * .80), .02, sz)); b = a + np.array((s * el[0], el[1], el[2])); c = a + np.array((s * wr[0], wr[1], wr[2])); d = unit(c - b); c0 = c - d * .06; cr = ar * .66
+        def am(): g = grid([a, b, c], ar * 1.6, .015); f = smin(cap(g, a, b, ar * 1.12, ar * .92), cap(g, b, c0, ar * .92, ar * .74), .05); return mesh(g, np.maximum(f, (g.x - c0[0]) * d[0] + (g.y - c0[1]) * d[1] + (g.z - c0[2]) * d[2]))
+        def um(): g = grid([c0 - d * .04, c], cr * 1.7, .011); q = (g.x - c[0]) * d[0] + (g.y - c[1]) * d[1] + (g.z - c[2]) * d[2]; return mesh(g, np.maximum(np.maximum(cap(g, c0 - d * .1, c + d * .1, cr, cr), q), -q - .12))
+        def scol(p, n, a=a):
             o = np.broadcast_to(sl, (len(p), 3)).copy()
             if name == 'MAX': o[np.abs((((p[:, 0] - a[0]) + .3 * p[:, 1]) / .066 + .5) % 1 - .5) < .055] = st
             if name == 'BIGRON': o[(np.abs(p[:, 2] + .58) < .018) | (np.abs(p[:, 2] + .65) < .018)] = rgb('#e6b23a')
             return o
-        S.add(mesh(g, f), M, scol); cr = ar * .66; g = grid([c0 - d * .04, c], cr * 1.7, .010); q = (g.x - c[0]) * d[0] + (g.y - c[1]) * d[1] + (g.z - c[2]) * d[2]
-        S.add(mesh(g, np.maximum(np.maximum(cap(g, c0 - d * .1, c + d * .1, cr, cr), q), -q - .12)), M, flat(C['shirt'] if name != 'BIGRON' else C['dark']), hatch=.7, bend=.15)
-        hs = {'BIGRON': 1.28, 'PRIYA': .88}.get(name, 1.02); out[s] = (hand(S, M, C, c - d * .02, d, s, shp, hs), shp)
+        S.add(am, M, scol, key=('arm', 'a') + kk); S.add(um, M, flat(C['shirt'] if name != 'BIGRON' else C['dark']), hatch=.7, bend=.15, key=('arm', 'c') + kk)
+        P = hand(S, M, C, c - d * .02, d, s, shp, HS.get(name, 1.02), key=('arm', 'h', shp) + kk); out[s] = P
         if shp == 'mic':
-            P = out[s][0]; p0, u = P(.19, 0, -.055), unit((0, -.12, 1)); g = grid([p0 - u * .22, p0 + u * .34], .1, .0095); S.add(mesh(g, cap(g, p0 - u * .20, p0 + u * .20, .026, .036)), M, flat('#2a2226'))
-            g = grid([p0 + u * .27], .11, .008); q = p0 + u * .27
+            p0, u = P(.19, 0, -.055), unit((0, -.12, 1)); q = p0 + u * .27
             def grille(p, n, q=q): o = np.broadcast_to(rgb('#c9c2a8'), (len(p), 3)).copy(); v = p - q; o[(np.abs(np.sin(75 * (v[:, 0] + v[:, 2]))) < .25) | (np.abs(np.sin(75 * (v[:, 0] - v[:, 2]))) < .25)] = INK; return o
-            S.add(mesh(g, ell(g, q, (.070, .070, .078))), M, grille, hatch=.7)
-    if legs:
-        lr = C['legs']; g = G((-ws - .25, -.45, FEET + .06), (ws + .25, .45, bot + .35), .016); f = None
-        for s in (-1, 1):
-            x = ws * .52; q = smin(cap(g, (s * x, 0, bot + .1), (s * (x + .02), -.02, -2.35), lr * 1.18, lr * .92), cap(g, (s * (x + .02), -.02, -2.35), (s * (x + .03), .02, FEET + .06), lr * .92, lr * .84), .04); f = q if f is None else np.minimum(f, q)
-        f = np.maximum(smin(f, ell(g, (0, 0, bot + .05), (ws * .98, dp * .98, .22)), .06), FEET + .13 - g.z)
+            def m1(): g = grid([p0 - u * .22, p0 + u * .34], .1, .010); return mesh(g, cap(g, p0 - u * .20, p0 + u * .20, .026, .036))
+            def m2(): g = grid([q], .11, .009); return mesh(g, ell(g, q, (.070, .070, .078)))
+            S.add(m1, M, flat('#2a2226'), key=('arm', 'm1') + kk); S.add(m2, M, grille, hatch=.7, key=('arm', 'm2') + kk)
+    if legs and not bust:
+        lr = C['legs']
+        def lm():
+            g = G((-ws - .25, -.45, FEET + .06), (ws + .25, .45, bot + .35), .018); f = None
+            for s in (-1, 1): x = ws * .52; q = smin(cap(g, (s * x, 0, bot + .1), (s * (x + .02), -.02, -2.35), lr * 1.18, lr * .92), cap(g, (s * (x + .02), -.02, -2.35), (s * (x + .03), .02, FEET + .06), lr * .92, lr * .84), .04); f = q if f is None else np.minimum(f, q)
+            return mesh(g, np.maximum(smin(f, ell(g, (0, 0, bot + .05), (ws * .98, dp * .98, .22)), .06), FEET + .13 - g.z))
         def pcol(p, n): o = np.broadcast_to(rgb(C['pants']), (len(p), 3)).copy(); k = (np.abs(np.abs(p[:, 0]) - ws * .52 - .015) < .007) & (p[:, 1] < 0) & (p[:, 2] < bot - .12); o[k] = INK; return o
-        S.add(mesh(g, f), M, pcol)
+        S.add(lm, M, pcol, key=('legs', name))
         for s in (-1, 1):
-            x = ws * .52 + .03; g = G((-.2 + s * x, -.52, FEET - .02), (.2 + s * x, .25, FEET + .26), .011); q = smin(ell(g, (s * x, -.24, FEET + .07), (.115, .20, .095)), ell(g, (s * x, .04, FEET + .10), (.10, .14, .12)), .08); S.add(mesh(g, np.maximum(q, FEET + .0 - g.z)), M, flat(C['shoe']))
-    return dict(M=M, H=H, hands=out)
+            x = ws * .52 + .03
+            def fm(): g = G((-.2 + s * x, -.52, FEET - .02), (.2 + s * x, .25, FEET + .26), .013); q = smin(ell(g, (s * x, -.24, FEET + .07), (.115, .20, .095)), ell(g, (s * x, .04, FEET + .10), (.10, .14, .12)), .08); return mesh(g, np.maximum(q, FEET - g.z))
+            S.add(fm, M, flat(C['shoe']), key=('shoe', name, s))
+    S.anchor = (0, 0, 0); return dict(M=M, H=H, top=tuple(H @ Vector((0, 0, 1.36 if name == 'PRIYA' else 1.2))))
 
 def room(S, wall='#dfdabb', x=9):
     S.block((0, 2.0, 2), (x, .05, 6), wall, hatch=.95); S.block((0, 1.93, FEET + .75), (x, .03, .75), '#b9c7b6', hatch=.9)

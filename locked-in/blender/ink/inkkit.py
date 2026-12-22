@@ -83,13 +83,19 @@ class Art:
         s.c.save(); s.c.translate(x, z); s.c.scale(r, rz or r); s.c.new_path(); s.c.arc(0, 0, 1, 0, 2 * math.pi); s.c.restore(); s.col(h)
         if line: s.c.fill_preserve(); s.col(None); s.c.set_line_width(line); s.c.stroke()
         else: s.c.fill()
+    def text(s, x, z, t, size, h, font='Inter', bold=True, line=0, spacing=0):
+        c = s.c; c.save(); c.translate(x, z); c.scale(1, -1); c.select_font_face(font, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL); c.set_font_size(size)
+        e = c.text_extents(t); c.new_path(); c.move_to(-e.width / 2 - e.x_bearing, -e.height / 2 - e.y_bearing); c.text_path(t); s.col(h)
+        if line: c.fill_preserve(); s.col(None); c.set_line_width(line); c.stroke()
+        else: c.fill()
+        c.restore()
     def arr(s):
-        s.sf.flush(); a = np.ndarray((s.h, s.w, 4), np.uint8, s.sf.get_data(), strides=(s.h and s.sf.get_stride(), 4, 1)); return a[..., 2::-1].astype(np.float32) / 255
+        s.sf.flush(); a = np.ndarray((s.h, s.w, 4), np.uint8, s.sf.get_data(), strides=(s.h and s.sf.get_stride(), 4, 1)); return a[..., 2::-1].copy()
     def sampler(s, back=None, ycut=None):
         a = s.arr(); x0, x1, z0, z1 = s.e; b = None if back is None else rgb(back)
         def fn(p, n):
             u = (p[:, 0] - x0) * s.ppu - .5; v = (z1 - p[:, 2]) * s.ppu - .5
-            o = np.stack([ndi.map_coordinates(a[..., k], [v, u], order=1, mode='nearest') for k in range(3)], 1)
+            o = np.stack([ndi.map_coordinates(a[..., k], [v, u], order=1, mode='nearest', output=np.float32) for k in range(3)], 1) / 255
             if b is not None: o[p[:, 1] > ycut] = b
             return o
         return fn
@@ -99,7 +105,7 @@ def flat(h):
 # ------------------------------------------------------------------ scene
 class Scene:
     def __init__(s):
-        bpy.ops.wm.read_factory_settings(use_empty=True); s.sc = bpy.context.scene; s.parts = [None]
+        bpy.ops.wm.read_factory_settings(use_empty=True); s.sc = bpy.context.scene; s.parts = [None]; s.nstat = 1; s.cache = {}; s.anchor = (0, 0, 0); s.head = -1
         m = bpy.data.materials.new('w'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (1, 1, 1, 1); b.inputs['Roughness'].default_value = 1
         b.inputs['Specular IOR Level'].default_value = 0; s.m = m; s.light((.62, -.80, .66))
     def light(s, L):
@@ -107,23 +113,41 @@ class Scene:
         for o in [o for o in s.sc.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o)
         d = bpy.data.lights.new('sun', 'SUN'); d.energy = math.pi; d.angle = 0; o = bpy.data.objects.new('sun', d); s.sc.collection.objects.link(o)
         o.rotation_euler = Vector([-v for v in s.L.tolist()]).to_track_quat('-Z', 'Y').to_euler()
-    def add(s, vf, M, colour, hatch=1.0, line=1.0, group=None, smooth=True, bend=1.0):
+    def add(s, vf, M, colour, hatch=1.0, line=1.0, group=None, smooth=True, bend=1.0, key=None, anchor=None, dz=.10, crease=.62, glow=0):
         """hatch: shade amount multiplier; line: contour weight; parts in the same group get no id-line between them"""
-        v, f = vf; me = bpy.data.meshes.new('p'); me.from_pydata(v.tolist() if hasattr(v, 'tolist') else v, [], f.tolist() if hasattr(f, 'tolist') else f); me.materials.append(s.m)
-        me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons)); o = bpy.data.objects.new('p', me); s.sc.collection.objects.link(o)
-        o.matrix_world = M; i = len(s.parts); o.pass_index = i
-        s.parts.append(dict(ob=o, fn=colour, hatch=hatch, line=line, group=group if group is not None else i, Mi=np.array(M.inverted(), np.float32), R=np.array(M.to_3x3().normalized(), np.float32), bend=bend)); return i
+        me = s.cache.get(key) if key else None
+        if me is None:
+            v, f = vf() if callable(vf) else vf; me = bpy.data.meshes.new('p')
+            if hasattr(f, 'shape'):
+                nf, k = f.shape; me.vertices.add(len(v)); me.vertices.foreach_set('co', np.asarray(v, np.float32).ravel()); me.loops.add(nf * k); me.loops.foreach_set('vertex_index', f.astype(np.int32).ravel())
+                me.polygons.add(nf); me.polygons.foreach_set('loop_start', np.arange(0, nf * k, k, dtype=np.int32)); me.update(calc_edges=True)
+            else: me.from_pydata(v, [], f)
+            me.materials.append(s.m); me.polygons.foreach_set('use_smooth', [smooth] * len(me.polygons)); me.update()
+            if key: s.cache[key] = me
+        o = bpy.data.objects.new('p', me); s.sc.collection.objects.link(o); o.matrix_world = M; i = len(s.parts); o.pass_index = i
+        s.parts.append(dict(ob=o, fn=colour, hatch=hatch, line=line, group=group if group is not None else i, Mi=np.array(M.inverted(), np.float32), R=np.array(M.to_3x3().normalized(), np.float32), bend=bend, anchor=anchor or s.anchor, dz=dz, crease=crease, glow=glow)); return i
+    def freeze(s): s.nstat = len(s.parts)
+    def clear(s):
+        for p in s.parts[s.nstat:]: bpy.data.objects.remove(p['ob'])
+        del s.parts[s.nstat:]
+        if len(s.cache) > 420:
+            for k in [k for k in s.cache if k[0] == 'arm'][:200]: bpy.data.meshes.remove(s.cache.pop(k))
     def block(s, c, b, colour, M=Matrix(), **k):
         v = [(c[0] + x * b[0], c[1] + y * b[1], c[2] + z * b[2]) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
         f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
         return s.add((v, f), M, flat(colour) if isinstance(colour, str) else colour, smooth=False, **k)
-    def camera(s, loc, tgt, lens, w, h, ss=2):
+    def camera(s, loc, tgt, lens, w, h, ss=2, roll=0):
+        for o in [o for o in s.sc.objects if o.type == 'CAMERA']: d = o.data; bpy.data.objects.remove(o); bpy.data.cameras.remove(d)
         cd = bpy.data.cameras.new('c'); cd.lens = lens; cd.sensor_fit = 'HORIZONTAL'; o = bpy.data.objects.new('c', cd); s.sc.collection.objects.link(o)
         o.location = loc; o.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); cd.clip_end = 500; s.sc.camera = o; s.cam = np.array(loc, np.float32); s.size = (w, h, ss)
+        if roll: o.rotation_euler = (o.rotation_euler.to_matrix() @ Matrix.Rotation(math.radians(roll), 3, 'Z')).to_euler()
+        s.V = np.array(o.rotation_euler.to_matrix().transposed(), np.float32); s.f = lens / 36 * w
+    def project(s, p):
+        q = s.V @ (np.array(p, np.float32) - s.cam); z = max(-q[2], .05); w, h, ss = s.size; return float(w / 2 + s.f * q[0] / z), float(h / 2 - s.f * q[1] / z), float(-q[2])
     def passes(s):
-        sc = s.sc; w, h, ss = s.size; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.samples = 1; c.use_denoising = False; c.use_adaptive_sampling = False; c.max_bounces = 0
+        sc = s.sc; w, h, ss = s.size; r = sc.render; r.engine = 'CYCLES'; r.use_persistent_data = bool(os.environ.get('INKP')); c = sc.cycles; c.samples = 1; c.use_denoising = False; c.use_adaptive_sampling = False; c.max_bounces = 0; r.threads_mode = 'FIXED' if os.environ.get('INKT') else 'AUTO'; r.threads = int(os.environ.get('INKT', 4))
         c.pixel_filter_type = 'BOX'; c.filter_width = .01; r.resolution_x, r.resolution_y, r.resolution_percentage = w * ss, h * ss, 100
-        vl = sc.view_layers[0]; vl.use_pass_position = vl.use_pass_normal = vl.use_pass_object_index = vl.use_pass_diffuse_direct = vl.use_pass_diffuse_color = True
+        vl = sc.view_layers[0]; vl.use_pass_position = vl.use_pass_normal = vl.use_pass_object_index = vl.use_pass_diffuse_direct = True
         im = r.image_settings
         try: im.media_type = 'MULTI_LAYER_IMAGE'
         except Exception: pass
@@ -138,17 +162,17 @@ class Scene:
                 k = next(k for k in ch if k.endswith(f'{nm}.{cc}')); out.append(ch[k].pixels)
             return np.stack(out, -1).astype(np.float32) if len(out) > 1 else out[0].astype(np.float32)
         return get('Position', 'XYZ'), get('Normal', 'XYZ'), np.rint(get('Object Index', 'X')).astype(np.int32), get('Diffuse Direct', 'RGB')[..., 0]
-    def render(s, out, bg='#dcd8bd', period=7.4, angle=52, weight=3.4, night=0.0):
+    def render(s, out, bg='#dcd8bd', period=7.4, angle=52, weight=3.4, night=0.0, lights=(), amb=1.0, tint=None, fog=None, eyes=False, focus=None):
         P, N, I, D = s.passes(); w, h, ss = s.size; H, W = I.shape; bgc = rgb(bg)
         n = N / (np.linalg.norm(N, axis=-1, keepdims=True) + 1e-9); depth = np.linalg.norm(P - s.cam, axis=-1); depth[I == 0] = 1e4
-        col = np.empty((H, W, 3), np.float32); col[:] = bgc; hm = np.zeros((H, W), np.float32); lw = np.ones((H, W), np.float32); bm = np.ones((H, W), np.float32); grp = np.zeros((H, W), np.int32)
+        col = np.empty((H, W, 3), np.float32); col[:] = bgc; hm = np.zeros((H, W), np.float32); lw = np.ones((H, W), np.float32); bm = np.ones((H, W), np.float32); dzt = np.full((H, W), .10, np.float32); cr = np.full((H, W), .62, np.float32); off = np.zeros((H, W), np.float32); gl = np.zeros((H, W), np.float32); grp = np.zeros((H, W), np.int32)
         for i in np.unique(I):
             if i == 0: continue
             q = s.parts[i]; k = I == i; p = P[k]; lp = p @ q['Mi'][:3, :3].T + q['Mi'][:3, 3]
-            col[k] = q['fn'](lp, n[k] @ q['R']); hm[k] = q['hatch']; lw[k] = q['line']; bm[k] = q['bend']; grp[k] = q['group']
+            col[k] = q['fn'](lp, n[k] @ q['R']); hm[k] = q['hatch']; lw[k] = q['line']; bm[k] = q['bend']; dzt[k] = q['dz']; cr[k] = q['crease']; gl[k] = q['glow']; ax, ay, _ = s.project(q['anchor']); off[k] = (ax * math.cos(math.radians(angle)) + ay * math.sin(math.radians(angle))) * ss; grp[k] = q['group']
         # ---- tone: form shade that ramps in, plus flat cast shadow
         ndl = n @ s.L; form = np.clip((.30 - ndl) / .75, 0, 1) ** .8
-        cast = ((ndl > .10) & (D < .35 * ndl)).astype(np.float32); cast = ndi.median_filter(cast, 3 * ss // 2 * 2 + 1) if ss > 1 else cast
+        cast = ((ndl > .10) & (D < .35 * ndl)).astype(np.float32); 
         for v in (1, 0):                                                                # drop specks: they read as dirt
             lab, m = ndi.label(cast == v)
             if m: sz = np.bincount(lab.ravel()); sz[0] = 1 << 30; cast[(sz < (15 * ss * w / 1080) ** 2)[lab]] = 1 - v
@@ -156,12 +180,20 @@ class Scene:
         rim = np.clip(1 - np.abs(np.einsum('ijk,ijk->ij', n, (s.cam - P) / depth[..., None])), 0, 1) ** 5 * (ndl < .55)
         d = np.maximum(form, cast * .60) + rim * .16; d = np.clip(d, 0, 1) * hm
         if night: d = np.clip(d + night * hm, 0, 1)
+        if fog: ff = np.clip((depth - fog[1]) / fog[2], 0, 1) * fog[3] * (I > 0) * (1 - gl); col += (rgb(fog[0]) - col) * ff[..., None]; d = d * (1 - .5 * ff)
+        shade = np.ones((H, W, 3), np.float32) * (amb if not eyes else np.where((col[..., 2] > .78) & (I == s.head), 1.0, amb)[..., None])
+        if eyes: d = np.where((col[..., 2] > .78) & (I == s.head), 0, d)
+        if tint is not None: shade = shade * rgb(tint)
+        for lp_, lc, rad, st in lights:                                                 # coloured practicals: fire, spots
+            v = np.array(lp_, np.float32) - P; dd = np.linalg.norm(v, axis=-1) + 1e-3; fall = st * np.clip(np.einsum('ijk,ijk->ij', n, v) / dd * .75 + .35, 0, 1) / (1 + (dd / rad) ** 2) * (I > 0)
+            shade += fall[..., None] * rgb(lc); d = d * (1 - np.clip(fall * .8, 0, .8))
+        shade = np.maximum(shade, gl[..., None]); col = np.clip(col * shade, 0, 1)
         # ---- hatching: diagonal engraving lines that bend round the form and swell with the shade
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); rng = np.random.default_rng(3)
         wob = ndi.zoom(rng.standard_normal((H // (40 * ss) + 3, W // (40 * ss) + 3)).astype(np.float32), 40 * ss, order=3)[:H, :W]
         a = math.radians(angle); per = period * ss * w / 1080
         sg = 9 * ss * w / 1080; bend = ndi.gaussian_filter(n[..., 2], sg) * 2.2 - ndi.gaussian_filter(n[..., 0], sg) * 1.6
-        ph = (xx * math.cos(a) + yy * math.sin(a)) / per + bend * (I > 0) * bm + wob * .10
+        ph = (xx * math.cos(a) + yy * math.sin(a) - off) / per + bend * (I > 0) * bm + wob * .10
         tri = np.abs((ph % 1) - .5) * 2                                                 # 0 at line centre .. 1 between lines
         width = np.where(d > .03, .10 + .80 * d, 0); g = np.maximum(np.hypot(*np.gradient(ph)), 1e-3) * 2; g = np.minimum(g, 1.2)
         ht = np.clip((width - tri) / g + .5, 0, 1) * (d > .03)
@@ -170,11 +202,11 @@ class Scene:
         for ax in (0, 1):
             sl = [slice(None)] * 2; sr = [slice(None)] * 2; sl[ax] = slice(None, -1); sr[ax] = slice(1, None); sl, sr = tuple(sl), tuple(sr)
             dz = np.abs(depth[sl] - depth[sr]); slope = 1 - np.abs(np.einsum('ijk,ijk->ij', n, (s.cam - P) / depth[..., None]))[sl]
-            t = (grp[sl] != grp[sr]) & (lw[sl] * lw[sr] > 0) | ((I[sl] != I[sr]) & (dz > .12)) | (dz > .10 + .10 * slope) & (I[sl] > 0)
-            t |= (np.einsum('ijk,ijk->ij', n[sl], n[sr]) < .62) & (I[sl] == I[sr])
+            t = (grp[sl] != grp[sr]) & (lw[sl] * lw[sr] > 0) | ((I[sl] != I[sr]) & (dz > np.minimum(.12, np.minimum(dzt[sl], dzt[sr]) * 1.2))) | (dz > dzt[sl] * (1 + slope) * np.maximum(1, depth[sl] / 9)) & (I[sl] > 0)
+            t |= (np.einsum('ijk,ijk->ij', n[sl], n[sr]) < cr[sl]) & (I[sl] == I[sr]) & (I[sl] > 0)
             e[sl] |= t
         e = ndi.binary_opening(ndi.binary_dilation(e, iterations=1), iterations=1) | e
-        dist = ndi.distance_transform_edt(~e); r = weight * ss * w / 1080 / 2 * (1 + .30 * wob); ln = np.clip(r - dist + .5, 0, 1)
+        dist = ndi.distance_transform_edt(~e); r = weight * ss * w / 1080 / 2 * (1 + .30 * wob); r = r * (1 if focus is None else np.clip(focus / ndi.minimum_filter(depth, 5), .42, 1.25)); ln = np.clip(r - dist + .5, 0, 1)
         # ---- print: ink on paper
         col = col * (1 - .10 * np.clip(d, 0, 1))[..., None]
         k = 1 - (1 - ht * .90) * (1 - ln); img = col * (1 - k[..., None]) + INK * k[..., None]
@@ -182,4 +214,6 @@ class Scene:
         gr = ndi.gaussian_filter(rng.standard_normal((h, w)), .7) * .022 + ndi.gaussian_filter(rng.standard_normal((h, w)), 5) * .10
         img = np.clip(img * (1 + gr[..., None]), 0, 1)
         from PIL import Image
-        im = Image.fromarray((img * 255).astype(np.uint8)); im.save(out) if out else None; return im
+        im = Image.fromarray((img * 255).astype(np.uint8))
+        if out: im.save(out, quality=94)
+        return im
