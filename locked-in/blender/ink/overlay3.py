@@ -35,7 +35,9 @@ def qcard(k, hl):
     return A
 @lru_cache(4)
 def banner(k):
-    q, op, ok, _ = Q[k]; t = op[ok].upper(); w = int(font(82).getlength(t)) + 250; A = Image.new('RGBA', (w, 170), (0,) * 4); d = ImageDraw.Draw(A); d.rounded_rectangle((4, 4, w - 5, 165), 38, fill=INK); d.rounded_rectangle((16, 16, w - 17, 153), 28, fill=(66, 160, 84)); d.ellipse((34, 32, 140, 138), fill=GOLD, outline=INK, width=7); text(d, (87, 85), 'ABC'[ok], 72, INK); text(d, (166, 85), t, 82, CREAM, 6, anchor='lm'); return A
+    q, op, ok, _ = Q[k]; t = op[ok].upper(); fs = 82
+    while font(fs).getlength(t) > 760: fs -= 2
+    w = int(font(fs).getlength(t)) + 230; A = Image.new('RGBA', (w, 170), (0,) * 4); d = ImageDraw.Draw(A); d.rounded_rectangle((4, 4, w - 5, 165), 38, fill=INK); d.rounded_rectangle((16, 16, w - 17, 153), 28, fill=(66, 160, 84)); d.ellipse((34, 32, 140, 138), fill=GOLD, outline=INK, width=7); text(d, (87, 85), 'ABC'[ok], 72, INK); text(d, (166, 85), t, fs, CREAM, 6, anchor='lm'); return A
 @lru_cache(4)
 def clockface():
     A = Image.new('RGBA', (400, 420), (0,) * 4); d = ImageDraw.Draw(A)
