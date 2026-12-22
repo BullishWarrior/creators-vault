@@ -4,6 +4,7 @@ from studio import *
 TJ, OUT = sys.argv[1:3]; TM = json.load(open(TJ)); LN = TM['lines']; TOTAL = TM['total']
 SH = {}
 for l in LN: SH.setdefault(l['shot'], [l['t0'], l['end']])[1] = l['end']
+import warp; OLDT, NEWT, LE = warp.make(TM)      # LE: when the last line of a shot ends, on the acting clock
 def shot_at(t): return next((k for k, (a, b) in SH.items() if a <= t < b), LN[-1]['shot'])
 def ease(u): u = min(max(u, 0), 1); return u * u * (3 - 2 * u)
 def out(u): u = min(max(u, 0), 1); return 1 - (1 - u) ** 3
@@ -39,13 +40,13 @@ def lk(t0, order):
     return {n: [(0, e0, *R0, N0), (a - .28, e0, 'buzzup', 'rest', (4, 0, 0)), (a, e1, 'buzz', 'rest', (0, 6, 0)), (a + .5, e1, *R0, N0)] for n, a, e0, e1 in order}
 
 def frame(S, t):
-    k = shot_at(t); a, b = SH[k]; d = b - a; dt = t - a; u = dt / d; m = {}; hud = dict(shot=k, u=u); fl = 1 + .18 * math.sin(t * 23) + .12 * math.sin(t * 37 + 1); shake = 0
+    k = shot_at(t); a, b = SH[k]; d = b - a; u = (t - a) / d; dt = OLDT(k, t - a); m = {}; hud = dict(shot=k, u=u); fl = 1 + .18 * math.sin(t * 23) + .12 * math.sin(t * 37 + 1); shake = 0
     o = dict(period=8.0, fog=('#4b5f5e', 9, 14, .35), bg='#17131a', lights=[]); FL = lambda s, r=1.8: o['lights'].append((bw(0, -.7, .9), '#ff8a3a', r, s * fl))
     sc = dict(BIGRON=0, PRIYA=0, DALE=0)
     if t >= SH['a1'][0]: sc.update(BIGRON=1, PRIYA=1)
     if t >= SH['a2'][0]: sc.update(PRIYA=2, DALE=1)
-    if t >= SH['a3'][0] + .5: sc.update(PRIYA=4, BIGRON=3)
-    lit = ('DALE',) if t >= SH['scores'][0] + 1.6 else (); hud['score'] = sc; HM = ('mic', )
+    if t >= SH['a3'][0] + NEWT('a3', .5): sc.update(PRIYA=4, BIGRON=3)
+    lit = ('DALE',) if t >= SH['scores'][0] + NEWT('scores', 1.6) else (); hud['score'] = sc; HM = ('mic', )
     def MX(*keys, pos=None, yaw=0): return actor(S, t, dt, 'MAX', [(q[0], q[1], q[2], q[3] if len(q) > 3 and q[3] else 'mic', q[4] if len(q) > 4 else N0) for q in keys], pos, yaw, m)
     inside = k in ('tease_eyes', 'inside', 'inside2')
     if not inside: dynamic(S, t, sc, lit)
@@ -54,7 +55,7 @@ def frame(S, t):
     if k == 'tease_bull':
         heat = .9; FL(2.6); fire(S, t); puffs(S, t, bw(3.6, -.12, 2.6), (1.5, -1.3, .1), 11, .40); shake = .035 * math.sin(t * 60) * (t % .7 < .3); cam = (mix((-8.6, -6.6, 1.5), (-7.9, -3.6, 2.2), ease(u)), mix((-9.4, 3.2, 2.6), (-8.6, 2.6, 3.1), ease(u)), 34); o.update(amb=.50, tint='#b9b4e0'); hud['label'] = ('???', bw(-.2, -.8, 3.7))
     elif inside:
-        dark = k == 'tease_eyes'; X = [(0, 'pain', 'chest', 'chest', (-6, 0, -4)), (.45, 'scream', 'wide' if not dark else 'chest', 'chest', (5, -4, 5)), (.95, 'scream', 'chest', 'chest', (-6, -4, -5))] if dark else [(0, 'worry', 'chest', 'chest', (-14, 0, -4)), (.9, 'pain', 'shrug', 'chest', (12, 4, 4)), (1.9, 'pain', 'chest', 'shrug', (-6, -4, -4))] if k == 'inside' else [(0, 'pain', 'shrug', 'shrug', N0), (1.0, 'wow', 'shrug', 'shrug', (0, -2, 6))]
+        dark = k == 'tease_eyes'; X = [(0, 'pain', 'chest', 'chest', (-6, 0, -4)), (.45, 'scream', 'wide' if not dark else 'chest', 'chest', (5, -4, 5)), (.95, 'scream', 'chest', 'chest', (-6, -4, -5))] if dark else [(0, 'worry', 'chest', 'chest', (-14, 0, -4)), (.9, 'pain', 'shrug', 'chest', (12, 4, 4)), (1.9, 'pain', 'chest', 'shrug', (-6, -4, -4))] if k == 'inside' else [(0, 'pain', 'shrug', 'shrug', N0), (1.0, 'wow', 'shrug', 'shrug', (0, -2, 6)), (LE.get('inside2', 0) + .35, 'dead', 'chest', 'chest', (0, 2, 0))]
         r = actor(S, t, dt, 'DALE', X, (0, -.15), 0, m, legs=False); g = .7 if dark else 1.0; S.anchor = (0, 0, 0); z0 = 3.05
         cam = (mix((.35, -4.2, z0 + .35), (-.10, -2.7, z0 + .42), ease(u)), (0, 0, z0 + .42), 62, 5 * math.sin(t * 2.2)) if dark else (mix((1.7, -4.3, z0 + .1), (-1.2, -3.6, z0 + .6), ease(u)), (0, 0, z0 + .20), 66, 3 * math.sin(t * 1.4)) if k == 'inside' else (mix((-1.2, -3.5, z0 + .3), (.5, -2.9, z0 + .5), ease(u)), (0, 0, z0 + .30), 62, -3)
         if dark: o.update(amb=.045, eyes=True, weight=2.6); m.clear()
@@ -69,7 +70,7 @@ def frame(S, t):
         else: bull(S); actor(S, t, dt, 'DALE', [(0, 'worry', *R0, N0)], meta={}); actor(S, t, dt, 'BIGRON', [(0, 'grump', *R0, N0)], meta={}); cam = (mix((hx + 1.5, -4.2, 3.6), (hx - 1.5, -3.5, 3.4), ease(u)), (hx, .4, 3.2), 50)
     elif k.startswith('meet_'):
         n = {'ron': 'BIGRON', 'priya': 'PRIYA', 'dale': 'DALE'}[k[5:]]; x, y = SPOTS[n]; s = dict(BIGRON=1, PRIYA=-1, DALE=1)[n]
-        K = dict(BIGRON=[(0, 'grump', *R0, N0), (.75, 'angry', 'chest', 'rest', (6, -3, 5)), (1.5, 'grin', 'cross', 'cross', (-4, -4, -3))], PRIYA=[(0, 'neutral', *R0, N0), (.6, 'smug', 'chin', 'rest', (8, 0, 6)), (1.2, 'proud', 'shrug', 'rest', (-6, -3, -4))], DALE=[(0, 'happy', *R0, N0), (.7, 'worry', 'shrug', 'rest', (-10, 0, -4)), (1.5, 'worry', 'shrug', 'shrug', (4, 3, 6)), (2.0, 'pain', 'chest', 'chest', (0, 0, -5))])[n]
+        K = dict(BIGRON=[(0, 'grump', *R0, N0), (.75, 'angry', 'chest', 'rest', (6, -3, 5)), (1.5, 'grin', 'cross', 'cross', (-4, -4, -3))], PRIYA=[(0, 'neutral', *R0, N0), (.6, 'smug', 'chin', 'rest', (8, 0, 6)), (1.2, 'proud', 'shrug', 'rest', (-6, -3, -4))], DALE=[(0, 'happy', *R0, N0), (.7, 'worry', 'shrug', 'rest', (-10, 0, -4)), (1.5, 'worry', 'shrug', 'shrug', (4, 3, 6)), (2.0, 'pain', 'chest', 'chest', (0, 0, -5)), (LE.get('meet_dale', 0) + .25, 'dead', *R0, (0, 3, 0)), (LE.get('meet_dale', 0) + 1.2, 'worry', *R0, (0, 0, -7))])[n]
         for q in ('DALE', 'BIGRON', 'PRIYA'): actor(S, t, dt, q, K if q == n else [(0, dict(DALE='worry', BIGRON='grump', PRIYA='smug')[q], *R0, (0, 0, 0))], meta=m if q == n else {})
         w = out(dt / .45); A = (x + s * 2.6, -4.6, 3.9); B = (x + s * 1.0, -.95, 3.5); C = (x - s * .7, -.75, 3.35); cam = (mix(mix(A, B, w), C, ease(u) * w), (x, y, 3.16), 48, s * 5 * (1 - w))
     elif k == 'machine':
@@ -85,7 +86,7 @@ def frame(S, t):
     elif k in ('a1', 'a2', 'a3'):
         MX((0, 'sly', 'chin'), (.12, 'wow', dict(a1='up', a2='wide', a3='tocam')[k], None, (0, -4, 5)), (.9, 'grin', 'present', None, (-5, 0, -3))); bull(S); actor(S, t, dt, 'DALE', [(0, 'worry', *R0, N0)], meta={}); s = -1 if k == 'a2' else 1; w = out(dt / .35); cam = (mix(mix((hx + s * 1.8, -5.4, 3.0), (hx + s * .9, -3.3, 3.3), w), (hx - s * .3, -3.0, 3.6), ease(u)), (hx, .4, 3.3), 48, s * 6 * (1 - w)); shake = 0
     elif k in ('a1_dale', 'a2_ron', 'loser2'):
-        n = 'BIGRON' if k == 'a2_ron' else 'DALE'; x, y = SPOTS[n]; K = dict(a1_dale=[(0, 'shock', *R0, N0), (.35, 'sad', 'shrug', 'shrug', (0, 6, -6))], a2_ron=[(0, 'shock', *R0, N0), (.25, 'angry', 'tocam', 'rest', (0, 0, 4)), (.9, 'angry', 'buzz', 'buzz', (-6, 5, -4))], loser2=[(0, 'shock', 'chest', 'chest', N0), (.45, 'worry', 'cheeks', 'rest', (5, 0, 7)), (1.4, 'sad', *R0, (0, 6, -5))])[k]
+        n = 'BIGRON' if k == 'a2_ron' else 'DALE'; x, y = SPOTS[n]; K = dict(a1_dale=[(0, 'shock', *R0, N0), (.35, 'sad', 'shrug', 'shrug', (0, 6, -6)), (LE.get('a1_dale', 0) + .3, 'dead', *R0, (0, 3, 0))], a2_ron=[(0, 'shock', *R0, N0), (.25, 'angry', 'tocam', 'rest', (0, 0, 4)), (.9, 'angry', 'buzz', 'buzz', (-6, 5, -4)), (LE.get('a2_ron', 0) + .3, 'grump', 'cross', 'cross', (0, 2, 0))], loser2=[(0, 'shock', 'chest', 'chest', N0), (.45, 'worry', 'cheeks', 'rest', (5, 0, 7)), (1.4, 'sad', *R0, (0, 6, -5)), (LE.get('loser2', 0) + .9, 'dead', *R0, (0, 2, 4))])[k]
         for q in ('DALE', 'BIGRON', 'PRIYA'): actor(S, t, dt, q, K if q == n else [(0, 'smug' if q == 'PRIYA' else 'proud', *R0, (12 if q == 'PRIYA' else -14, 0, 0))], meta=m if q == n else {})
         s = -1 if n == 'BIGRON' else 1; cam = (mix((x + s * 1.3, -1.4, 3.7), (x - s * .5, -.55, 3.3), ease(u)), (x, y, 3.24), 47, s * 3 * (1 - 2 * u))
     elif k == 'scores':
