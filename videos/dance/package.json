@@ -1,0 +1,1 @@
+{"name":"dance","private":true,"dependencies":{"@remotion/cli":"4.0.551","@remotion/three":"4.0.551","@react-three/fiber":"*","three":"*","remotion":"4.0.551","react":"*","react-dom":"*"}}
