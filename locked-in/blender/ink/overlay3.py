@@ -55,7 +55,7 @@ def painm(v):
 @lru_cache(32)
 def chip(letter, good):
     A = Image.new('RGBA', (180, 180), (0,) * 4); d = ImageDraw.Draw(A); c = GOLD if good is None else (66, 160, 84) if good else RED; d.rounded_rectangle((8, 8, 172, 172), 40, fill=INK); d.rounded_rectangle((20, 20, 160, 160), 30, fill=c); text(d, (90, 90), letter, 110, INK if good is None else CREAM); return A
-KEY = {'ALL', 'LOCKED', 'IN!', 'RACK!', 'DALE', 'BULL.', 'BACON.', 'TOAST.', "DAUGHTER!", 'NICKNAMED?', 'BIG', 'STRETCHY.', 'RACKED', '1605?', 'GUY', 'FAWKES!', 'CHRISTMAS.', 'PANICKED.', 'DOUBLE', 'POINTS!', 'FIRST?', 'JOINTS!', 'JOINTS', 'RON.', 'RON!', 'WORST,', 'WRISTS', 'ANKLES', 'HANDLE', 'LONGER.', 'BACK.', 'CONFESSED', 'HOUSE', 'BRIDLE,', 'IRON', 'MAIDEN?', 'COMMENT', 'NEXT.'}
+KEY = {'ALL', 'LOCKED', 'IN!', 'RACK!', 'DALE', 'BULL.', 'BACON.', 'TOAST.', "DAUGHTER!", 'NICKNAMED?', 'BIG', 'STRETCHY.', 'RACKED', '1605?', 'GUY', 'FAWKES!', 'CHRISTMAS.', 'PANICKED.', 'DOUBLE', 'POINTS!', 'FIRST?', 'JOINTS!', 'JOINTS', 'RON.', 'RON!', 'WORST,', 'WRISTS', 'ANKLES', 'HANDLE', 'LONGER.', 'BACK.', 'CONFESSED', 'HOUSE', 'BRIDLE,', 'IRON', 'MAIDEN?', 'COMMENT', 'NEXT.', 'TOOL', 'PAGE.'}
 CH = []
 for l in L:
     if not l['who']: continue
@@ -101,7 +101,7 @@ def frame(t):
     def arr(name, col, p, sc=1.0, phase=0):
         A = arrow(name, col); s = max(.95, min(1.55, 8.6 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 24 * (1 - pulse(t)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
     qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; isq = k[0] == 'q'; ymin = 130 if not qk else 690 if isq else 350
-    if k == 'next2': ymin = 325
+    if k in ('next2', 'plug'): ymin = 325
     if 1:
         for j, (n, p) in enumerate(m0['heads'].items()):
             if p[2] > .3 and -60 < p[0] < W + 60 and (k not in ('tilt', 'strap') or p[1] > 390): arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), 1.0, j)
@@ -119,6 +119,8 @@ def frame(t):
             if dt > tm: w = font(66).getlength(tx) + 70; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=c); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 186 + j * 122, .9 * back((dt - tm) / .3), -2 + 4 * j)
     if k == 'next2':
         for j, tx in enumerate(("A: SCOLD'S BRIDLE", 'B: IRON MAIDEN')): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 110 + j * 100; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
+    if k == 'plug' and dt > 1.6:
+        tx = 'TOOL: ON MY PAGE'; w = font(66).getlength(tx) + 80; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=GOLD); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 190, back((dt - 1.6) / .3) * (1 + .03 * pulse(t)), -2)
     for c0, c1, tx, who in CH:
         if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = tx in BIGC; u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1640 if k in ('tie', 'turn', 'fact', 'joints', 'after') else 1550 if isq or k == 'scores' else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
     if os.environ.get('HOOK') and t < float(sys.argv[5]) + 5.5: text(d, (W / 2, 78), os.environ['HOOK'], 58, GOLD, 12)

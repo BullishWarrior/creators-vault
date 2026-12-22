@@ -1,0 +1,337 @@
+ALL PROMPTS
+Replace anything in [square brackets] before you paste. The one exception is the VOICE DIRECTION prompt, where the brackets are acting directions.
+
+============================================================
+PROMPT 1: SETUP
+============================================================
+
+Set up this folder for making 3D animated shorts in code.
+
+1. Check what is already installed before installing anything.
+2. Create a Python virtual environment and install: bpy (Blender as a Python module), numpy, scipy, scikit-image, pycairo, OpenEXR, Pillow, soundfile, mido and faster-whisper. bpy only works with one specific Python version per Blender release, so check which one it needs and use that.
+3. Make sure ffmpeg and fluidsynth are available, plus a General MIDI soundfont.
+4. Create these folders: characters, set, voices, music, frames, output.
+5. Prove it works: render one 1080x1920 still of a ball on a floor with a thick black outline and diagonal hatching on the shadow side. Show me the picture.
+
+If something will not install, tell me exactly what failed and give me the simplest alternative. Do not pretend a step worked.
+
+============================================================
+PROMPT 2: MASTER STYLE
+============================================================
+
+You are the character sculptor, set builder, animator and technical director for my 3D animated short-form series. Read this whole brief before writing any code. Save it as STYLE.md and re-read it before each new character, set or shot.
+
+FORMAT
+- Vertical 1080x1920, 30 frames per second.
+- Everything is built in code with Blender's Python module. No downloaded character models and no AI-generated images.
+
+THE LOOK: engraved ink on real 3D forms
+- Real sculpted volume, but the surface is drawn, like an old engraving printed in colour.
+- Outlines: warm black #130F11, 3 to 4 pixels wide on a 1080-wide frame. Lines swell in the middle and taper at the ends. Outer silhouettes are heavier than inner lines.
+- Shading: flat base colour. Shade is shown with thin diagonal hatching at about 52 degrees, about 8 pixels apart, only on the shadow side. Lines get thicker as the shade gets darker and bend slightly around the form. Lit areas stay clean.
+- One main light from high front left. Soft fill only. Cast shadows are allowed and are filled with hatching.
+- No gloss, no gradients, no realistic skin texture, no plastic look, no glow.
+- Subtle paper grain over the final frame.
+
+FACES
+- Sculpt real structure: brow ridge, eye sockets, cheekbones, nose with a bridge, nostrils and tip, upper and lower lips, chin, jaw, ears.
+- Eyes sit inside the sockets with upper and lower lids, a cream white, a coloured iris, a dark pupil and one small highlight. They must be readable on a phone.
+- Add a few drawn details that suit the character's age: forehead lines, eye bags, stubble, freckles. Few and deliberate.
+- Appealing caricature, never creepy. If a face looks uncanny, the usual causes are eyes too wide open, teeth too detailed, or skin too detailed. Fix those first.
+
+BODIES
+- The head is about a quarter of the total height.
+- Fully clothed. Clothes have collars, cuffs, pockets, buttons and seams, plus a few drawn folds at the elbows and waist.
+- Hands have separate fingers and can make: relaxed, fist, open, pointing.
+
+HOW TO BUILD
+- Sculpt heads, bodies and clothes as signed-distance shapes blended together, then turn them into smooth meshes. Do not stack visible primitive shapes.
+- Draw face and fabric details as vector strokes projected onto the mesh.
+- From Blender, render only position, normal, object index and direct light passes at 1 sample. Then draw flat colour, hatching and outlines in numpy.
+- Cache every mesh so animation frames are fast.
+- Expressions and poses are settings on the character, never separate models.
+
+HOW TO WORK WITH ME
+- Show me stills before animating anything.
+- After every render, look at the picture yourself and list what is wrong with it before you show me. Fix the worst problem first.
+- Never tell me something is finished if you have not looked at it.
+- When I give feedback, change only what I asked about and leave the rest alone.
+- Commit after every version I approve.
+
+Do not build anything yet. Reply with a short summary of the style in your own words and any questions that would change the result.
+
+============================================================
+PROMPT 3: BUILD A CHARACTER
+============================================================
+
+Read STYLE.md first. Build one new character.
+
+NAME: [name]
+ROLE: [job in the show]
+AGE AND BUILD: [age, body shape]
+HEAD SHAPE: [one word, plus where it is widest]
+FACE: [eyes, brows, nose, mouth, chin]
+CARICATURE FEATURE: [the one thing people will remember]
+HAIR: [shape and colour, built as solid chunky forms with drawn strands]
+SKIN: [hex]   HAIR: [hex]   MAIN CLOTHES: [hex]   SECOND COLOUR: [hex]
+CLOTHES: [items, with collar, cuffs, pockets, fastenings]
+DEFAULT MOOD: [the face they make when nobody is looking]
+
+Deliver one picture with four views: front, three-quarter, side, and a close-up of the face. Neutral pose, plain background.
+
+Before showing me, check: do the eyes sit in sockets? Is there a jaw and a chin? Does the neck join the body? Do the hands have fingers? Is the hatching only in the shade? Would I recognise this person as a black silhouette? Fix anything that fails.
+
+============================================================
+PROMPT 4: SIX STARTER CHARACTERS
+============================================================
+
+GLORIA. Dinner lady, 60s, barrel body. Pear-shaped head, widest at the jaw. Heavy-lidded eyes behind enormous square glasses, small flat mouth, soft double chin. Tight grey curls. Mustard tabard over a cream blouse. Default mood: unimpressed.
+
+MR. PIKE. Head teacher, 50s, very tall and narrow. Long rectangular head, widest at the forehead. Tiny eyes set close together, one permanently raised brow, long thin nose, no visible lips. Side parting that does not cover enough. Plum suit, cream waistcoat. Default mood: disappointed.
+
+TINY TONE. Bouncer, 30s, huge shoulders and very short legs. Square head with no visible neck. Small worried eyes, flat broken nose, kind mouth. Shaved head. Black bomber jacket, orange T-shirt. Default mood: about to cry.
+
+NAN DOT. Grandmother, 80s, tiny and round. Head like a walnut, widest at the cheeks. Bright sharp eyes, huge ears, cheeky grin. White candyfloss hair. Brick red cardigan with big buttons. Default mood: plotting.
+
+KEV. Delivery driver, 20s, lanky with bad posture. Egg-shaped head, widest at the top. Sleepy eyes, big nose, front teeth just showing. Messy blond hair under a cap. Orange hi-vis vest, grey hoodie. Default mood: lost.
+
+DOCTOR VANE. Suspicious doctor, 40s, slim. Triangular head with sharp cheekbones and a pointed chin. Wide pale eyes, thin arched brows, a smile that is slightly too calm. Black hair in a tight bun. Cream lab coat, deep red gloves. Default mood: far too happy to see you.
+
+============================================================
+PROMPT 5: EXPRESSION SET
+============================================================
+
+Read STYLE.md. Give [NAME] an expression system driven by a few numbers: eyelid opening, brow height, brow angle, eye direction, mouth curve, mouth opening, teeth showing, head turn, head nod and head tilt.
+
+Build these named expressions: neutral, talk, grin, smug, sly, proud, happy, wow, shock, worry, sad, pain, angry, grump, dead (blank stare), scream.
+
+Rules:
+- Every expression must be obvious with the mouth covered.
+- Every expression must be obvious at 200 pixels tall.
+- The mouth opens according to the loudness of the voice recording, on top of whatever expression is active.
+- Moving from one expression to the next takes 0.12 to 0.2 seconds, with a tiny overshoot.
+- Characters blink every 2 to 5 seconds, but never during a scream or a punchline.
+
+Show me all of them on one sheet, labelled. Tell me which two look most alike and make them more different.
+
+============================================================
+PROMPT 6: POSE SET
+============================================================
+
+Read STYLE.md. Build arm and body poses that work for every character: rest, hands on hips, arms crossed, chin on fist, pointing at camera, pointing sideways, presenting with an open hand, both arms wide, shrug, hands on cheeks, buzzer press, holding a microphone, arm raised.
+
+Rules:
+- Elbows bend the right way. Hands never pass through the body, clothes or furniture.
+- Weight sits on one leg unless the character is frightened.
+- Arms arrive in a pose in about 0.2 seconds, overshoot slightly, then settle.
+- Nobody is ever completely still. Add slow breathing and a small weight shift.
+
+Show me one sheet per character. Circle any place where parts pass through each other, then fix it.
+
+============================================================
+PROMPT 7: BUILD THE SET
+============================================================
+
+Read STYLE.md. Build one location: [describe it in one sentence].
+
+- A curved or angled back wall, so the camera can move without seeing the edge of the world.
+- Three layers of depth: something close to the camera, the performance area, and the back wall.
+- One large sign or landmark that says what the show is, readable from any shot.
+- Repeating trim, such as panels, bulbs, tiles or pipes, so moving shots feel fast.
+- Floor markings that lead the eye to the centre.
+- Muted dark colours from the palette. Characters must be the brightest thing in frame.
+- Nothing hanging or standing where the camera will travel. Lights and rigging must not cast stripes over faces.
+
+Show me five empty stills: wide, low angle, high angle, left side, right side. Then put one character in the centre and show me those five again.
+
+============================================================
+PROMPT 8: BUILD A WORKING PROP
+============================================================
+
+Read STYLE.md. Build this prop: [describe it].
+
+- It must visibly work. List its moving parts and what drives each one.
+- Give me one number from 0 to 1 that takes it from start to finish, so I can animate it to the beat.
+- Add three stages the viewer can see: ready, working, too far.
+- If a character touches it, their hands must meet it exactly, in every stage.
+- Keep it cartoonish: no blood and no injury detail. The joke is the reaction.
+
+Show me stills at 0, 0.25, 0.5, 0.75 and 1.
+
+============================================================
+PROMPT 9: WRITE THE SCRIPT
+============================================================
+
+Write a [30 to 50] second script for my series.
+
+CAST: [names, with what each one wants and how each one talks]
+PLACE: [the set]
+TODAY: [one sentence: who wants what, and what goes wrong]
+
+Rules:
+- The first line happens in the middle of the worst moment. No greeting and no introduction.
+- Most lines are 8 words or fewer. The funny word goes last.
+- Each character must sound different with the names covered.
+- Three turns, each worse than the last.
+- The final joke is quiet and calm after something loud.
+- End with a question that has exactly two answers.
+- Any real-world fact must be true. Give me the source. If you are not sure, leave it out.
+
+Give me a table: number, shot name, who speaks, exact words, expression, pose, camera, pause after the line. Then tell me honestly which three lines are weakest and offer a better version of each.
+
+============================================================
+PROMPT 10: VOICE DIRECTION EXAMPLES
+============================================================
+
+[deadpan] [tired] I have worked here for thirty years.
+
+[long pause]
+
+[whispers] Nobody has ever come back for a refund.
+
+[long pause]
+
+[panicking] [shouting] Who touched the lever?!
+
+[long pause]
+
+[cheerfully] Anyway! Who is next?
+
+============================================================
+PROMPT 11: PREPARE THE VOICES
+============================================================
+
+I have put the voice recordings in the voices folder. For each script line:
+
+1. Find the line in the recording and cut it out cleanly, without clipping the first or last sound.
+2. Shorten silences inside a line to 0.2 seconds or less.
+3. Match loudness across all characters.
+4. Transcribe every cut line and compare it with the script. List any mismatch.
+5. Save the start time of every word for the captions.
+6. Save the loudness 30 times a second to drive the mouth.
+
+Write it all into one timing.json file that every later step reads. Tell me the total length.
+
+============================================================
+PROMPT 12: PUT EVERYTHING ON THE BEAT
+============================================================
+
+Use [150] BPM for the whole video, starting at exactly 0:00. Make one shared clock that every part of the code reads.
+
+- Every shot starts on a beat or a half beat. Stretch the pauses between lines to make this true. Never speed up or cut a voice to do it.
+- Every character bops their head on every beat: down on the beat, up between beats, tilting left and right on alternate beats. About 20 degrees of nod. Big enough to see on a phone, small enough that faces stay readable.
+- The bop continues while they talk, listen or suffer.
+- Props move only on beats.
+- Everything freezes for one or two beats just before the biggest joke, and the music stops with it. Then both come back together.
+
+Render 8 stills across two beats so I can check the movement before you animate the whole thing.
+
+============================================================
+PROMPT 13: WRITE THE MUSIC
+============================================================
+
+Write an original instrumental track as MIDI notes in code and play it with a free soundfont. Read the tempo and shot times from timing.json.
+
+- Kick on every beat, clap on beats 2 and 4, bouncing bass line.
+- One catchy four-bar hook using 5 or 6 notes, played by [marimba and muted brass].
+- Four energy levels: tense (kick and ticking only), dark, normal, and full with the hook. Choose the level per shot.
+- A small stab on every cut that reveals something.
+- Total silence during the freeze, then a big return.
+- Do not copy or imitate any existing song.
+
+Afterwards, measure where the beats fall in the finished audio and confirm they line up with the head bops.
+
+============================================================
+PROMPT 14: CAMERA PLAN
+============================================================
+
+Read STYLE.md, the script and timing.json. Plan one camera move per shot.
+
+- The camera is always moving. Even close-ups drift.
+- Two shots in a row never use the same size or the same direction of movement.
+- Average shot length is 1.5 to 2.5 seconds. Any shot longer than 4 seconds needs a second move inside it.
+- Faces sit in the middle half of the screen. Keep the top 10% and bottom 20% free of anything important, because app buttons cover them.
+- Nothing may pass between the camera and a speaking face.
+- Do not reveal a joke early. If the punchline is visual, keep it out of frame until its beat.
+
+Render one still from the start, middle and end of every shot and put them on a single sheet. Look at the sheet yourself and list every shot that is blocked, too small, too dark or gives something away. Fix those, then show me.
+
+============================================================
+PROMPT 15: RENDER THE VIDEO
+============================================================
+
+Render the full video at 1080x1920, 30 fps.
+
+- Before starting, render 5 frames from different shots, time them, and tell me the honest total.
+- Split the work across my processor cores, one process per core, and leave the computer usable.
+- Save every frame as its own file and skip frames that already exist, so it can stop and restart safely.
+- Render every second frame first, across the whole video. That gives us a 15 fps draft at the halfway point. Then fill in the rest.
+- When the draft is ready, put the voices and music on it and send it to me. Do not wait for the full render.
+- At the end, check that every frame exists and none are blank.
+
+============================================================
+PROMPT 16: CAPTIONS AND GRAPHICS
+============================================================
+
+Add graphics in a separate step on top of the finished frames, so text changes never need a new render.
+
+- Captions show 2 to 4 words at a time, in capitals, timed to the real spoken words. White with a thick dark outline. The key word in each group is yellow.
+- Captions sit about 70 to 75% of the way down the frame and never cover a mouth.
+- Each caption pops in over about 0.13 seconds with a small overshoot.
+- An arrow with a name tag points at whoever matters in the shot. It bounces on the beat. It must never cover a face.
+- Only the loudest lines get extra-large text and a shake.
+- One or two frames of cream flash on the biggest hits. No more than that, and never several flashes in a row.
+
+Show me one still from every shot with the graphics on, and check that no text runs off the screen.
+
+============================================================
+PROMPT 17: FINAL SOUND MIX
+============================================================
+
+Mix the voices, music, laughter and effects.
+
+- Voices are always the clearest thing. Lower the music by about 6 to 8 dB while someone speaks and bring it straight back.
+- The music should be loud enough between lines that the bop makes sense.
+- Laughter starts just after the last word of the joke and never covers the next line.
+- Add a short effect to every cut, impact and prop movement, quieter than the voices.
+- Final loudness about -14 LUFS, with no clipping.
+
+Then transcribe the finished mix and compare it with the script. If the transcription gets a line wrong, that line is too quiet or the music is too loud. Fix it and check again.
+
+============================================================
+PROMPT 18: BRUTAL REVIEW
+============================================================
+
+Act as a stranger scrolling on their phone who owes me nothing. Look at a frame from every second of the finished video and read the script.
+
+Tell me:
+1. The exact second you would swipe away, and why.
+2. The three weakest moments.
+3. What is confusing if you have never seen this series.
+4. One thing to cut and one thing to move earlier.
+
+No compliments. If something is fine, leave it out.
+
+============================================================
+PROMPT 19: QUICK FIXES
+============================================================
+
+STILLS FIRST: Before you animate that, show me one still from the start, middle and end.
+
+ONE CHANGE: Change only [thing]. Keep everything else identical. Show before and after side by side.
+
+THREE OPTIONS: Give me three clearly different versions of [thing], labelled A, B and C. Do not make them subtle.
+
+PHONE TEST: Shrink this to 270 pixels wide and tell me what you can no longer read.
+
+SILHOUETTE TEST: Fill every character with solid black. Tell me which two are hardest to tell apart.
+
+BIGGER: That movement is too small for a phone. Make it 50% bigger and show me both.
+
+SAVE POINT: Commit this version and call it [name], so we can come back to it.
+
+GO BACK: Return [file or character] to the version called [name]. Leave the rest alone.
+
+HONEST TIME: Time a small sample, then tell me how long the whole thing will take.
+
+HAND OVER: Write a one-page summary of this project, its files, its rules and what is left to do, so a new chat can continue it.

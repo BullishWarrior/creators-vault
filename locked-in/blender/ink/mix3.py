@@ -22,7 +22,7 @@ def pop(i): a = pops[int((1.0, 2.1, 3.08)[i] * SR):][:int(.5 * SR)]; return a / 
 for i, d in enumerate(SY.droptimes()): at(fx, cr(i, .55), d - .16, .75); at(fx, sfx_lock(.8), d)
 at(fx, cr(2, .8), T('tease2', -.05), 1.0); at(fx, sfx_boom(1.0), T('tease3')); at(fx, cr(4, 1.2), T('tease3'), .7); at(fx, sfx_gasp(.3), T('tease3', .5))
 at(fx, sfx_whoosh(.5, .45), T('intro', -.2)); laugh(CH_[int(.5 * SR):], T('intro', .9), 2.2, .5); laugh(OO, J('intro') - .1, 1.2, .5)
-for k in ('dale', 'q1', 'q2', 'q3', 'a1', 'a2', 'a3', 'loser', 'next', 'next2', 'back'): at(fx, sfx_whoosh(.3, .32), T(k, -.18))
+for k in ('dale', 'q1', 'q2', 'q3', 'a1', 'a2', 'a3', 'loser', 'next', 'next2', 'back', *(['plug'] if 'plug' in SH else [])): at(fx, sfx_whoosh(.3, .32), T(k, -.18))
 for k, v in dict(q1_lock=(.35, .75, 1.2), q2_lock=(.3, .7, 1.15), q3_lock=(.4, .85, 1.4)).items(): [at(fx, sfx_lock(1.0), T(k, a)) for a in v]
 for k in ('a1', 'a2', 'a3'): at(fx, sfx_ding(.42), T(k, .05)); laugh(CH_[int(.5 * SR):], J(k) - .1, 1.2, .35)
 for k in ('a1_ron', 'a2_dale'): at(fx, sfx_buzz(.30), T(k, -.08))

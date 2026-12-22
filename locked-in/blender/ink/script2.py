@@ -11,4 +11,5 @@ LINES = [
  ('fact', 'MAX', 'They say some people confessed just from looking at it.', 1, .15), ('joints', 'MAX', 'Until your joints went...', 1, .30), ('pops', None, '', 1, 1.6), ('mummy', 'BIGRON', 'MUMMY!', 1, .9),
  ('after', 'MAX', 'Ron! How do you feel?', 1, .10), ('tilt', None, '', 1, 1.5), ('after2', 'BIGRON', 'I can see my house from here.', 1, 2.3),
  ('next', 'MAX', "Next time. The Scold's Bridle, or the Iron Maiden?", 1, .10), ('next2', 'MAX', 'Comment now, or you are next.', 1, .8),
+ ('plug', 'MAX', 'Also, if you want to make videos like these, the tool is on my page.', 1, .5),
 ]

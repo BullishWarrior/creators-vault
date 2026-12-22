@@ -18,7 +18,7 @@ def level(t):
     if k == 'mummy': return 0
     if k.endswith('_lock'): return 1                                         # clock: kick, tick and a climbing pulse
     if k in ('loser', 'strap', 'scores', 'after', 'tilt'): return 2           # dark half: no hook
-    return 4 if k in ('tease', 'tease2', 'tease3', 'intro', 'tie', 'turn', 'fact', 'joints', 'next', 'next2') else 3
+    return 4 if k in ('tease', 'tease2', 'tease3', 'intro', 'tie', 'turn', 'fact', 'joints', 'next', 'next2', 'plug') else 3
 b = 0
 while b * B < END - .3:
     t = b * B; L = level(t); bar = (b // 4) % 4; q = b % 4; r = ROOT[bar]; c = CH[bar]; dance = SY.shot(t) in ('tie', 'turn', 'fact', 'joints')
