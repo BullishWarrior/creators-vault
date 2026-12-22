@@ -60,6 +60,10 @@ for l in L:
         cur.append(w)
         if len(cur) >= 3 or len(' '.join(cur)) > 13 or w[-1] in '.!?,': g.append(cur); cur = []
     if cur: g.append(cur)
+    i = 1
+    while i < len(g):      # no lonely one-word leftovers
+        if len(g[i]) == 1 and len(g[i][0]) < 8 and g[i-1][-1][-1] not in '.!?,' and len(' '.join(g[i-1] + g[i])) <= 21: g[i-1] = g[i-1] + g.pop(i)
+        else: i += 1
     wt = [sum(len(x) for x in c) + 2 + 3 * (c[-1][-1] in '.!?,') for c in g]; s = sum(wt); t = l['t0']; d = l['t1'] - l['t0']
     for c, x in zip(g, wt): CH.append((t, t + d * x / s, ' '.join(c).replace('...', ''), l['who'])); t += d * x / s
 A0 = SH['tease_eyes'][0]; CH.append((A0 + .05, A0 + 1.35, 'HELP! LET ME OUT!', 'DALE')); CH.append((SH['door'][0] + .05, SH['door'][0] + 1.05, 'NO NO NO NO!', 'DALE')); CH.append((SH['roar2'][0], SH['roar2'][1] - .15, 'MOOOOOAAAR!', 'BULL'))
@@ -103,9 +107,9 @@ def frame(t):
     if m0.get('pain') is not None: v = m0['pain'] + ((m1.get('pain') or m0['pain']) - m0['pain']) * fr; paste(im, painm(v + .12 * math.sin(t * 30) * (v > 5)), 190, 300, 1.12 * (back(dt / .3) if k == 'fire' else 1), 2 * math.sin(t * 31) * (v > 6))
     if k == 'next': 
         for j, (tx, c, x0, tm) in enumerate((('A: THE RACK', GOLD, 300, .75), ("B: SCOLD'S BRIDLE", (92, 205, 192), 540, 1.45))):
-            if dt > tm: w = font(66).getlength(tx) + 70; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=c); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 230 + j * 140, back((dt - tm) / .3), -2 + 4 * j)
+            if dt > tm: w = font(66).getlength(tx) + 70; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=c); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 186 + j * 122, .9 * back((dt - tm) / .3), -2 + 4 * j)
     if k == 'next2':
-        for j, tx in enumerate(('A: THE RACK', "B: SCOLD'S BRIDLE")): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 170 + j * 96; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
+        for j, tx in enumerate(('A: THE RACK', "B: SCOLD'S BRIDLE")): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 1130 + j * 96; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
     for c0, c1, tx, who in CH:
         if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = who == 'BULL' or tx.startswith(('HELP', 'NO NO')); u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1550 if isq or k in ('scores', 'tease_trio') else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
     fl = max((1 - (t - c) / .10 for c in (SH['door'][0] + 1.1, SH['intro'][0], SH['roar2'][0]) if 0 <= t - c < .10), default=0)
