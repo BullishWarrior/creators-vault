@@ -23,8 +23,8 @@ def pose_at(keys, dt):
     e0, e1 = EX[prv[1]], EX[cur[1]]; ue = round(min((dt - cur[0]) / .16, 1) * 2) / 2 if i else 1; e = {k: e0.get(k, .85 if k == 'open' else 0) * (1 - ue) + e1.get(k, .85 if k == 'open' else 0) * ue for k in {*e0, *e1}}
     for k in ('teeth', 'sweat', 'pin'): e[k] = 1 if (e1 if ue > .4 else e0).get(k) else 0
     return e, P[0], P[1], mix(prv[4], cur[4], min(w, 1.05))
-def actor(S, t, dt, name, keys, pos=None, yaw=0, meta=None, **k):
-    e, L, R, h = pose_at(keys, dt); L, R = [(mix(p[0], (p[0][0], p[0][1] - .12, p[0][2]), 1), (p[1][0], p[1][1] - .16, p[1][2] + .17 * min(max((-.45 - p[1][2]) / .25, 0), 1)), p[2]) if p and name == 'BIGRON' else p for p in (L, R)]; ev = env_at(t, name); sd = {'MAX': 0, 'BIGRON': 1.7, 'DALE': 3.1, 'PRIYA': 4.4}[name]
+def actor(S, t, dt, name, keys, pos=None, yaw=0, meta=None, arms=None, hd=None, **k):
+    e, L, R, h = pose_at(keys, dt); L, R = arms or (L, R); h = hd or h; L, R = [(mix(p[0], (p[0][0], p[0][1] - .12, p[0][2]), 1), (p[1][0], p[1][1] - .16, p[1][2] + .17 * min(max((-.45 - p[1][2]) / .25, 0), 1)), p[2]) if p and name == 'BIGRON' else p for p in (L, R)]; ev = env_at(t, name); sd = {'MAX': 0, 'BIGRON': 1.7, 'DALE': 3.1, 'PRIYA': 4.4}[name]
     if ev is not None:
         g = round(ev * .17 / .03) * .03; g = min(g, .15 if name == 'DALE' else .18)
         e = dict(e, gap=max(g, .02 if e.get('teeth') else 0), teeth=1 if (g < .10 and e.get('teeth')) else 0); h = (h[0] + 2.5 * math.sin(t * 5 + sd), h[1] - 5 * ev, h[2] + 2 * math.sin(t * 3.3 + sd))
@@ -39,6 +39,14 @@ def lk(t0, order):
     """buzz-in choreography for the lock-in beat"""
     return {n: [(0, e0, *R0, N0), (a - .28, e0, 'buzzup', 'rest', (4, 0, 0)), (a, e1, 'buzz', 'rest', (0, 6, 0)), (a + .5, e1, *R0, N0)] for n, a, e0, e1 in order}
 
+import bend
+W0 = lambda k, w: next(l['w0'][w] for l in LN if l['shot'] == k and l['who'])       # when a word is spoken
+D0 = SH['fire'][0]; CUTIN = W0('inside', 4) - .10; FZ0 = W0('roar', 5); beat = lambda t: (t - D0) / bend.BEAT       # Max dances; cut inside on "until"; freeze on "was"
+FSH = bend.phase_for(beat(FZ0), 2.6); _b = beat(FZ0) + FSH; FZB = _b + (2.6 - _b % 3)              # frozen at the bottom of the drop
+def is_in(t): k = shot_at(t); return k in ('tease_eyes', 'inside2') or (k == 'inside' and t >= CUTIN)
+def dancing(t): return shot_at(t) in ('fire', 'roar', 'fact') or (shot_at(t) == 'inside' and t < CUTIN)
+def dancer(S, t, dt, m, keys, pos, yaw=0):
+    k = shot_at(t); b = beat(t) + (FSH if k == 'roar' else 0); b = min(b, FZB) if k == 'roar' else b; d, L, R, h = bend.pose(b + 3); actor(S, t, dt, 'MAX', [(q[0], q[1], 'rest', 'rest', N0) for q in keys], pos, yaw, m, arms=(L, R), hd=h, dance=d)
 def frame(S, t):
     k = shot_at(t); a, b = SH[k]; d = b - a; u = (t - a) / d; dt = OLDT(k, t - a); m = {}; hud = dict(shot=k, u=u); fl = 1 + .18 * math.sin(t * 23) + .12 * math.sin(t * 37 + 1); shake = 0
     o = dict(period=8.0, fog=('#4b5f5e', 9, 14, .35), bg='#17131a', lights=[]); FL = lambda s, r=1.8: o['lights'].append((bw(0, -.7, .9), '#ff8a3a', r, s * fl))
@@ -48,14 +56,14 @@ def frame(S, t):
     if t >= SH['a3'][0] + NEWT('a3', .5): sc.update(PRIYA=4, BIGRON=3)
     lit = ('DALE',) if t >= SH['scores'][0] + NEWT('scores', 1.6) else (); hud['score'] = sc; HM = ('mic', )
     def MX(*keys, pos=None, yaw=0): return actor(S, t, dt, 'MAX', [(q[0], q[1], q[2], q[3] if len(q) > 3 and q[3] else 'mic', q[4] if len(q) > 4 else N0) for q in keys], pos, yaw, m)
-    inside = k in ('tease_eyes', 'inside', 'inside2')
+    inside = is_in(t); FEETZ = 3.05
     if not inside: dynamic(S, t, sc, lit)
     heat = 0; door = 0; dale_in = False
     hx, hy, hz = SPOTS['MAX'][0], SPOTS['MAX'][1], 3.45
     if k == 'tease_bull':
         heat = .9; FL(2.6); fire(S, t); puffs(S, t, bw(3.6, -.12, 2.6), (1.5, -1.3, .1), 11, .40); shake = .035 * math.sin(t * 60) * (t % .7 < .3); cam = (mix((-8.6, -6.6, 1.5), (-7.9, -3.6, 2.2), ease(u)), mix((-9.4, 3.2, 2.6), (-8.6, 2.6, 3.1), ease(u)), 34); o.update(amb=.50, tint='#b9b4e0'); hud['label'] = ('???', bw(-.2, -.8, 3.7))
     elif inside:
-        dark = k == 'tease_eyes'; X = [(0, 'pain', 'chest', 'chest', (-6, 0, -4)), (.45, 'scream', 'wide' if not dark else 'chest', 'chest', (5, -4, 5)), (.95, 'scream', 'chest', 'chest', (-6, -4, -5))] if dark else [(0, 'worry', 'chest', 'chest', (-14, 0, -4)), (.9, 'pain', 'shrug', 'chest', (12, 4, 4)), (1.9, 'pain', 'chest', 'shrug', (-6, -4, -4))] if k == 'inside' else [(0, 'pain', 'shrug', 'shrug', N0), (1.0, 'wow', 'shrug', 'shrug', (0, -2, 6)), (LE.get('inside2', 0) + .35, 'dead', 'chest', 'chest', (0, 2, 0))]
+        dt = OLDT(k, t - a); dark = k == 'tease_eyes'; X = [(0, 'pain', 'chest', 'chest', (-6, 0, -4)), (.45, 'scream', 'wide' if not dark else 'chest', 'chest', (5, -4, 5)), (.95, 'scream', 'chest', 'chest', (-6, -4, -5))] if dark else [(0, 'worry', 'chest', 'chest', (-14, 0, -4)), (.9, 'pain', 'shrug', 'chest', (12, 4, 4)), (1.9, 'pain', 'chest', 'shrug', (-6, -4, -4))] if k == 'inside' else [(0, 'pain', 'shrug', 'shrug', N0), (1.0, 'wow', 'shrug', 'shrug', (0, -2, 6)), (LE.get('inside2', 0) + .35, 'dead', 'chest', 'chest', (0, 2, 0))]
         r = actor(S, t, dt, 'DALE', X, (0, -.15), 0, m, legs=False); g = .7 if dark else 1.0; S.anchor = (0, 0, 0); z0 = 3.05
         cam = (mix((.35, -4.2, z0 + .35), (-.10, -2.7, z0 + .42), ease(u)), (0, 0, z0 + .42), 62, 5 * math.sin(t * 2.2)) if dark else (mix((1.7, -4.3, z0 + .1), (-1.2, -3.6, z0 + .6), ease(u)), (0, 0, z0 + .20), 66, 3 * math.sin(t * 1.4)) if k == 'inside' else (mix((-1.2, -3.5, z0 + .3), (.5, -2.9, z0 + .5), ease(u)), (0, 0, z0 + .30), 62, -3)
         if dark: o.update(amb=.045, eyes=True, weight=2.6); m.clear()
@@ -97,13 +105,15 @@ def frame(S, t):
         dale_in = True; w = (dt - .75) / .35; door = 1 - min(max(w, 0), 1) ** 2; bull(S, door); shake = .05 * math.sin(dt * 70) * math.exp(-(dt - 1.1) * 7) if dt > 1.1 else 0; c = bw(-.2, -.9, 2.8); cam = (mix(bw(1.5, -5.4, 3.3), bw(-.5, -4.6, 3.0), ease(u)), c, 50, 2 * math.sin(t)); hud['slam'] = SH[k][0] + 1.1
         if door > .03: r = character(S, 'DALE', bw(-.18, -.72, 2.40), -24, .92, EX['pain'] if dt < .5 else EX['scream'], None, None, (6 * math.sin(t * 9), 0, 4 * math.sin(t * 7)), bust=True, legs=False); m['DALE'] = r['top']
     elif k == 'fire':
-        heat = .9 * ease((dt - 1.0) / 1.6); p = ease((dt - .75) / .7); fire(S, t, p); FL(2.4 * p); bull(S, 0, heat); cam = (mix(bw(3.0, -5.6, .9), bw(-1.4, -5.0, 1.3), ease(u)), mix(bw(.4, 0, 2.3), bw(0, 0, 2.0), u), 34); o.update(amb=1 - .35 * p); hud['pain'] = 1 + 3 * u; puffs(S, t, bw(3.6, -.12, 2.6), (1.0, -.8, .1), int(1 + 6 * p), .24)
+        heat = .9 * ease((dt - 1.0) / 1.6); p = ease((dt - .75) / .7); fire(S, t, p); FL(2.4 * p); bull(S, 0, heat); dancer(S, t, dt, m, [(0, 'grin'), (.6, 'talk'), (2.2, 'grin')], (-5.55, -1.5), -4); cam = (mix((-7.4, -8.6, 2.2), (-5.9, -7.6, 2.9), ease(u)), mix((-6.35, 0, 2.35), (-6.0, 0, 2.25), ease(u)), 54); o.update(amb=1 - .35 * p); hud['pain'] = 1 + 3 * u; puffs(S, t, bw(3.6, -.12, 2.6), (1.0, -.8, .1), int(1 + 6 * p), .24)
+    elif k == 'inside':
+        w = (t - a) / (CUTIN - a); heat = 1; fire(S, t); FL(2.4); bull(S, 0, 1, shake=.012 * math.sin(t * 50)); puffs(S, t, bw(3.6, -.12, 2.6), (1.0, -.8, .1), 6, .24); dancer(S, t, dt, m, [(0, 'grin'), (.5, 'talk')], (-5.55, -1.5), -4); cam = (mix((-4.4, -6.3, 1.9), (-5.0, -5.6, 2.3), ease(w)), mix((-5.8, 0, 2.50), (-5.75, 0, 2.55), w), 44, -3); o.update(amb=.72); hud['pain'] = 4 + .5 * w; hud['cut'] = 1
     elif k == 'roar':
-        heat = 1; fire(S, t); FL(2.2); MX((0, 'sly', 'chest', None, (-10, 0, 0)), (.7, 'wow', 'ear', None, (-6, 0, -9)), pos=(-6.1, -1.0)); bull(S, 0, heat, shake=.02 * math.sin(t * 50)); puffs(S, t, bw(3.6, -.12, 2.6), (1.2, -.2, .2), 6, .26); cam = (mix((-5.0, -5.9, 3.0), (-6.4, -5.3, 3.4), ease(u)), (-6.6, -.4, 3.35), 43); o.update(amb=.8)
+        heat = 1; fire(S, t); FL(2.2); dancer(S, t, dt, m, [(0, 'talk'), (.9, 'grin'), (1.6, 'sly'), (2.05, 'wow')], (-5.55, -1.5), -4); bull(S, 0, heat, shake=.02 * math.sin(t * 50)); puffs(S, t, bw(3.6, -.12, 2.6), (1.2, -.2, .2), 6, .26); cam = (mix((-7.2, -7.8, 2.4), (-5.9, -6.0, 2.4), ease(u)), mix((-6.1, 0, 2.3), (-5.8, 0, 2.2), ease(u)), 49); o.update(amb=.8)
     elif k == 'roar2':
         heat = 1; fire(S, t); FL(2.8, 2.0); q = math.exp(-u * 1.2); bull(S, 0, 1, shake=.05 * math.sin(t * 70) * q); puffs(S, t * 1.5, bw(3.62, -.16, 2.58), (3.0, -1.9, .1), 15, .62, 1.1, key='a'); puffs(S, t * 1.5 + .4, bw(3.62, .16, 2.58), (3.2, .7, .1), 13, .50, 1.1, key='b'); shake = .05 * q; cam = (mix(bw(7.4, -4.6, 1.8), bw(6.0, -3.4, 2.3), out(u)), bw(3.5, -.1, 2.75), 34, -5 + 8 * u); o.update(amb=.62, tint='#ffd9c0'); hud['pain'] = 10
     elif k == 'fact':
-        heat = .5; MX((0, 'talk', 'present', None, (6, 0, 0)), (1.3, 'proud', 'chest', None, (-4, 0, 4)), (2.2, 'dead', 'shrug', None, (6, 0, -6)), pos=(mix((-6.3,), (-5.2,), ease(u))[0], -.8)); bull(S, 0, heat); puffs(S, t, bw(3.6, -.12, 2.6), (.6, -.4, .2), 5, .22); fire(S, t, .35); FL(.8); cam = (mix((-7.6, -4.9, 3.2), (-4.4, -4.4, 3.7), ease(u)), mix((-6.6, -.6, 3.3), (-5.4, -.6, 3.3), ease(u)), 47)
+        heat = .5; dancer(S, t, dt, m, [(0, 'talk'), (1.3, 'proud'), (2.2, 'grin'), (3.4, 'sly')], (-5.55, -1.5), -4); bull(S, 0, heat); puffs(S, t, bw(3.6, -.12, 2.6), (.6, -.4, .2), 5, .22); fire(S, t, .35); FL(.8); cam = (mix((-4.3, -7.6, 2.0), (-7.0, -6.6, 2.7), ease(u)), mix((-5.8, 0, 2.3), (-5.75, 0, 2.3), ease(u)), 51)
     elif k in ('after', 'after2'):
         x, y = SPOTS['DALE']; K = [(0, 'dead', *R0, (0, 0, -7)), (.9, 'dead', *R0, (10, 0, -3))] if k == 'after' else [(0, 'dead', *R0, (0, 0, -3)), (.15, 'proud', 'shrug', 'rest', (0, -2, 6)), (.9, 'dead', *R0, (0, 4, 8))]
         actor(S, t, dt, 'DALE', K, meta=m, over=dict(soot=1, skin='#e9977a')); actor(S, t, dt, 'BIGRON', [(0, 'shock', *R0, (-22, 0, 0)), (1.1, 'grin', *R0, (-22, 0, 0))], meta={}); puffs(S, t, (x, y - .05, 4.05), (.1, -.1, .7), 8, .20, 1.6, '#8d8890', .4)
@@ -122,13 +132,15 @@ def frame(S, t):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    if sys.argv[3] == 'at': jobs = [(f'{float(x):06.2f}', float(x)) for x in sys.argv[4].split(',')]
+    if sys.argv[3] == 'dance':      # python show.py <timing> <out> dance <worker> <n>: only the dance shots, 30 fps (half frames end in h)
+        w, n = int(sys.argv[4]), int(sys.argv[5]); J = [(f'{i // 2:05d}' + 'h' * (i % 2), (i / 2 + .01) / 15) for i in range(int(TOTAL * 30)) if dancing((i / 2 + .01) / 15)]; jobs = [q for j, q in enumerate(J) if (j // 8) % n == w]
+    elif sys.argv[3] == 'at': jobs = [(f'{float(x):06.2f}', float(x)) for x in sys.argv[4].split(',')]
     else: w, n = int(sys.argv[3]), int(sys.argv[4]); fps = int(sys.argv[5]) if len(sys.argv) > 5 else 15; N = int(TOTAL * fps); ch = 8; jobs = [(f'{i:05d}', (i + .01) / fps) for i in range(N) if (i // ch) % n == w]
     ST, IN = None, None; import gc; cur = None
     for nm, t in jobs:
         fn = f'{OUT}/{nm}.jpg'
         if os.path.exists(fn): continue
-        ins = shot_at(t) in ('tease_eyes', 'inside', 'inside2'); 
+        ins = is_in(t)
         if cur != ins:
             S = Scene(); (interior if ins else build)(S)
             if ins:

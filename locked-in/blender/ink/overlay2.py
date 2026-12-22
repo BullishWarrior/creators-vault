@@ -87,8 +87,10 @@ def meta(i):
     return _m[i]
 _f = [None, None]
 def frame(t):
-    x = t * SF + .001; i = min(int(x), NF - 1); fr = x - i; m0 = meta(i); m1 = meta(i + 1); k = m0['shot']; same = m1['shot'] == k; a, b = SH[k]; dt = t - a
-    if _f[0] != i: _f[:] = [i, Image.open(f'{FR}/{i:05d}.jpg').convert('RGB')]
+    x = t * SF + .001; i = min(int(x), NF - 1); fr = x - i; m0 = meta(i); m1 = meta(i + 1); nm = f'{i:05d}'
+    if fr >= .5 and os.path.exists(f'{FR}/{nm}h.jpg'): nm += 'h'; m0 = json.load(open(f'{FR}/{nm}.json')); fr = 0      # dance shots are rendered at 30 fps
+    k = m0['shot']; same = m1['shot'] == k and m0.get('cut') == m1.get('cut'); a, b = SH[k]; dt = t - a
+    if _f[0] != nm: _f[:] = [nm, Image.open(f'{FR}/{nm}.jpg').convert('RGB')]
     px = np.asarray(_f[1]) * VG
     if k == 'tease_eyes': px = np.clip((px - 46) * 1.22, 0, 255)      # only eyes and teeth survive: do not give the loser away
     im = Image.fromarray(px.astype(np.uint8)); d = ImageDraw.Draw(im)
@@ -117,7 +119,7 @@ def frame(t):
     if k == 'next2':
         for j, tx in enumerate(('A: THE RACK', "B: SCOLD'S BRIDLE")): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 1130 + j * 96; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
     for c0, c1, tx, who in CH:
-        if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = who == 'BULL' or tx.startswith(('HELP', 'NO NO')); u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1550 if isq or k in ('scores', 'tease_trio') else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
+        if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = who == 'BULL' or tx.startswith(('HELP', 'NO NO')); u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1640 if k in ('fire', 'roar', 'fact') or m0.get('cut') else 1550 if isq or k in ('scores', 'tease_trio') else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
     fl = max((1 - (t - c) / .10 for c in (SH['door'][0] + NEW('door', 1.1), SH['intro'][0], SH['roar2'][0]) if 0 <= t - c < .10), default=0)
     if fl > 0: im = Image.blend(im, Image.new('RGB', im.size, (255, 244, 214)), .55 * fl)
     return im

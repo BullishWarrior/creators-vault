@@ -1,6 +1,6 @@
 """Original game-show score, played by sampled instruments (FluidR3 GM, MIT). python music1.py <timing.json> <out.wav>
 Every section starts exactly on its shot, so hits land on the cuts."""
-import sys, json, subprocess, os, mido
+import sys, json, subprocess, os, math, mido
 TM = json.load(open(sys.argv[1])); OUT = sys.argv[2]; SH = {}
 for l in TM['lines']: SH.setdefault(l['shot'], [l['t0'], l['end']])[1] = l['end']
 END = TM['total']; T = lambda k, d=0: SH[k][0] + d
@@ -49,6 +49,22 @@ def doom(t0, t1, lvl=1.0, pulse=.92):
         a = t0 + i * seg; e = min(seg + .15, t1 - a); r = roots[i % 4]; ch_('strings', (r, r + 12, r + 15, r + 19), a, e, 84 * lvl); ch_('choir', (r + 24, r + 27), a, e, 66 * lvl); n('tuba', r, a, e * .9, 74 * lvl); i += 1
     t = t0
     while t < t1 - .15: n('timp', 36, t, .3, 104 * lvl); n('timp', 36, t + .22, .3, 76 * lvl); t += pulse
+import bend
+def bend_beat(t0, t1, grid=None):
+    """original dark club beat on the dance grid: 3-beat loop, big hit on the knee drop"""
+    B = bend.BEAT; g = t0 if grid is None else grid; b = int(math.ceil((t0 - g) / B - .02))
+    while g + b * B < t1 - .05:
+        t = g + b * B; p = b % 3; r = (36, 36, 34, 39)[(b // 3) % 4]
+        def h(ins, note, dt, d, v):
+            if t + dt * B < t1 - .03: n(ins, note, t + dt * B, min(d * B, t1 - t - dt * B), v)
+        h('dr', K, 0, .3, 118); h('dr', CLAP, .5, .2, 84); h('dr', SN, .5, .2, 62)
+        for x in (0, .25, .5, .75): h('dr', HH, x, .1, 78 if x == .5 else 50)
+        h('bass', r, 0, .42, 118); h('bass', r + 12, .5, .2, 100); h('bass', r + (7 if p == 1 else 10), .75, .2, 100)
+        h('pizz', r + (36, 39, 43)[p], 0, .3, 104); h('pizz', r + (43, 36, 42)[p], .5, .3, 92)
+        if p == 2: h('dr', K, .6, .3, 124); h('dr', 41, .6, .4, 112); h('tuba', r, .6, .5, 112); h('brass', r + 24, .6, .3, 84); h('brass', r + 27, .6, .3, 84)
+        if p == 0 and (b // 3) % 2: h('bell', r + 36, 0, 2, 66)
+        b += 1
+_g = T('fire'); _w = next(l['w0'][5] for l in TM['lines'] if l['shot'] == 'roar'); _k = bend.phase_for((_w - _g) / bend.BEAT, 2.6); _b = (_w - _g) / bend.BEAT + _k; FZ = _w + (2.6 - _b % 3) * bend.BEAT      # music stops dead when Max freezes
 doom(0, T('intro', -.06), 1.0); n('bell', 48, .02, 3, 110); n('bell', 47, T('tease_trio'), 3, 100)
 for j in range(12): n('dr', SN, T('intro', -.6) + .05 * j, .05, 40 + 6 * j)
 funk(T('intro'), T('machine', -.10), v=.95)
@@ -59,8 +75,8 @@ for q in '123':
 funk(T('a1_dale'), T('q2', -.05), 118, False, .7); wah(SH['a1_dale'][1] - 1.42); funk(T('a2_ron'), T('q3', -.05), 118, False, .7); wah(SH['a2_ron'][1] - 1.42)
 doom(T('scores'), T('loser2', -.05), .9); wah(SH['loser2'][1] - 1.80)
 [n('dr', SN, T('scores') + .06 * j, .05, 34 + j) for j in range(int((A('scores', 1.6) - T('scores')) / .06))]; sting(A('scores', 1.62), 49)
-doom(T('door'), T('inside2', -.05), 1.0, .80); ch_('orch', (36, 48, 54), A('door', 1.1), .6, 118)
-doom(T('inside2'), T('roar', -.02), .7, 1.0); rim(SH['inside2'][1] - 1.44); doom(T('roar'), T('roar2', -.03), 1.05, .62); ch_('orch', (36, 48, 55), T('roar2'), 1, 124); ch_('brass', (36, 43, 48, 54), T('roar2'), 1.7, 118); ch_('choir', (60, 66, 72), T('roar2'), 1.9, 108); doom(T('fact'), T('after', -.1), .65, 1.4)
+doom(T('door'), T('fire', -.02), 1.0, .80); ch_('orch', (36, 48, 54), A('door', 1.1), .6, 118)
+bend_beat(T('fire'), FZ); rim(SH['inside2'][1] - 1.44); ch_('orch', (36, 48, 55), T('roar2'), 1, 124); ch_('brass', (36, 43, 48, 54), T('roar2'), 1.7, 118); ch_('choir', (60, 66, 72), T('roar2'), 1.9, 108); bend_beat(T('fact'), T('after', -.05), T('fire'))
 funk(T('after'), SH['after2'][0] - .05, 104, False, .55); rim(SH['after2'][1] - 2.42); funk(SH['after2'][1] - 1.9, T('next', -.03), 118, True, .8); funk(T('next'), END - .75, 118, False, .85); sting(END - .72, 60)
 VOL = dict(bass=104, brass=84, strings=92, trem=88, timp=104, pizz=104, bell=110, choir=88, sax=84, gtr=70, glock=80, tuba=92, orch=92, piano=80); PAN = dict(brass=46, sax=84, gtr=30, strings=64, glock=90, pizz=50)
 mid = mido.MidiFile(ticks_per_beat=960); tr = mido.MidiTrack(); mid.tracks.append(tr)
