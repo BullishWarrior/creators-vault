@@ -29,8 +29,11 @@ def qcard(k, hl):
     while font(s).getlength(q) > 890: s -= 1
     text(d, (490, 152), q, s, INK)
     for i, o in enumerate(op):
-        y = 252 + i * 86; g = hl and i == ok; d.rounded_rectangle((120, y, 860, y + 76), 20, fill=INK); d.rounded_rectangle((127, y + 7, 853, y + 69), 15, fill=(66, 160, 84) if g else (52, 40, 58) if not hl else (92, 80, 88)); d.ellipse((136, y + 11, 190, y + 65), fill=GOLD, outline=INK, width=4); text(d, (163, y + 38), 'ABC'[i], 38, INK); text(d, (214, y + 38), o, 44, CREAM, f=FNT, anchor='lm')
+        y = 252 + i * 86; g = hl and i == ok; d.rounded_rectangle((20, y, 740, y + 76), 20, fill=INK); d.rounded_rectangle((27, y + 7, 733, y + 69), 15, fill=(66, 160, 84) if g else (52, 40, 58) if not hl else (92, 80, 88)); d.ellipse((36, y + 11, 90, y + 65), fill=GOLD, outline=INK, width=4); text(d, (63, y + 38), 'ABC'[i], 38, INK); text(d, (114, y + 38), o, 44, CREAM, f=FNT, anchor='lm')
     return A
+@lru_cache(4)
+def banner(k):
+    q, op, ok, _ = Q[k]; t = op[ok].upper(); w = int(font(82).getlength(t)) + 250; A = Image.new('RGBA', (w, 170), (0,) * 4); d = ImageDraw.Draw(A); d.rounded_rectangle((4, 4, w - 5, 165), 38, fill=INK); d.rounded_rectangle((16, 16, w - 17, 153), 28, fill=(66, 160, 84)); d.ellipse((34, 32, 140, 138), fill=GOLD, outline=INK, width=7); text(d, (87, 85), 'ABC'[ok], 72, INK); text(d, (166, 85), t, 82, CREAM, 6, anchor='lm'); return A
 @lru_cache(4)
 def clockface():
     A = Image.new('RGBA', (400, 420), (0,) * 4); d = ImageDraw.Draw(A)
@@ -83,20 +86,20 @@ def frame(t):
     lp = lambda p, q: [p[j] + (q[j] - p[j]) * fr if same and q else p[j] for j in range(3)]
     def arr(name, col, p, sc=1.0, phase=0):
         A = arrow(name, col); s = max(.95, min(1.55, 8.6 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 13 * abs(math.sin(t * 5.2 + phase)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
-    qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; ymin = 130 if not qk else 690
+    qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; isq = k[0] == 'q'; ymin = 130 if not qk else 690 if isq else 350
     if k == 'tease_trio': [arr('?', COL[n], lp(p, m1['heads'].get(n)), 1.0, j) for j, (n, p) in enumerate(m0['heads'].items())]
     elif k != 'tease_bull':
         for j, (n, p) in enumerate(m0['heads'].items()):
             if p[2] > .3 and -60 < p[0] < W + 60: arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), 1.0, j)
     if m0.get('label'): arr(m0['label'][0], (201, 138, 46), lp(m0['label'][1], (m1.get('label') or [0, None])[1]), 1.25)
     if qk:
-        c = qcard(qk, k[0] == 'a'); u = back(dt / .35) if k in Q else 1; paste(im, c, W / 2, 130 + 260 * 1 - (1 - u) * 500, 1.0)
+        u = back(dt / .35); paste(im, qcard(qk, False), W / 2, 390 - (0 if k not in Q else (1 - u) * 500)) if isq else paste(im, banner(qk), W / 2, 235, back(dt / .28))
     if m0.get('lock'):
         order = m0['lock']; ans = Q[k[:2]][3]
         for n, tl in order.items():
             if dt > tl and n in m0['heads']:
                 p = lp(m0['heads'][n], m1['heads'].get(n)); paste(im, chip(ans[n], None), p[0], p[1] + 465 * 6.6 / p[2] * 1.0, .72 * back((dt - tl) / .22), 5 * math.sin(t * 6 + p[0]))
-        D = b - a; rem = D - dt; paste(im, clock(dt / D, max(1, math.ceil(rem / D * 3))), W - 135, 745, .95 + .06 * abs(math.sin(t * 9)), 3 * math.sin(t * 22))
+        D = b - a; rem = D - dt; paste(im, clock(dt / D, max(1, math.ceil(rem / D * 3))), W - 178, 520, 1.12 + .06 * abs(math.sin(t * 9)), 3 * math.sin(t * 22))
     if m0.get('pain') is not None: v = m0['pain'] + ((m1.get('pain') or m0['pain']) - m0['pain']) * fr; paste(im, painm(v + .12 * math.sin(t * 30) * (v > 5)), 190, 300, 1.12 * (back(dt / .3) if k == 'fire' else 1), 2 * math.sin(t * 31) * (v > 6))
     if k == 'next': 
         for j, (tx, c, x0, tm) in enumerate((('A: THE RACK', GOLD, 300, .75), ("B: SCOLD'S BRIDLE", (92, 205, 192), 540, 1.45))):
@@ -104,7 +107,7 @@ def frame(t):
     if k == 'next2':
         for j, tx in enumerate(('A: THE RACK', "B: SCOLD'S BRIDLE")): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 170 + j * 96; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
     for c0, c1, tx, who in CH:
-        if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = who == 'BULL' or tx.startswith(('HELP', 'NO NO')); u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
+        if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = who == 'BULL' or tx.startswith(('HELP', 'NO NO')); u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1550 if isq or k in ('scores', 'tease_trio') else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
     fl = max((1 - (t - c) / .10 for c in (SH['door'][0] + 1.1, SH['intro'][0], SH['roar2'][0]) if 0 <= t - c < .10), default=0)
     if fl > 0: im = Image.blend(im, Image.new('RGB', im.size, (255, 244, 214)), .55 * fl)
     return im
