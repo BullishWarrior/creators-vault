@@ -77,10 +77,12 @@ _f = [None, None]
 def frame(t):
     x = t * SF + .001; i = min(int(x), NF - 1); fr = x - i; m0 = meta(i); m1 = meta(i + 1); k = m0['shot']; same = m1['shot'] == k; a, b = SH[k]; dt = t - a
     if _f[0] != i: _f[:] = [i, Image.open(f'{FR}/{i:05d}.jpg').convert('RGB')]
-    im = Image.fromarray((np.asarray(_f[1]) * VG).astype(np.uint8)); d = ImageDraw.Draw(im)
+    px = np.asarray(_f[1]) * VG
+    if k == 'tease_eyes': px = np.clip((px - 46) * 1.22, 0, 255)      # only eyes and teeth survive: do not give the loser away
+    im = Image.fromarray(px.astype(np.uint8)); d = ImageDraw.Draw(im)
     lp = lambda p, q: [p[j] + (q[j] - p[j]) * fr if same and q else p[j] for j in range(3)]
     def arr(name, col, p, sc=1.0, phase=0):
-        A = arrow(name, col); s = max(.62, min(1.25, 6.2 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 13 * abs(math.sin(t * 5.2 + phase)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
+        A = arrow(name, col); s = max(.95, min(1.55, 8.6 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 13 * abs(math.sin(t * 5.2 + phase)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
     qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; ymin = 130 if not qk else 690
     if k == 'tease_trio': [arr('?', COL[n], lp(p, m1['heads'].get(n)), 1.0, j) for j, (n, p) in enumerate(m0['heads'].items())]
     elif k != 'tease_bull':
