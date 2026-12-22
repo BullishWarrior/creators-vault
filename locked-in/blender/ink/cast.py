@@ -227,10 +227,14 @@ def face(C, e):
         FACES[k] = face_art(C, e).sampler(C['skin'], -.02)
     return FACES[k]
 STAT = {}
-def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True, lean=(0, 0), bust=False, over=None):
+def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True, lean=(0, 0), bust=False, over=None, dance=None):
     """head = (yaw, nod, tilt) degrees; L/R are the figure's screen-right / screen-left arms"""
     C = dict(CAST[name], name=name, **(over or {})) if not over else {**CAST[name], 'name': name, **over}; e = EXPR[expr] if isinstance(expr, str) else expr
     M = Matrix.Translation(loc) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Scale(scale, 4); foot = Matrix.Translation((0, 0, FEET + 1)); M = M @ foot @ Matrix.Rotation(math.radians(lean[0]), 4, 'X') @ Matrix.Rotation(math.radians(lean[1]), 4, 'Y') @ foot.inverted()
+    MF = M                                          # feet stay on the floor; hips, torso and head move
+    if dance:                                       # dict(drop, hx, hy, bend, twist, side, steps=((dx, dy, lift), (dx, dy, lift)))
+        dn = dict(drop=0, hx=0, hy=0, bend=0, twist=0, side=0, steps=((0, 0, 0), (0, 0, 0))); dn.update(dance); hipz = -1.62
+        M = M @ Matrix.Translation((dn['hx'], dn['hy'], hipz - dn['drop'])) @ Matrix.Rotation(math.radians(dn['twist']), 4, 'Z') @ Matrix.Rotation(math.radians(dn['side']), 4, 'Y') @ Matrix.Rotation(math.radians(dn['bend']), 4, 'X') @ Matrix.Translation((0, 0, -hipz))
     S.anchor = tuple(M @ Vector((0, 0, 0))); piv = Vector((0, .06, -.02)); H = M @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(head[0]), 4, 'Z') @ Matrix.Rotation(math.radians(head[1]), 4, 'X') @ Matrix.Rotation(math.radians(head[2]), 4, 'Y') @ Matrix.Translation(-piv)
     gap = round(e.get('gap', 0), 2) if e.get('gap', 0) > .08 else 0
     def hs(): g = G((-.60, -.66, -.34), (.60, .52, 1.42), .0115); return g, head_sdf(g, C, gap)
@@ -277,7 +281,21 @@ def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down'
             def m1(): g = grid([p0 - u * .22, p0 + u * .34], .1, .010); return mesh(g, cap(g, p0 - u * .20, p0 + u * .20, .026, .036))
             def m2(): g = grid([q], .11, .009); return mesh(g, ell(g, q, (.070, .070, .078)))
             S.add(m1, M, flat('#2a2226'), key=('arm', 'm1') + kk); S.add(m2, M, grille, hatch=.7, key=('arm', 'm2') + kk)
-    if legs and not bust:
+    if legs and not bust and dance:
+        lr = C['legs']; hc = np.array((dn['hx'], dn['hy'], hipz - dn['drop'])); LG = []; tw = math.radians(dn['twist'])
+        for s, (dx, dy, lift) in zip((-1, 1), dn['steps']):
+            x = ws * .52; hp = hc + np.array((s * x * math.cos(tw), s * x * math.sin(tw), 0)); an = np.array((s * (x + .03) + dx, dy, FEET + .10 + lift)); v = an - hp; D = np.linalg.norm(v); th, sn = .74, .74
+            Dc = min(D, th + sn - .004); h = math.sqrt(max(th ** 2 - (Dc / 2) ** 2, 0)); u = v / D; f = np.array((s * .34, -1., 0)); f = f - u * np.dot(f, u); f /= np.linalg.norm(f); LG.append((hp, hp + v * .5 + f * h, an))
+        def lm():
+            g = grid([p for l in LG for p in l] + [hc - .1, hc + .1], .30, .019); f = None
+            for a, b, c in LG: q = smin(cap(g, a, b, lr * 1.18, lr * .95), cap(g, b, c, lr * .95, lr * .84), .05); f = q if f is None else np.minimum(f, q)
+            return mesh(g, smin(f, ell(g, tuple(hc + np.array((0, 0, .02))), (ws * .96, dp * .96, .21)), .08))
+        S.add(lm, MF, flat(C['pants']))
+        for s, (dx, dy, lift) in zip((-1, 1), dn['steps']):
+            x = ws * .52 + .03
+            def fm(): g = G((-.2 + s * x, -.52, FEET - .02), (.2 + s * x, .25, FEET + .26), .013); q = smin(ell(g, (s * x, -.24, FEET + .07), (.115, .20, .095)), ell(g, (s * x, .04, FEET + .10), (.10, .14, .12)), .08); return mesh(g, np.maximum(q, FEET - g.z))
+            S.add(fm, MF @ Matrix.Translation((dx, dy, lift)), flat(C['shoe']), key=('shoe', name, s))
+    elif legs and not bust:
         lr = C['legs']
         def lm():
             g = G((-ws - .25, -.45, FEET + .06), (ws + .25, .45, bot + .35), .018); f = None
