@@ -16,7 +16,7 @@ You get:
 
 Before you buy:
 - This is a guide and prompts, not an app. You do the work with an AI coding assistant.
-- You need a computer, a paid Claude plan or pay-as-you-go, and a paid ElevenLabs plan if you will earn from your videos. Blender and the rest are free.
+- You need a computer or a phone, a paid Claude plan (pay-as-you-go also works on a computer), and a paid ElevenLabs plan if you will earn from your videos. Blender and the rest are free.
 - Expect several days for your first full video.
 - I do not promise views or income.
 
