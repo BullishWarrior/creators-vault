@@ -101,9 +101,10 @@ def frame(t):
     def arr(name, col, p, sc=1.0, phase=0):
         A = arrow(name, col); s = max(.95, min(1.55, 8.6 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 24 * (1 - pulse(t)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
     qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; isq = k[0] == 'q'; ymin = 130 if not qk else 690 if isq else 350
+    if k == 'next2': ymin = 325
     if 1:
         for j, (n, p) in enumerate(m0['heads'].items()):
-            if p[2] > .3 and -60 < p[0] < W + 60: arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), 1.0, j)
+            if p[2] > .3 and -60 < p[0] < W + 60 and (k != 'tilt' or p[1] > 390): arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), 1.0, j)
     if m0.get('label'): arr(m0['label'][0], (201, 138, 46), lp(m0['label'][1], (m1.get('label') or [0, None])[1]), 1.25)
     if qk:
         u = back(dt / .35); paste(im, qcard(qk, False), W / 2, 390 - (0 if k not in Q else (1 - u) * 500), 1 + .022 * pulse(t)) if isq else paste(im, banner(qk), W / 2, 235, back(dt / .28) * (1 + .03 * pulse(t)))
@@ -117,9 +118,10 @@ def frame(t):
         for j, (tx, c, x0, tm) in enumerate((("A: SCOLD'S BRIDLE", GOLD, 300, .85), ('B: IRON MAIDEN', (92, 205, 192), 540, 2.1))):
             if dt > tm: w = font(66).getlength(tx) + 70; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=c); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 186 + j * 122, .9 * back((dt - tm) / .3), -2 + 4 * j)
     if k == 'next2':
-        for j, tx in enumerate(("A: SCOLD'S BRIDLE", 'B: IRON MAIDEN')): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 1130 + j * 96; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
+        for j, tx in enumerate(("A: SCOLD'S BRIDLE", 'B: IRON MAIDEN')): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 110 + j * 100; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
     for c0, c1, tx, who in CH:
         if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = tx in BIGC; u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1640 if k in ('tie', 'turn', 'fact', 'joints', 'after') else 1550 if isq or k == 'scores' else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
+    if os.environ.get('HOOK') and t < float(sys.argv[5]) + 5.5: text(d, (W / 2, 78), os.environ['HOOK'], 58, GOLD, 12)
     fl = max((1 - (t - c) / .10 for c in (SH['tease3'][0], SH['strap'][0] + .12, SH['strap'][0] + .85, SH['mummy'][0], *(SH['pops'][0] + p for p in POPT)) if 0 <= t - c < .10), default=0)
     if fl > 0: im = Image.blend(im, Image.new('RGB', im.size, (255, 244, 214)), .55 * fl)
     return im
@@ -128,6 +130,6 @@ if __name__ == '__main__':
         for s in sys.argv[6].split(','): frame(float(s)).save(f'{OUTF}_{float(s):06.2f}.jpg', quality=90)
         sys.exit()
     t0, t1 = (float(sys.argv[5]), float(sys.argv[6])) if len(sys.argv) > 6 else (0, TOTAL)
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FO), '-i', '-', '-ss', str(t0), '-i', WAV, '-c:v', 'libx264', '-preset', 'fast', '-crf', '24', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-af', 'volume=-2dB,aresample=176400,alimiter=limit=0.70:level=false:attack=2:release=60,aresample=44100', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUTF], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FO), '-i', '-', '-ss', str(t0), '-i', WAV, '-c:v', 'libx264', '-preset', 'fast', '-crf', '24', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-af', 'volume=-2dB,aresample=176400,alimiter=limit=0.70:level=false:attack=2:release=60,aresample=44100', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUTF], stdin=subprocess.PIPE)
     for i in range(int(t0 * FO), int(t1 * FO)): p.stdin.write(frame(i / FO).tobytes())
     p.stdin.close(); p.wait(); print('wrote', OUTF)
