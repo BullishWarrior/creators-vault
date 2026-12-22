@@ -119,8 +119,8 @@ def frame(t):
             if dt > tm: w = font(66).getlength(tx) + 70; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=c); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 186 + j * 122, .9 * back((dt - tm) / .3), -2 + 4 * j)
     if k == 'next2':
         for j, tx in enumerate(("A: SCOLD'S BRIDLE", 'B: IRON MAIDEN')): w = font(50).getlength(tx) + 50; q = ImageDraw.Draw(im); y = 110 + j * 100; q.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 84), 22, fill=(GOLD, (92, 205, 192))[j], outline=INK, width=8); text(q, (W / 2, y + 42), tx, 50, INK)
-    if k == 'plug' and dt > 1.6:
-        tx = 'TOOL: ON MY PAGE'; w = font(66).getlength(tx) + 80; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=GOLD); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 190, back((dt - 1.6) / .3) * (1 + .03 * pulse(t)), -2)
+    if k == 'plug' and dt > 2.95:
+        tx = 'TOOL: ON MY PAGE'; w = font(66).getlength(tx) + 80; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=GOLD); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 190, back((dt - 2.95) / .3) * (1 + .03 * pulse(t)), -2)
     for c0, c1, tx, who in CH:
         if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = tx in BIGC; u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1640 if k in ('tie', 'turn', 'fact', 'joints', 'after') else 1550 if isq or k == 'scores' else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
     if os.environ.get('HOOK') and t < float(sys.argv[5]) + 5.5: text(d, (W / 2, 78), os.environ['HOOK'], 58, GOLD, 12)
