@@ -8,7 +8,7 @@ FNT = '/usr/share/fonts/opentype/inter/Inter-Black.otf'; SER = '/usr/share/fonts
 @lru_cache(None)
 def font(s, f=FNT): return ImageFont.truetype(f, s)
 INK = (20, 15, 18); CREAM = (247, 238, 208); GOLD = (255, 205, 60); RED = (208, 52, 44); TEAL = (47, 143, 134); COL = dict(MAX=(157, 92, 192), BIGRON=(222, 82, 62), DALE=(52, 170, 158), PRIYA=(240, 178, 48)); NAME = dict(MAX='MAX', BIGRON='BIG RON', DALE='DALE', PRIYA='PRIYA')
-Q = dict(q1=("What was inside the Iron Maiden's doors?", ['Spikes', 'Mirrors', 'Coats'], 0, dict(BIGRON='C', PRIYA='A', DALE='A')), q2=('Which city made it famous?', ['Nuremberg', 'Paris', 'Sausage'], 0, dict(BIGRON='A', PRIYA='A', DALE='C')), q3=('How many people did it kill in the Middle Ages?', ['Thousands', 'About 50', 'None that we know of'], 2, dict(BIGRON='C', PRIYA='A', DALE='?')))
+Q = dict(q1=("What was inside the Iron Maiden's doors?", ['Spikes', 'Mirrors', 'Coats'], 0, dict(BIGRON='C', PRIYA='A', DALE='A')), q2=('Which city made it famous?', ['Nuremberg', 'Paris', 'Sausage'], 0, dict(BIGRON='A', PRIYA='A', DALE='C')), q3=('How many did it kill in the Middle Ages?', ['Thousands', 'About 50', 'None that we know of'], 2, dict(BIGRON='C', PRIYA='A', DALE='?')))
 from sync2 import Sync, pulse, POPT
 SY = Sync(TM)
 def back(u): u = min(max(u, 0), 1); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2
