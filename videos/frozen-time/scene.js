@@ -62,46 +62,108 @@ function textTexture(text, color = '#fff', size = 200) {
 }
 
 // --- characters ------------------------------------------------------------
+// Faces are flat art painted on the head, as in the Pause Time video.
+const faceCache = {}, heads = [];
+function faceTexture(mood) {
+  if (faceCache[mood]) return faceCache[mood];
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.lineCap = g.lineJoin = 'round';
+  const oval = (x, y, rx, ry, fill) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
+  const line = (pts, w, color = '#f4efe2') => {
+    g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]);
+    pts.slice(1).forEach((p) => g.lineTo(...p)); g.stroke();
+  };
+  for (const s of [-1, 1]) {
+    const x = 256 + s * 100, y = 262;
+    if (mood === 'blink') line([[x - 52, y], [x + 52, y]], 16);
+    else if (mood === 'sneeze') line([[x + s * 48, y - 32], [x - s * 40, y], [x + s * 48, y + 32]], 18);
+    else {
+      const big = mood === 'shock' ? 1.12 : 1;
+      g.save();
+      if (mood === 'tired') { g.beginPath(); g.rect(x - 90, y - 6, 180, 120); g.clip(); } // heavy lids
+      oval(x, y, 68 * big, 78 * big, '#f6f1df');
+      const pr = mood === 'shock' ? 24 : 33;
+      oval(x - s * 12, y + 8, pr, pr * 1.12, '#10121c');
+      oval(x - s * 12 + 10, y - 6, 10, 10, '#ffffff');
+      g.restore();
+      if (mood === 'tired') line([[x - 68, y - 6], [x + 68, y - 6]], 12);
+    }
+    // eyebrows: inner end raised when worried, lowered when straining
+    const inner = { calm: 0, blink: 0, tired: -34, shock: -22, sneeze: 26 }[mood];
+    const top = mood === 'shock' ? 128 : 148;
+    line([[x + s * 46, top + 6], [x - s * 38, top + 6 + inner]], 17);
+  }
+  if (mood === 'shock' || mood === 'sneeze') { oval(256, 392, 34, mood === 'shock' ? 40 : 30, '#05060a'); oval(256, 408, 22, 15, '#d9566a'); }
+  else if (mood === 'tired') line([[228, 396], [256, 386], [284, 396]], 12, '#d9566a');
+  else { g.strokeStyle = '#f4efe2'; g.lineWidth = 12; g.beginPath(); g.arc(256, 352, 48, 0.3 * Math.PI, 0.7 * Math.PI); g.stroke(); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (faceCache[mood] = t);
+}
+
+const skin = new THREE.MeshPhongMaterial({ color: 0x151828, shininess: 30, specular: 0x222a44 });
 function head(parent, { mood = 'calm', hair } = {}) {
   const h = new THREE.Group();
   parent.add(h);
-  mesh(h, ball(0.42), 0, [0, 0, 0], { ink: 0.018, mat: new THREE.MeshPhongMaterial({ color: 0x11131b, shininess: 90, specular: 0x8899bb }) });
-  for (const s of [-1, 1]) {
-    const lid = mood === 'tired' ? 0.55 : mood === 'sneeze' ? 0.12 : mood === 'shock' ? 1.2 : 1;
-    mesh(h, ball(0.13), 0xffffff, [s * 0.155, 0.04, 0.35], { scale: [1, 1.2 * lid, 0.55] });
-    if (mood !== 'sneeze') mesh(h, ball(0.048), 0x05060a, [s * 0.14, 0.03, 0.43], { scale: [1, mood === 'tired' ? 0.7 : 1, 0.5] });
-    const brow = mood === 'tired' ? 0.35 : mood === 'shock' ? 0.15 : mood === 'sneeze' ? -0.4 : -0.08;
-    mesh(h, cap(0.018, 0.14), 0xffffff, [s * 0.16, mood === 'shock' ? 0.25 : 0.21, 0.36], { rot: [0, 0, Math.PI / 2 + s * brow] });
-  }
-  const open = mood === 'shock' || mood === 'sneeze';
-  mesh(h, ball(open ? 0.085 : 0.05), open ? 0xb8424f : 0xffffff, [0, -0.17, 0.375], { scale: [1.2, open ? 1.1 : 0.22, 0.4] });
+  mesh(h, ball(0.43), 0, [0, 0, 0], { ink: 0.026, mat: skin });
+  // thin rim light across the top of the head
+  mesh(h, new THREE.TorusGeometry(0.385, 0.007, 6, 48, 1.5), 0, [0, 0, 0.2], { rot: [0, 0, 1.25], mat: new THREE.MeshBasicMaterial({ color: 0x5f88a8 }) }).castShadow = false;
+  const span = 2.0;
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.433, 48, 48, Math.PI / 2 - span / 2, span, Math.PI / 2 - span / 2, span),
+    new THREE.MeshBasicMaterial({ map: faceTexture(mood), transparent: true, toneMapped: false }));
+  h.add(face);
+  h.userData = { face, mood };
+  heads.push(h);
   if (hair) {
-    mesh(h, new THREE.SphereGeometry(0.44, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.32), hair, [0, 0.01, -0.03], { rot: [-0.35, 0, 0] });
-    mesh(h, ball(0.17), hair, [0, 0.46, -0.15], { ink: 0.014 });
+    mesh(h, new THREE.SphereGeometry(0.45, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.3), hair, [0, 0.01, -0.03], { rot: [-0.35, 0, 0] });
+    mesh(h, ball(0.17), hair, [0, 0.47, -0.15], { ink: 0.02 });
   }
   return h;
+}
+
+// flat, boxy hoodie with a darker hem
+function hoodie(parent, color, pos, rot = [0, 0, 0]) {
+  const sh = new THREE.Shape();
+  sh.moveTo(-0.29, -0.37); sh.lineTo(0.29, -0.37);
+  sh.quadraticCurveTo(0.34, -0.36, 0.33, -0.28); sh.lineTo(0.27, 0.27);
+  sh.quadraticCurveTo(0.24, 0.38, 0.1, 0.39); sh.lineTo(-0.1, 0.39);
+  sh.quadraticCurveTo(-0.24, 0.38, -0.27, 0.27); sh.lineTo(-0.33, -0.28);
+  sh.quadraticCurveTo(-0.34, -0.36, -0.29, -0.37);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.26, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 10 });
+  geo.center();
+  const p = geo.attributes.position, shade = [];
+  for (let i = 0; i < p.count; i++) { const k = lerp(0.55, 1.08, clamp((p.getY(i) + 0.4) / 0.6)); shade.push(k, k, k); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  const mat = toon(color); mat.vertexColors = true;
+  const m = mesh(parent, geo, 0, pos, { mat, rot });
+  const o = new THREE.Mesh(geo, inkMat);
+  o.scale.set(1.09, 1.07, 1.14); m.add(o);
+  return m;
 }
 
 function person({ top = 0x19a7e8, legs = 0x1d2a48, mood, hair, logo = true, armL, armR } = {}) {
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
-    limb(g, V(s * 0.14, 0.75, 0), V(s * 0.16, 0.12, 0), 0.095, legs);
-    mesh(g, ball(0.12), 0xe8ecf4, [s * 0.17, 0.08, 0.06], { scale: [1, 0.65, 1.5], ink: 0.012 });
+    limb(g, V(s * 0.13, 0.8, 0), V(s * 0.14, 0.12, 0), 0.078, legs);
+    mesh(g, ball(0.11), 0x1a2036, [s * 0.15, 0.085, 0.05], { scale: [1.05, 0.65, 1.45], ink: 0.014 });
+    mesh(g, cyl(0.11, 0.11, 0.035), 0xeef2fa, [s * 0.15, 0.025, 0.05], { scale: [1.08, 1, 1.5] });
   }
-  mesh(g, cap(0.29, 0.34), top, [0, 1.07, 0], { scale: [1, 1, 0.78], ink: 0.018 });
-  mesh(g, new THREE.TorusGeometry(0.2, 0.07, 12, 32), top, [0, 1.47, 0], { rot: [Math.PI / 2, 0, 0] });
+  hoodie(g, top, [0, 1.07, 0]);
   if (logo) {
-    for (const s of [-1, 1]) mesh(g, cyl(0.012, 0.012, 0.22), 0xffffff, [s * 0.08, 1.27, 0.235], {});
-    mesh(g, new THREE.PlaneGeometry(0.26, 0.26), 0, [0, 1.02, 0.232], { mat: new THREE.MeshBasicMaterial({ map: textTexture('∞'), transparent: true }) });
+    for (const s of [-1, 1]) mesh(g, cyl(0.009, 0.009, 0.2), 0xffffff, [s * 0.075, 1.28, 0.215]);
+    mesh(g, new THREE.PlaneGeometry(0.25, 0.25), 0, [0, 1.11, 0.215], { mat: new THREE.MeshBasicMaterial({ map: textTexture('∞'), transparent: true }) });
+    mesh(g, box(0.34, 0.17, 0.02), new THREE.Color(top).multiplyScalar(0.62).getHex(), [0, 0.85, 0.2]); // pocket
   }
-  [armL || [[-0.5, 0.95, 0.05], [-0.52, 0.66, 0.1]], armR || [[0.5, 0.95, 0.05], [0.52, 0.66, 0.1]]].forEach(([elbow, hand], i) => {
-    const shoulder = V(i ? 0.27 : -0.27, 1.33, 0);
-    limb(g, shoulder, V(...elbow), 0.085, top);
-    limb(g, V(...elbow), V(...hand), 0.072, top);
-    mesh(g, ball(0.1), 0x11131b, hand, { ink: 0.012 });
+  [armL || [[-0.4, 1.02, 0.03], [-0.42, 0.74, 0.07]], armR || [[0.4, 1.02, 0.03], [0.42, 0.74, 0.07]]].forEach(([elbow, hand], i) => {
+    const shoulder = V(i ? 0.25 : -0.25, 1.34, 0);
+    limb(g, shoulder, V(...elbow), 0.082, top);
+    limb(g, V(...elbow), V(...hand), 0.076, top);
+    mesh(g, ball(0.105), 0x151828, hand, { ink: 0.016 });
   });
   const h = head(g, { mood, hair });
-  h.position.set(0, 1.86, 0);
+  h.position.set(0, 1.79, 0);
   g.userData.head = h;
   return g;
 }
@@ -115,8 +177,8 @@ function dog() {
   mesh(h, ball(0.05), 0x111111, [0, -0.03, 0.37]);
   mesh(h, ball(0.06), 0xe86a7a, [0.02, -0.18, 0.27], { scale: [0.8, 1.5, 0.4] });
   for (const s of [-1, 1]) {
-    mesh(h, ball(0.065), 0xffffff, [s * 0.1, 0.07, 0.22]);
-    mesh(h, ball(0.032), 0x111111, [s * 0.1, 0.07, 0.28]);
+    mesh(h, ball(0.075), 0xf6f1df, [s * 0.1, 0.07, 0.24], { scale: [1, 1.15, 0.3], rot: [0, s * 0.35, 0] });
+    mesh(h, ball(0.04), 0x111111, [s * 0.102, 0.065, 0.263], { scale: [1, 1.1, 0.3] });
     mesh(h, cap(0.075, 0.24), dark, [s * 0.31, 0.2, -0.03], { rot: [0, 0, -s * 1.1], ink: 0.012 });
   }
   // legs flung out mid-jump
@@ -187,7 +249,7 @@ beam.position.set(-1.8, 4, -2.2); beam.target.position.set(0.4, 0, 0.4); dark.ad
 
 // lying on his stomach, head up, one arm stretched toward the glass
 const lying = new THREE.Group(); dark.add(lying);
-mesh(lying, cap(0.26, 0.45), 0x19a7e8, [-0.75, 0.27, 0], { rot: [0, 0, Math.PI / 2], ink: 0.018 });
+hoodie(lying, 0x19a7e8, [-0.76, 0.25, 0], [-Math.PI / 2, 0, -Math.PI / 2]);
 for (const s of [-1, 1]) {
   limb(lying, V(-1.2, 0.2, s * 0.14), V(-2.0, 0.13, s * 0.24), 0.095, 0x1d2a48);
   mesh(lying, ball(0.12), 0xe8ecf4, [-2.1, 0.13, s * 0.25], { scale: [0.8, 1.3, 1], ink: 0.012 });
@@ -241,9 +303,6 @@ mesh(table, box(2.6, 0.1, 1.1), 0x9a5f36, [0.15, 0.92, 0.55], { ink: 0.015 });
 for (const [x, z] of [[-1.0, 0.1], [1.3, 0.1], [-1.0, 1.0], [1.3, 1.0]]) mesh(table, box(0.1, 0.9, 0.1), 0x7c4a28, [x, 0.45, z]);
 const hero = person({ armR: [[0.55, 1.28, 0.25], [0.55, 1.66, 0.55]] });
 hero.position.set(-0.55, 0, -0.1); kitchen.add(hero);
-const calm = hero.userData.head;
-const shocked = head(hero, { mood: 'shock' });
-shocked.position.set(0, 1.86, 0); shocked.rotation.y = 0.2;
 // milk carton tipped in his hand
 const carton = new THREE.Group(); carton.position.set(0.1, 1.67, 0.47); carton.rotation.z = -1.9; kitchen.add(carton);
 mesh(carton, box(0.22, 0.4, 0.22), 0xf7f9ff, [0, 0, 0], { ink: 0.014 });
@@ -294,8 +353,8 @@ mesh(bird, ball(0.42), 0xe8463c, [0, 0, 0], { scale: [1.35, 1, 1], ink: 0.025 })
 mesh(bird, ball(0.3), 0xe8463c, [0.55, 0.25, 0], { ink: 0.025 });
 mesh(bird, new THREE.ConeGeometry(0.12, 0.3, 20), 0xffb520, [0.92, 0.2, 0], { rot: [0, 0, -Math.PI / 2], ink: 0.012 });
 for (const s of [-1, 1]) {
-  mesh(bird, ball(0.09), 0xffffff, [0.68, 0.34, s * 0.21]);
-  mesh(bird, ball(0.048), 0x111111, [0.72, 0.34, s * 0.285]);
+  mesh(bird, ball(0.11), 0xf6f1df, [0.66, 0.34, s * 0.268], { scale: [1, 1.15, 0.25] });
+  mesh(bird, ball(0.055), 0x111111, [0.69, 0.34, s * 0.29], { scale: [1, 1.1, 0.2] });
   mesh(bird, ball(0.5), 0xb8302c, [-0.12, 0.48, s * 0.5], { scale: [0.62, 0.12, 1.25], rot: [-s * 0.75, 0, 0], ink: 0.012 });
 }
 for (const s of [-1, 0, 1]) limb(bird, V(-0.5, 0, 0), V(-1.0, 0.05 + s * 0.14, s * 0.12), 0.055, 0xb8302c);
@@ -324,9 +383,9 @@ const SHOTS = [
       const phase = (Math.min(t, stop) * 2.2 + i * 0.27) % 1;
       s.visible = pour >= 1; s.position.y = 1.12 + Math.sin(phase * Math.PI) * 0.22;
     });
-    calm.visible = t < stop + 0.3; shocked.visible = !calm.visible;
+    hero.userData.head.userData.mood = t < stop + 0.3 ? 'calm' : 'shock';
     hero.userData.head.rotation.set(0, t < stop ? 0.5 : 0.1, 0);
-    hero.userData.head.position.y = 1.86 + (t < stop ? Math.sin(t * 5) * 0.012 : 0);
+    hero.userData.head.position.y = 1.79 + (t < stop ? Math.sin(t * 5) * 0.012 : 0);
     if (t < stop) look([0.5, 1.9, 4.3], [0.4, 1.8, 3.9], ease(k * 1.3), [0, 1.45, 0.2]);
     else look([0.75, 1.55, 2.5], [0.68, 1.48, 2.2], ease((t - stop) / 1.1), [0.3, 1.48, 0.4]);
   } },
@@ -352,7 +411,15 @@ window.renderAt = (t) => {
   if (i < 0) i = SHOTS.length - 1;
   const shot = SHOTS[i], start = i ? SHOTS[i - 1].end : 0;
   const k = clamp((t - start) / (shot.end - start));
-  if (shot.scene) { shot.frame(k, t); renderer.render(shot.scene, camera); }
+  if (shot.scene) {
+    shot.frame(k, t);
+    for (const h of heads) {
+      const { face, mood } = h.userData;
+      const blink = mood === 'calm' && (t + 0.6) % 2.9 < 0.1;
+      face.material.map = faceTexture(blink ? 'blink' : mood);
+    }
+    renderer.render(shot.scene, camera);
+  }
   renderer.domElement.style.opacity = shot.scene ? 1 : 0;
   const frozen = shot.scene === kitchen ? t >= 16.72 : i > 4;
   renderer.domElement.style.filter = frozen ? 'saturate(0.82) brightness(1.02)' : 'none';
