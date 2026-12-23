@@ -1,11 +1,12 @@
-// Usage: node render.js                 -> out/frozen-time-opening.mp4
-//        node render.js 1 8.5 16.9      -> preview stills at those seconds
-// The sets must exist first: python sets.py home; python sets.py street; python sets.py store
+// node render.js              -> out/frozen-time-full.mp4 (safe to stop and run again: finished frames are kept)
+// node render.js 1 8.5 16.9   -> preview stills at those seconds
+// node render.js shots [a b]  -> one still from the middle of every shot, as contact sheets
+// The sets must exist first: for s in home street store room shop closet bus; do python sets.py $s 22; done
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), http = require('http');
 
-const FPS = 30, DURATION = 27.4, WORKERS = 4, STOP = 16.72;
+const FPS = 30, WORKERS = 4;
 const out = path.join(__dirname, 'out'), frames = path.join(out, 'frames');
 fs.mkdirSync(frames, { recursive: true });
 require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'scene.js')], bundle: true, minify: true, outfile: path.join(out, 'bundle.js') });
@@ -18,32 +19,34 @@ const server = http.createServer((q, r) => {
 async function open() {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-  page.on('pageerror', (e) => { console.error(e.message); process.exit(1); });
+  page.on('pageerror', (e) => { console.error(e.stack || e.message); process.exit(1); });
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
-  await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.ready, null, { timeout: 120000 });
   return { browser, page };
 }
-const shoot = async (page, t, file) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file, type: 'jpeg', quality: 96 }); };
+const shoot = async (page, t, file) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file + '.tmp', type: 'jpeg', quality: 95 }); fs.renameSync(file + '.tmp', file); };
+async function each(list, name) { // list of seconds, shared between browsers
+  let i = 0; await Promise.all([...Array(Math.min(WORKERS, list.length))].map(async () => { const { browser, page } = await open(); while (i < list.length) { const j = i++; await shoot(page, list[j][0], name(list[j][1])); } await browser.close(); }));
+}
 
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const stills = process.argv.slice(2).map(Number);
-  if (stills.length) {
-    const { browser, page } = await open();
-    for (const [i, t] of stills.entries()) await shoot(page, t, path.join(out, `still${String(i).padStart(2, '0')}.jpg`));
-    await browser.close();
+  const args = process.argv.slice(2);
+  if (args[0] === 'shots') {
+    const { browser, page } = await open(); const all = await page.evaluate(() => window.shots.map((s) => [s.start, s.end])); await browser.close();
+    const [a = 0, b = all.length] = args.slice(1).map(Number), u = +(process.env.AT || 0.6), dir = path.join(out, 'shots'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
+    await each(all.slice(a, b).map(([s, e], i) => [s + (e - s) * u, i]), (i) => path.join(dir, `s${String(i).padStart(3, '0')}.jpg`));
+    all.slice(a, b).forEach(([s, e], i) => console.log(a + i, s.toFixed(2), (e - s).toFixed(2)));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 's%03d.jpg'), '-vf', 'scale=800:-1,tile=2x4:padding=4', path.join(dir, 'sheet%d.jpg')]);
+  } else if (args.length) {
+    await each(args.map((t, i) => [Number(t), i]), (i) => path.join(out, `still${String(i).padStart(2, '0')}.jpg`));
   } else {
-    const total = Math.round(DURATION * FPS);
-    await Promise.all([...Array(WORKERS).keys()].map(async (w) => {
-      const { browser, page } = await open();
-      for (let f = w; f < total; f += WORKERS) await shoot(page, f / FPS, path.join(frames, `f${String(f).padStart(5, '0')}.jpg`));
-      await browser.close();
-    }));
-    require('./sound.js')(path.join(out, 'bed.wav'), DURATION, STOP);
-    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, 'f%05d.jpg'), '-i', path.join(__dirname, 'voiceover.mp3'), '-i', path.join(out, 'bed.wav'),
-      '-filter_complex', `[1:a]aresample=48000,apad[v];[v][2:a]amix=inputs=2:duration=shortest:normalize=0,atrim=0:${DURATION},afade=t=out:st=${DURATION - 0.3}:d=0.3,loudnorm=I=-15:TP=-1.5,aresample=48000[m]`,
-      '-map', '0:v', '-map', '[m]', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-c:a', 'aac', '-b:a', '256k', '-t', String(DURATION), '-movflags', '+faststart', path.join(out, 'frozen-time-opening.mp4')], { stdio: 'inherit' });
+    const { DURATION } = await import('./timeline.mjs'), total = Math.round(DURATION * FPS), file = (f) => path.join(frames, `f${String(f).padStart(5, '0')}.jpg`);
+    await each([...Array(total).keys()].filter((f) => !fs.existsSync(file(f))).map((f) => [f / FPS, f]), file);
+    await (await import('./sound.mjs')).default(path.join(out, 'mix.wav'));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, 'f%05d.jpg'), '-i', path.join(out, 'mix.wav'), '-map', '0:v', '-map', '1:a',
+      '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-c:a', 'aac', '-b:a', '256k', '-t', String(DURATION), '-movflags', '+faststart', path.join(out, 'frozen-time-full.mp4')], { stdio: 'inherit' });
   }
   server.close();
 })();
