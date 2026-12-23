@@ -69,9 +69,9 @@ class Sprite {
     this.show(false);
   }
   show(v) { this.mesh.visible = v; if (this.blob) this.blob.visible = v; }
-  draw(x, y, z, paint, { shadowAt, floor = 0.024 } = {}) {
+  draw(x, y, z, paint, { shadowAt, floor = 0.024, yaw } = {}) {
     this.show(true); this.pos.set(x, y, z); this.mesh.position.copy(this.pos);
-    this.mesh.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
+    this.mesh.rotation.y = yaw ?? Math.atan2(camera.position.x - x, camera.position.z - z);
     if (this.blob) this.blob.position.set(...(shadowAt || [x, floor, z + 0.02]));
     const { g, ppu, box } = this;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height);
@@ -98,10 +98,10 @@ async function init() {
   const [home, street, store] = await Promise.all([loadSet('home', 0x2a1c18), loadSet('street', 0xa9c6dc), loadSet('store', 0x081423)]);
 
   // -- day 41, on the storeroom floor
-  const lyingBox = [-260, -520, 1760, 130];
-  const lyingWide = new Sprite(store, lyingBox, 1.5), lyingClose = new Sprite(store, [560, -520, 1760, 130], 2.6);
+  const lyingBox = [-260, -660, 1800, 130];
+  const lyingWide = new Sprite(store, lyingBox, 1.5), lyingClose = new Sprite(store, [560, -660, 1800, 130], 2.6);
   const glassWide = new Sprite(store, [-360, -190, 240, 430], 1.6, { shadow: [0.85, 0.4] }), glassClose = new Sprite(store, [-360, -190, 240, 430], 3.2, { shadow: [0.85, 0.4] });
-  const bodyShadow = [-1, 0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.renderOrder = 4; store.add(m); return m; });
+  const bodyShadow = [-1, 0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.renderOrder = 4; store.add(m); return m; });
   bodyShadow.forEach((m, i) => m.position.set(-1.55 + i * 0.85, 0.021 + i * 0.0005, 0.98));
   function lying(t, spr, gl) {
     const strain = Math.max(0, Math.sin((t - 2.2) * 2.1)) * (t < 6.6 ? 1 : 0), give = span(t, 6.75, 7.5); // reaching, then giving up
@@ -112,9 +112,9 @@ async function init() {
       g.translate(0, -186); g.rotate(Math.PI / 2);
       A.actor(g, { face, look: slump > 0 ? [lerp(0.85, 0.05, slump), lerp(0, 0.25, slump)] : [0.9, -0.05], blink: Math.max(blinkAt(t, 1.4, 5.9, 8.6, 12.55), span(t, 7.0, 7.3) * (1 - span(t, 7.8, 8.1)) * 0.8),
         tilt: -1.42 + give * 0.08 + slump * 0.06, headOff: [-168 + Math.sin(t * 1.7) * 4 + give * 40 + slump * 30, 26], sweat: 0.2 + (t % 3) * 0.12, feet: [[-60, 0, -0.1], [72, 18, 0.12]],
-        hands: [{ at: [-30, -700], shape: 'fist', bend: 1 }, { at: [fx, fy], shape: 'open', spread: 0.55 + strain * 0.5, len: 1.52, bend: 1, front: true }] });
-    });
-    const gx = 1.0, gy = 0.64; // completely still: it is frozen
+        hands: [{ at: [-30, -700], shape: 'fist', bend: 1 }, { at: [fx, fy], shape: 'open', spread: 0.55 + strain * 0.5, len: Math.hypot(fx - 160, fy + 978) / 382 * 1.012, bend: 1, front: true }] });
+    }, { yaw: 0 });
+    const gx = 1.13, gy = 0.64; // completely still: it is frozen
     gl.draw(gx, gy, 1.02, (g) => A.glass(g, 0), { shadowAt: [gx - 0.1, 0.023, 1.02] });
   }
 
@@ -131,7 +131,7 @@ async function init() {
       headOff: [lerp(12, -26, react), lerp(8, -10, react) - jump * 0.3], tilt: hold ? -0.07 * react : 0.05 + Math.sin(t * 2.6) * 0.014,
       hands: [{ at: lerp2([-214, -604], [-262, -780], react), shape: react > 0.5 ? 'open' : 'fist', bend: react > 0.5 ? -1 : 1, rot: react > 0.5 ? -0.5 : undefined },
         { at, bend: 1, front: true, rot: 0.5, held: (q) => { q.translate(58, -16); q.rotate(lerp(-0.75, 0, pour)); A.carton(q); } }] }), { floor: 0.03 });
-    const bx = -2.33, by = 0.965 + 142 * U, bz = 0.34;
+    const bx = -2.42, by = 0.965 + 142 * U, bz = 0.72;
     const spout = bs.artAt(hs.world([at[0] + 58 + 146, at[1] + 46]), bx, by, bz);
     const fall = clamp((live - 14.5) / 0.32), fill = clamp((live - 14.8) / 1.6);
     bs.draw(bx, by, bz, (g) => {
@@ -146,7 +146,7 @@ async function init() {
   }
 
   // -- mum
-  const mumS = new Sprite(home, [-420, -1580, 420, 40], 1.6, { shadow: [0.95, 0.42] }), sprayS = new Sprite(home, [-60, -330, 640, 380], 1.6), heroM = new Sprite(home, [-520, -1450, 420, 40], 1.6, { shadow: [0.9, 0.42] });
+  const mumS = new Sprite(home, [-540, -1580, 560, 40], 1.6, { shadow: [0.95, 0.42] }), sprayS = new Sprite(home, [-60, -330, 640, 380], 1.6), heroM = new Sprite(home, [-580, -1450, 420, 40], 1.6, { shadow: [0.9, 0.42] });
   function sneeze(t) {
     const mx = 2.55, mz = -0.7; // she never moves
     mumS.draw(mx, 0.04, mz, (g) => A.actor(g, { top: 'mum', hair: true, face: 'sneeze', look: [0.95, 0.35], yaw: 0.75, tilt: 0.2, lean: 0.12, headOff: [56, 26], feet: [[-92, 0], [84, 0]],
@@ -160,7 +160,7 @@ async function init() {
   }
 
   // -- dog
-  const dogS = new Sprite(home, [-420, -400, 480, 330], 1.9, { scale: 1.3, shadow: [1.5, 0.55] }), heroD = new Sprite(home, [-420, -1450, 560, 40], 1.6, { shadow: [0.9, 0.42] });
+  const dogS = new Sprite(home, [-420, -400, 480, 330], 1.9, { scale: 1.3, shadow: [1.5, 0.55] }), heroD = new Sprite(home, [-420, -1450, 760, 40], 1.6, { shadow: [0.9, 0.42] });
   function floating(t) {
     const poke = span(t, 21.45, 21.75) * (1 - span(t, 22.0, 22.3)), nudge = back((t - 21.72) / 0.3); // moves only while touched
     const dx = 3.62 + nudge * 0.13, dy = 1.02 + nudge * 0.02;
@@ -170,7 +170,7 @@ async function init() {
   }
 
   // -- bird over the street
-  const birdS = new Sprite(street, [-350, -360, 340, 190], 2.4, { scale: 1.45 }), heroB = new Sprite(street, [-420, -1450, 420, 40], 1.6, { shadow: [0.95, 0.45] });
+  const birdS = new Sprite(street, [-350, -360, 340, 190], 2.4, { scale: 1.45 }), heroB = new Sprite(street, [-420, -1470, 640, 40], 1.6, { shadow: [0.95, 0.45] });
   const plume = [[-1.15, -0.05, 0.4, 0.8], [-1.0, -0.42, -0.5, 0.6], [-1.42, -0.3, 1.1, 0.5]].map(() => new Sprite(street, [-90, -70, 90, 70], 2.4));
   function sky(t) {
     const up = span(t, 23.5, 24.0), pt = span(t, 24.7, 25.1);
