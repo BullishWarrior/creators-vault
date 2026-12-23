@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"DejaVu Sans",sans-serif;font-weight:900}
+  canvas{position:absolute;left:0;top:0}
+  div{position:absolute}
+  #hud{inset:0}
+  #day{white-space:nowrap;left:48px;top:40px;font-size:64px;color:#fff;background:#11131bd9;padding:10px 30px;border-radius:18px;border:5px solid #fff}
+  #hp{right:48px;top:44px;width:430px;height:66px;background:#11131bd9;border:5px solid #fff;border-radius:18px;overflow:hidden}
+  #fill{left:0;top:0;bottom:0}
+  #pct{width:100%;top:8px;text-align:center;font-size:40px;color:#fff;text-shadow:0 3px 6px #000}
+  #cap{left:0;right:0;bottom:56px;text-align:center;font-size:68px;line-height:1.2;color:#fff;-webkit-text-stroke:14px #0b0d14;paint-order:stroke fill}
+  #cap b{color:#ffe63b}
+  #card{inset:0;background:#000;display:none;align-items:center;justify-content:center}
+  #card span{font-size:230px;color:#fff}
+  #flash{inset:0;background:#dff4ff;opacity:0}
+</style>
+<div id="flash"></div>
+<div id="hud"><div id="day"></div><div id="hp"><div id="fill"></div><div id="pct"></div></div></div>
+<div id="card"><span>DAY 1</span></div>
+<div id="cap"></div>
+<script src="out/bundle.js"></script>
