@@ -31,7 +31,7 @@ def actor(S, t, dt, name, keys, pos=None, yaw=0, meta=None, arms=None, hd=None, 
     if ((t + sd) % 2.9) < .13 and e.get('gap', 0) < .16: e['open'] = .12
     h = (h[0] + 1.6 * math.sin(t * 1.3 + sd), h[1] + 1.2 * math.sin(t * 1.9 + sd), h[2] + 1.3 * math.sin(t * 1.1 + sd * 2)); x, y = pos or SPOTS[name]
     q = BOP[0] * (0 if k.get('dance') else 1); d = pulse(t); s = math.cos(math.pi * t / BEAT + (0 if name in ('MAX', 'BIGRON') else math.pi)); h = (h[0] + 2 * s * q, h[1] + (21 * d - 7) * q, h[2] + 8 * s * q); up = .18 * (1 - d) * q
-    if name == 'MAX' and q: k['dance'] = dict(drop=.21 - up, hx=.03 * s, side=3.5 * s, bend=3 * d, steps=((-.10, 0, 0), (.10, 0, 0))); up = 0
+    if name == 'MAX' and q and 'base' not in k: k['dance'] = dict(drop=.21 - up, hx=.03 * s, side=3.5 * s, bend=3 * d, steps=((-.10, 0, 0), (.10, 0, 0))); up = 0
     r = character(S, name, (x, y, 3.05 + up + .012 * math.sin(t * 2.4 + sd)), yaw, 1, e, L, R, h, lean=(.8 * math.sin(t * 1.7 + sd), 1.1 * math.sin(t * 1.2 + sd) + 2.5 * s * q * (name != 'MAX')), **k); meta[name] = r['top']; return r
 R0 = ('rest', 'rest'); N0 = (0, 0, 0)
 def trio(S, t, dt, meta, D=None, B=None, P=None):

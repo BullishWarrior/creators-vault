@@ -227,7 +227,19 @@ def face(C, e):
         FACES[k] = face_art(C, e).sampler(C['skin'], -.02)
     return FACES[k]
 STAT = {}
-def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True, lean=(0, 0), bust=False, over=None, dance=None, base=None, stretch=1.0):
+def cutz(g): return .79 - .21 * g.x                                              # the plane the blade cuts along
+def bald(hc, C):
+    """hair colour with a clean shaved circle on the cut face"""
+    def fn(p, n):
+        o = np.array(hc(p, n), np.float32); r = np.sqrt((p[:, 0] / .235) ** 2 + ((p[:, 1] + .01) / .27) ** 2); top = p[:, 2] > .79 - .21 * p[:, 0] - .02
+        o[top & (r < 1)] = rgb(C['skin']); o[top & (np.abs(r - 1) < .05)] = INK; return o
+    return fn
+def quiff(S, M):
+    """the piece of Max's hair that came off, in his head space"""
+    C = dict(CAST['MAX'], name='MAX')
+    def qm(): g = G((-.60, -.66, .56), (.60, .52, 1.42), .0115); f, b, r = head_sdf(g, C); return mesh(g, np.maximum(hair(g, C, b), cutz(g) - g.z))
+    S.add(qm, M, hair_col(C), key=('quiff',))
+def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down', R='down', head=(0, 0, 0), legs=True, lean=(0, 0), bust=False, over=None, dance=None, base=None, stretch=1.0, hm=None):
     """head = (yaw, nod, tilt) degrees; L/R are the figure's screen-right / screen-left arms"""
     C = dict(CAST[name], name=name, **(over or {})) if not over else {**CAST[name], 'name': name, **over}; e = EXPR[expr] if isinstance(expr, str) else expr
     M = Matrix.Translation(loc) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Scale(scale, 4); foot = Matrix.Translation((0, 0, FEET + 1)); M = M @ foot @ Matrix.Rotation(math.radians(lean[0]), 4, 'X') @ Matrix.Rotation(math.radians(lean[1]), 4, 'Y') @ foot.inverted()
@@ -237,13 +249,17 @@ def character(S, name, loc=(0, 0, 0), yaw=0, scale=1.0, expr='neutral', L='down'
         dn = dict(drop=0, hx=0, hy=0, bend=0, twist=0, side=0, steps=((0, 0, 0), (0, 0, 0))); dn.update(dance); hipz = -1.62
         M = M @ Matrix.Translation((dn['hx'], dn['hy'], hipz - dn['drop'])) @ Matrix.Rotation(math.radians(dn['twist']), 4, 'Z') @ Matrix.Rotation(math.radians(dn['side']), 4, 'Y') @ Matrix.Rotation(math.radians(dn['bend']), 4, 'X') @ Matrix.Translation((0, 0, -hipz))
     kz = stretch; MZ = M @ Matrix.Diagonal((1, 1, kz, 1)); MS = M @ Matrix.Translation((0, 0, FEET * (kz - 1)))      # the rack: body scales, head, hands and shoes do not
-    S.anchor = tuple(M @ Vector((0, 0, 0))); piv = Vector((0, .06, -.02)); H = M @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(head[0]), 4, 'Z') @ Matrix.Rotation(math.radians(head[1]), 4, 'X') @ Matrix.Rotation(math.radians(head[2]), 4, 'Y') @ Matrix.Translation(-piv)
+    S.anchor = tuple(M @ Vector((0, 0, 0))); piv = Vector((0, .06, -.02)); H = (M if hm is None else hm) @ Matrix.Translation(piv) @ Matrix.Rotation(math.radians(head[0]), 4, 'Z') @ Matrix.Rotation(math.radians(head[1]), 4, 'X') @ Matrix.Rotation(math.radians(head[2]), 4, 'Y') @ Matrix.Translation(-piv)
     gap = round(e.get('gap', 0), 2) if e.get('gap', 0) > .08 else 0
+    stub, flat_ = C.get('stub'), C.get('flat')      # stub: no neck under the head; flat: the guillotine took the top off his hair
     def hs(): g = G((-.60, -.66, -.34), (.60, .52, 1.42), .0115); return g, head_sdf(g, C, gap)
-    def hm(): g, (f, b, r) = hs(); return mesh(g, f)
-    def rm(): g, (f, b, r) = hs(); return mesh(g, smax(hair(g, C, b), -(r - .012), .015))
+    def hdm():
+        g, (f, b, r) = hs()
+        if stub: f = np.maximum(f, np.minimum(-.02 - g.z, g.y + .16))
+        return mesh(g, np.maximum(f, g.z - cutz(g) + .012) if flat_ else f)
+    def rm(): g, (f, b, r) = hs(); h = smax(hair(g, C, b), -(r - .012), .015); return mesh(g, np.maximum(h, g.z - cutz(g)) if flat_ else h)
     if (name, 'hc') not in STAT: STAT[name, 'hc'] = hair_col(C); STAT[name, 'tc'] = torso_art(C).sampler(C['suit'], .02)
-    S.head = S.add(hm, H, face(C, e), hatch=.95, key=('head', name, gap)); S.add(rm, H, STAT[name, 'hc'], key=('hair', name))
+    S.head = S.add(hdm, H, face(C, e), hatch=.95, key=('head', name, gap, stub, flat_)); S.add(rm, H, bald(STAT[name, 'hc'], C) if flat_ else STAT[name, 'hc'], key=('hair', name, flat_))
     sh, dp, ws, bel = C['body']; sz = -.43 - 1.1 * (C['arm'] - .12); nk = C['neck']; bot = -.52 if bust else -1.62 if name == 'DALE' else -1.74; b0 = -1.62 if name == 'DALE' else -1.74
     def tm():
         g = G((-sh - .3, -.75, bot - .05), (sh + .3, .55, .02), .017)
