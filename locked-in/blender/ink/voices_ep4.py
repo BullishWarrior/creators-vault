@@ -5,7 +5,7 @@ from script4 import LINES
 raw, out = sys.argv[1:3]; SR = 24000
 W = dict(tease=('max', 0, 2.6), intro=('max', 3.2, 8.2), dale=('max', 8.62, 11.2), q1=('max', 11.75, 15.3), a1=('max', 15.93, 17.75), q2=('max', 18.48, 23.05), a2=('max', 23.78, 25.2), q3=('max', 25.86, 29.65), a3=('max', 29.93, 33.8), tieline=('max', 34.42, 36.3),
   loser2=('max', 36.82, 38.6), back=('max', 39.3, 41.95), mummy=('max', 42.95, 44.45), after2=('max', 45.2, 47.1), next=('max', 47.95, 51.3), next2=('max', 51.42, 54.2), plug=('plug', 0, 9),
-  ron1=('dale', 0, 2.2), a2_dale=('dale', 3.4, 6.2), did=('dale', 7.0, 8.1), tie=('dale', 8.9, 12.75), turn=('dale', 13.2, 16.6), fact=('dale', 16.98, 20.85), joints=('dale', 21.4, 23.8), dale2=('priya', 0, 2.3), loser=('priya', 3.45, 7.2), after=('priya', 8.35, 10.03), a1_ron=('ron', 0, 2.0), after3=('ron', 3.3, 4.6))
+  ron1=('dale', 0, 2.2), a2_dale=('dale', 3.4, 6.2), did=('dale', 7.0, 8.1), tie=('dale', 8.9, 12.75), turn=('dale', 13.2, 16.6), fact=('dale', 16.98, 20.85), joints=('dale', 21.4, 23.8), dale2=('priya', 0, 2.3), loser=('priya', 3.45, 7.2), after=('priya', 7.72, 10.03), a1_ron=('ron', 0, 2.0), after3=('ron', 3.3, 4.6))
 RAW = {}; FAST = {'intro', 'q1', 'q2', 'q3', 'a3', 'fact', 'next', 'tie', 'turn'}      # 7% quicker, same pitch
 def load(n):
     if n not in RAW: RAW[n] = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'{raw}/{n}.' + ('wav' if n == 'plug' else 'mp3'), '-ar', str(SR), '-ac', '1', '-f', 's16le', '-'], capture_output=True, check=True).stdout, np.int16) / 32768
