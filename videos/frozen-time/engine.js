@@ -37,7 +37,7 @@ export async function loadSet(name, bg, into) {
   const map = await new THREE.TextureLoader().loadAsync(`sets/${name}.jpg`);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.channel = 0;
   // baked light is stored at half range
-  s.add(new THREE.Mesh(build(await bin('lit'), 8), new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: map, lightMapIntensity: Math.PI * 2, side: THREE.DoubleSide })));
+  s.add(new THREE.Mesh(build(await bin('lit'), 8), new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: map, lightMapIntensity: Math.PI * (name === 'closet' ? 4.4 : 2), side: THREE.DoubleSide })));
   s.add(new THREE.Mesh(build(await bin('glow'), 6), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
   s.pool = new Map(); return (sets[name] = s);
 }
