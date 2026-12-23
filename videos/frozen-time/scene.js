@@ -1,442 +1,243 @@
 // Opening of "Could You Survive If Time Froze Forever?"
+// 2.5D: drawn characters (art.js) standing inside Blender-lit 3D sets (sets.py).
 // Everything is a pure function of t (seconds), so frames render in any order.
 import * as THREE from 'three';
+import * as A from './art.js';
 
-const W = 1920, H = 1080;
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const W = 1920, H = 1080, U = 0.0015; // metres per art unit
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(2); // supersampled, scaled down by the page
 renderer.setSize(W, H);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
 document.body.prepend(renderer.domElement);
-const camera = new THREE.PerspectiveCamera(38, W / H, 0.05, 200);
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 200);
+const fx = document.getElementById('fx').getContext('2d');
 
-const clamp = (x) => Math.min(1, Math.max(0, x));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const span = (t, a, b) => ease((t - a) / (b - a));
+const back = (x) => { x = clamp(x); return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; }; // overshoot
 const lerp = (a, b, k) => a + (b - a) * k;
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const blinkAt = (t, ...times) => Math.max(0, ...times.map((b) => 1 - Math.abs(t - b - 0.07) / 0.07));
 
-// --- materials and primitives ---------------------------------------------
-const ramp = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
-ramp.needsUpdate = true;
-const toon = (color) => new THREE.MeshToonMaterial({ color, gradientMap: ramp });
-const inkMat = new THREE.MeshBasicMaterial({ color: 0x05060a, side: THREE.BackSide });
+const STOP = 16.72; // the moment time stops
 
-function mesh(parent, geo, color, pos = [0, 0, 0], { ink = 0, scale, rot, mat } = {}) {
-  const m = new THREE.Mesh(geo, mat || toon(color));
-  m.position.set(...pos);
-  if (scale) m.scale.set(...scale);
-  if (rot) m.rotation.set(...rot);
-  m.castShadow = m.receiveShadow = true;
-  if (ink) { // cartoon outline: slightly bigger back-faced copy
-    geo.computeBoundingSphere();
-    const o = new THREE.Mesh(geo, inkMat);
-    o.scale.setScalar(1 + ink / geo.boundingSphere.radius);
-    m.add(o);
-  }
-  parent.add(m);
-  return m;
-}
-const ball = (r) => new THREE.SphereGeometry(r, 40, 28);
-const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-const cyl = (a, b, h) => new THREE.CylinderGeometry(a, b, h, 28);
-const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 20);
-
-// capsule stretched between two points
-function limb(parent, from, to, r, color) {
-  const d = to.clone().sub(from);
-  const m = mesh(parent, cap(r, d.length()), color, [0, 0, 0], { ink: 0.014 });
-  m.position.copy(from).addScaledVector(d, 0.5);
-  m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize());
-  return m;
-}
-
-function textTexture(text, color = '#fff', size = 200) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = color; g.font = `bold ${size}px sans-serif`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 128, 128);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-// --- characters ------------------------------------------------------------
-// Faces are flat art painted on the head, as in the Pause Time video.
-const faceCache = {}, heads = [];
-function faceTexture(mood) {
-  if (faceCache[mood]) return faceCache[mood];
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const g = c.getContext('2d');
-  g.lineCap = g.lineJoin = 'round';
-  const oval = (x, y, rx, ry, fill) => { g.fillStyle = fill; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
-  const line = (pts, w, color = '#f4efe2') => {
-    g.strokeStyle = color; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]);
-    pts.slice(1).forEach((p) => g.lineTo(...p)); g.stroke();
+// --- sets --------------------------------------------------------------------
+const sets = {};
+async function loadSet(name, bg) {
+  const bin = async (part) => new Float32Array(await (await fetch(`sets/${name}.${part}.bin`)).arrayBuffer());
+  const s = new THREE.Scene(); s.background = new THREE.Color(bg);
+  const build = (data, stride) => {
+    const buf = new THREE.InterleavedBuffer(data, stride), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.InterleavedBufferAttribute(buf, 3, 0));
+    g.setAttribute('color', new THREE.InterleavedBufferAttribute(buf, 3, 3));
+    if (stride > 6) g.setAttribute('uv', new THREE.InterleavedBufferAttribute(buf, 2, 6));
+    return g;
   };
-  for (const s of [-1, 1]) {
-    const x = 256 + s * 100, y = 262;
-    if (mood === 'blink') line([[x - 52, y], [x + 52, y]], 16);
-    else if (mood === 'sneeze') line([[x + s * 48, y - 32], [x - s * 40, y], [x + s * 48, y + 32]], 18);
-    else {
-      const big = mood === 'shock' ? 1.12 : 1;
-      g.save();
-      if (mood === 'tired') { g.beginPath(); g.rect(x - 90, y - 6, 180, 120); g.clip(); } // heavy lids
-      oval(x, y, 68 * big, 78 * big, '#f6f1df');
-      const pr = mood === 'shock' ? 24 : 33;
-      oval(x - s * 12, y + 8, pr, pr * 1.12, '#10121c');
-      oval(x - s * 12 + 10, y - 6, 10, 10, '#ffffff');
-      g.restore();
-      if (mood === 'tired') line([[x - 68, y - 6], [x + 68, y - 6]], 12);
+  const map = await new THREE.TextureLoader().loadAsync(`sets/${name}.jpg`);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.channel = 0;
+  // baked light is stored at half range
+  s.add(new THREE.Mesh(build(await bin('lit'), 8), new THREE.MeshBasicMaterial({ vertexColors: true, lightMap: map, lightMapIntensity: Math.PI * 2, side: THREE.DoubleSide })));
+  s.add(new THREE.Mesh(build(await bin('glow'), 6), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  return (sets[name] = s);
+}
+
+// --- drawn sprites in 3D space --------------------------------------------------
+const blobTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(4,8,24,.95)'); r.addColorStop(0.55, 'rgba(4,8,24,.62)'); r.addColorStop(1, 'rgba(4,8,24,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+})();
+let order = 10;
+class Sprite {
+  // box: [x0,y0,x1,y1] of the artwork to keep, in art units; ppu: pixels per art unit
+  constructor(set, box, ppu, { scale = 1, shadow } = {}) {
+    this.box = box; this.ppu = ppu; this.scale = scale; this.pos = V(0, 0, 0);
+    const c = document.createElement('canvas'); c.width = Math.round((box[2] - box[0]) * ppu); c.height = Math.round((box[3] - box[1]) * ppu);
+    this.g = c.getContext('2d');
+    this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    const k = U * scale, geo = new THREE.PlaneGeometry((box[2] - box[0]) * k, (box[3] - box[1]) * k);
+    geo.translate(((box[0] + box[2]) / 2) * k, (-(box[1] + box[3]) / 2) * k, 0);
+    this.mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, depthWrite: false }));
+    this.mesh.renderOrder = order += 1;
+    set.add(this.mesh);
+    if (shadow) {
+      this.blob = new THREE.Mesh(new THREE.PlaneGeometry(shadow[0], shadow[1]).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
+      this.blob.renderOrder = 5; set.add(this.blob);
     }
-    // eyebrows: inner end raised when worried, lowered when straining
-    const inner = { calm: 0, blink: 0, tired: -34, shock: -22, sneeze: 26 }[mood];
-    const top = mood === 'shock' ? 128 : 148;
-    line([[x + s * 46, top + 6], [x - s * 38, top + 6 + inner]], 17);
+    this.show(false);
   }
-  if (mood === 'shock' || mood === 'sneeze') { oval(256, 392, 34, mood === 'shock' ? 40 : 30, '#05060a'); oval(256, 408, 22, 15, '#d9566a'); }
-  else if (mood === 'tired') line([[228, 396], [256, 386], [284, 396]], 12, '#d9566a');
-  else { g.strokeStyle = '#f4efe2'; g.lineWidth = 12; g.beginPath(); g.arc(256, 352, 48, 0.3 * Math.PI, 0.7 * Math.PI); g.stroke(); }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  return (faceCache[mood] = t);
-}
-
-const skin = new THREE.MeshPhongMaterial({ color: 0x151828, shininess: 30, specular: 0x222a44 });
-function head(parent, { mood = 'calm', hair } = {}) {
-  const h = new THREE.Group();
-  parent.add(h);
-  mesh(h, ball(0.43), 0, [0, 0, 0], { ink: 0.026, mat: skin });
-  // thin rim light across the top of the head
-  mesh(h, new THREE.TorusGeometry(0.385, 0.007, 6, 48, 1.5), 0, [0, 0, 0.2], { rot: [0, 0, 1.25], mat: new THREE.MeshBasicMaterial({ color: 0x5f88a8 }) }).castShadow = false;
-  const span = 2.0;
-  const face = new THREE.Mesh(new THREE.SphereGeometry(0.433, 48, 48, Math.PI / 2 - span / 2, span, Math.PI / 2 - span / 2, span),
-    new THREE.MeshBasicMaterial({ map: faceTexture(mood), transparent: true, toneMapped: false }));
-  h.add(face);
-  h.userData = { face, mood };
-  heads.push(h);
-  if (hair) {
-    mesh(h, new THREE.SphereGeometry(0.45, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.3), hair, [0, 0.01, -0.03], { rot: [-0.35, 0, 0] });
-    mesh(h, ball(0.17), hair, [0, 0.47, -0.15], { ink: 0.02 });
+  show(v) { this.mesh.visible = v; if (this.blob) this.blob.visible = v; }
+  draw(x, y, z, paint, { shadowAt, floor = 0.024 } = {}) {
+    this.show(true); this.pos.set(x, y, z); this.mesh.position.copy(this.pos);
+    this.mesh.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
+    if (this.blob) this.blob.position.set(...(shadowAt || [x, floor, z + 0.02]));
+    const { g, ppu, box } = this;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+    g.setTransform(ppu, 0, 0, ppu, -box[0] * ppu, -box[1] * ppu);
+    g.save(); paint(g); g.restore(); this.tex.needsUpdate = true;
   }
-  return h;
-}
-
-// flat, boxy hoodie with a darker hem
-function hoodie(parent, color, pos, rot = [0, 0, 0]) {
-  const sh = new THREE.Shape();
-  sh.moveTo(-0.29, -0.37); sh.lineTo(0.29, -0.37);
-  sh.quadraticCurveTo(0.34, -0.36, 0.33, -0.28); sh.lineTo(0.27, 0.27);
-  sh.quadraticCurveTo(0.24, 0.38, 0.1, 0.39); sh.lineTo(-0.1, 0.39);
-  sh.quadraticCurveTo(-0.24, 0.38, -0.27, 0.27); sh.lineTo(-0.33, -0.28);
-  sh.quadraticCurveTo(-0.34, -0.36, -0.29, -0.37);
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.26, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 10 });
-  geo.center();
-  const p = geo.attributes.position, shade = [];
-  for (let i = 0; i < p.count; i++) { const k = lerp(0.55, 1.08, clamp((p.getY(i) + 0.4) / 0.6)); shade.push(k, k, k); }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
-  const mat = toon(color); mat.vertexColors = true;
-  const m = mesh(parent, geo, 0, pos, { mat, rot });
-  const o = new THREE.Mesh(geo, inkMat);
-  o.scale.set(1.09, 1.07, 1.14); m.add(o);
-  return m;
-}
-
-function person({ top = 0x19a7e8, legs = 0x1d2a48, mood, hair, logo = true, armL, armR } = {}) {
-  const g = new THREE.Group();
-  for (const s of [-1, 1]) {
-    limb(g, V(s * 0.13, 0.8, 0), V(s * 0.14, 0.12, 0), 0.078, legs);
-    mesh(g, ball(0.11), 0x1a2036, [s * 0.15, 0.085, 0.05], { scale: [1.05, 0.65, 1.45], ink: 0.014 });
-    mesh(g, cyl(0.11, 0.11, 0.035), 0xeef2fa, [s * 0.15, 0.025, 0.05], { scale: [1.08, 1, 1.5] });
+  // art coordinate -> world, and world -> this sprite's art coordinate along the camera ray
+  world([x, y]) { this.mesh.updateMatrixWorld(); return V(x * U * this.scale, -y * U * this.scale, 0).applyMatrix4(this.mesh.matrixWorld); }
+  artAt(p, x, y, z) {
+    const n = V(camera.position.x - x, 0, camera.position.z - z).normalize(), dir = p.clone().sub(camera.position);
+    const k = V(x, y, z).sub(camera.position).dot(n) / dir.dot(n), hit = camera.position.clone().addScaledVector(dir, k).sub(V(x, y, z));
+    return [hit.dot(V(n.z, 0, -n.x)) / (U * this.scale), -hit.y / (U * this.scale)];
   }
-  hoodie(g, top, [0, 1.07, 0]);
-  if (logo) {
-    for (const s of [-1, 1]) mesh(g, cyl(0.009, 0.009, 0.2), 0xffffff, [s * 0.075, 1.28, 0.215]);
-    mesh(g, new THREE.PlaneGeometry(0.25, 0.25), 0, [0, 1.11, 0.215], { mat: new THREE.MeshBasicMaterial({ map: textTexture('∞'), transparent: true }) });
-    mesh(g, box(0.34, 0.17, 0.02), new THREE.Color(top).multiplyScalar(0.62).getHex(), [0, 0.85, 0.2]); // pocket
-  }
-  [armL || [[-0.4, 1.02, 0.03], [-0.42, 0.74, 0.07]], armR || [[0.4, 1.02, 0.03], [0.42, 0.74, 0.07]]].forEach(([elbow, hand], i) => {
-    const shoulder = V(i ? 0.25 : -0.25, 1.34, 0);
-    limb(g, shoulder, V(...elbow), 0.082, top);
-    limb(g, V(...elbow), V(...hand), 0.076, top);
-    mesh(g, ball(0.105), 0x151828, hand, { ink: 0.016 });
-  });
-  const h = head(g, { mood, hair });
-  h.position.set(0, 1.79, 0);
-  g.userData.head = h;
-  return g;
 }
 
-function dog() {
-  const g = new THREE.Group(), fur = 0xc98a45, dark = 0x7a4a22;
-  mesh(g, cap(0.26, 0.45), fur, [0, 0, 0], { rot: [0, 0, Math.PI / 2], ink: 0.018 });
-  const h = new THREE.Group(); h.position.set(0.52, 0.27, 0); h.rotation.y = 0.9; g.add(h);
-  mesh(h, ball(0.27), fur, [0, 0, 0], { ink: 0.018 });
-  mesh(h, ball(0.13), 0xf2d2a2, [0, -0.07, 0.22], { scale: [1, 0.8, 1.2], ink: 0.01 });
-  mesh(h, ball(0.05), 0x111111, [0, -0.03, 0.37]);
-  mesh(h, ball(0.06), 0xe86a7a, [0.02, -0.18, 0.27], { scale: [0.8, 1.5, 0.4] });
-  for (const s of [-1, 1]) {
-    mesh(h, ball(0.075), 0xf6f1df, [s * 0.1, 0.07, 0.24], { scale: [1, 1.15, 0.3], rot: [0, s * 0.35, 0] });
-    mesh(h, ball(0.04), 0x111111, [s * 0.102, 0.065, 0.263], { scale: [1, 1.1, 0.3] });
-    mesh(h, cap(0.075, 0.24), dark, [s * 0.31, 0.2, -0.03], { rot: [0, 0, -s * 1.1], ink: 0.012 });
-  }
-  // legs flung out mid-jump
-  [[0.3, 0.19, 0.95], [0.3, -0.19, 0.75], [-0.3, 0.19, -0.8], [-0.3, -0.19, -1.05]].forEach(([x, z, a]) =>
-    limb(g, V(x, -0.1, z), V(x + Math.sin(a) * 0.38, -0.1 - Math.cos(a) * 0.38, z), 0.08, fur));
-  limb(g, V(-0.45, 0.08, 0), V(-0.75, 0.42, 0), 0.055, dark);
-  return g;
-}
-
-// --- props -----------------------------------------------------------------
-const waterMat = new THREE.MeshPhongMaterial({ color: 0x59d2ff, transparent: true, opacity: 0.82, shininess: 160, specular: 0xffffff, emissive: 0x0c3f66 });
-const glassMat = new THREE.MeshPhongMaterial({ color: 0xcfefff, transparent: true, opacity: 0.28, shininess: 200, specular: 0xffffff, side: THREE.DoubleSide, depthWrite: false });
-const drop = (parent, p, r) => mesh(parent, ball(r), 0, p, { mat: waterMat, scale: [1, 1.25, 1] });
-
-function tippedGlass() {
-  const g = new THREE.Group(), cup = new THREE.Group();
-  mesh(cup, new THREE.CylinderGeometry(0.14, 0.11, 0.34, 32, 1, true), 0, [0, 0, 0], { mat: glassMat });
-  mesh(cup, new THREE.TorusGeometry(0.14, 0.008, 8, 40), 0xeaffff, [0, 0.17, 0], { rot: [Math.PI / 2, 0, 0] });
-  mesh(cup, cyl(0.11, 0.11, 0.025), 0xbfe8ff, [0, -0.17, 0]);
-  mesh(cup, cyl(0.115, 0.1, 0.19), 0, [0, -0.06, 0], { mat: waterMat });
-  cup.rotation.z = 1.15;
-  g.add(cup);
-  // water hanging mid-pour
-  const path = new THREE.CatmullRomCurve3([V(-0.12, 0.05, 0), V(-0.27, 0.06, 0), V(-0.36, -0.03, 0), V(-0.4, -0.17, 0)]);
-  mesh(g, new THREE.TubeGeometry(path, 30, 0.03, 12), 0, [0, 0, 0], { mat: waterMat });
-  [[-0.41, -0.24, 0.042], [-0.43, -0.34, 0.03], [-0.39, -0.41, 0.018], [-0.47, -0.29, 0.015], [-0.34, -0.3, 0.013]]
-    .forEach(([x, y, r]) => drop(g, [x, y, 0], r));
-  return g;
-}
-const bottle = (p, x, y, z) => {
-  mesh(p, cyl(0.09, 0.09, 0.34), 0, [x, y + 0.17, z], { mat: waterMat });
-  mesh(p, cyl(0.04, 0.075, 0.08), 0, [x, y + 0.38, z], { mat: glassMat });
-  mesh(p, cyl(0.045, 0.045, 0.05), 0x1668d8, [x, y + 0.44, z]);
-};
-const can = (p, x, y, z, c) => {
-  mesh(p, cyl(0.11, 0.11, 0.25), c, [x, y + 0.125, z], { ink: 0.01 });
-  mesh(p, cyl(0.113, 0.113, 0.09), 0xf4ead2, [x, y + 0.125, z]);
-};
-const apple = (p, x, y, z) => {
-  mesh(p, ball(0.11), 0xe0323c, [x, y + 0.1, z], { ink: 0.01 });
-  mesh(p, cyl(0.01, 0.01, 0.07), 0x5a3a1a, [x, y + 0.23, z]);
-};
-
-function baseScene(bg, { hemi = 1.4, sun = 1.8, sunPos = [3, 6, 4] } = {}) {
-  const s = new THREE.Scene();
-  s.background = new THREE.Color(bg);
-  s.add(new THREE.HemisphereLight(0xdfeaff, 0x40342c, hemi));
-  const d = new THREE.DirectionalLight(0xfff0d8, sun);
-  d.position.set(...sunPos);
-  d.castShadow = true;
-  d.shadow.mapSize.set(2048, 2048);
-  Object.assign(d.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
-  d.shadow.normalBias = 0.03;
-  s.add(d);
-  return s;
-}
-const floor = (s, color, size = 40) => mesh(s, box(size, 0.2, size), color, [0, -0.1, 0]);
-
-// --- set 1: day 41 ----------------------------------------------------------
-const dark = baseScene(0x0a0d18, { hemi: 1.35, sun: 1.15 });
-floor(dark, 0x2b2f44);
-mesh(dark, box(14, 6, 0.2), 0x1d2338, [0, 3, -3.2]);
-mesh(dark, box(2.2, 1.7, 0.05), 0, [-1.8, 2.5, -3.05], { mat: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }) });
-mesh(dark, box(0.08, 1.7, 0.08), 0x141a2c, [-1.8, 2.5, -3]);
-mesh(dark, box(2.2, 0.08, 0.08), 0x141a2c, [-1.8, 2.5, -3]);
-const beam = new THREE.SpotLight(0xffd29a, 45, 14, 0.5, 0.6, 1.4);
-beam.position.set(-1.8, 4, -2.2); beam.target.position.set(0.4, 0, 0.4); dark.add(beam, beam.target);
-
-// lying on his stomach, head up, one arm stretched toward the glass
-const lying = new THREE.Group(); dark.add(lying);
-hoodie(lying, 0x19a7e8, [-0.76, 0.25, 0], [-Math.PI / 2, 0, -Math.PI / 2]);
-for (const s of [-1, 1]) {
-  limb(lying, V(-1.2, 0.2, s * 0.14), V(-2.0, 0.13, s * 0.24), 0.095, 0x1d2a48);
-  mesh(lying, ball(0.12), 0xe8ecf4, [-2.1, 0.13, s * 0.25], { scale: [0.8, 1.3, 1], ink: 0.012 });
-}
-const h41 = head(lying, { mood: 'tired' });
-h41.position.set(-0.12, 0.52, 0.05); h41.rotation.set(-0.05, 0.75, -0.12);
-limb(lying, V(-0.35, 0.3, 0.24), V(0.18, 0.14, 0.45), 0.085, 0x19a7e8);
-limb(lying, V(0.18, 0.14, 0.45), V(0.68, 0.34, 0.3), 0.072, 0x19a7e8);
-const reach = new THREE.Group(); reach.position.set(0.76, 0.38, 0.28); lying.add(reach);
-mesh(reach, ball(0.095), 0x11131b, [0, 0, 0], { ink: 0.012 });
-for (const [y, z] of [[0.07, -0.05], [0.045, 0.02], [0.01, 0.07]]) limb(reach, V(0.03, y * 0.5, z * 0.5), V(0.17, y, z), 0.024, 0x11131b);
-limb(lying, V(-0.45, 0.28, -0.24), V(-0.05, 0.1, -0.55), 0.08, 0x19a7e8);
-const glass41 = tippedGlass(); glass41.position.set(1.42, 0.62, 0.28); dark.add(glass41);
-
-// everything he needs, all around him
-const stock = new THREE.Group(); dark.add(stock);
-for (const sx of [-2.6, 2.9]) {
-  for (const y of [0.55, 1.35, 2.15]) {
-    mesh(stock, box(1.7, 0.08, 0.6), 0x8a5a36, [sx, y, -2.5], { ink: 0.012 });
-    for (let i = 0; i < 6; i++) {
-      const x = sx - 0.68 + i * 0.27;
-      if (y > 2) bottle(stock, x, y + 0.04, -2.5);
-      else if (y > 1) can(stock, x, y + 0.04, -2.5, [0xd8463c, 0x3f9d57, 0xe0a225][i % 3]);
-      else i % 2 ? apple(stock, x, y + 0.04, -2.5) : bottle(stock, x, y + 0.04, -2.5);
-    }
-  }
-  for (const s of [-1, 1]) mesh(stock, box(0.09, 2.5, 0.6), 0x6b4429, [sx + s * 0.88, 1.25, -2.5]);
-}
-[[0.3, -1.3], [0.7, -1.55], [1.15, -1.2], [2.3, -0.4]].forEach(([x, z]) => bottle(stock, x, 0, z));
-[[-0.9, -1.4, 0xd8463c], [-0.6, -1.15, 0x3f9d57], [2.0, -1.3, 0xe0a225], [-2.3, -0.3, 0xd8463c]].forEach(([x, z, c]) => can(stock, x, 0, z, c));
-[[1.7, -0.9], [1.9, -0.65], [-1.6, -1.0]].forEach(([x, z]) => apple(stock, x, 0, z));
-
-// --- set 2: kitchen ---------------------------------------------------------
-function room(wall) {
-  const s = baseScene(wall, { hemi: 1.6, sun: 1.7, sunPos: [-3, 5, 4] });
-  floor(s, 0xc99a68);
-  for (let i = -12; i <= 12; i++) mesh(s, box(0.015, 0.004, 30), 0xa97c4e, [i * 0.7, 0.002, 0]);
-  mesh(s, box(16, 7, 0.2), wall, [0, 3.5, -2.6]);
-  mesh(s, box(2.1, 1.6, 0.05), 0, [1.9, 2.5, -2.48], { mat: new THREE.MeshBasicMaterial({ color: 0xaee3ff }) });
-  for (const [w, h, x, y] of [[2.25, 0.1, 1.9, 3.34], [2.25, 0.1, 1.9, 1.66], [0.1, 1.7, 0.83, 2.5], [0.1, 1.7, 2.97, 2.5], [0.07, 1.6, 1.9, 2.5]])
-    mesh(s, box(w, h, 0.08), 0xf6f1e6, [x, y, -2.44]);
-  // wall clock stuck at 8:00
-  mesh(s, cyl(0.36, 0.36, 0.08), 0xfdfaf0, [-1.9, 2.75, -2.45], { rot: [Math.PI / 2, 0, 0], ink: 0.03 });
-  limb(s, V(-1.9, 2.75, -2.39), V(-1.9, 3.02, -2.39), 0.016, 0x1d2233);
-  limb(s, V(-1.9, 2.75, -2.39), V(-2.07, 2.65, -2.39), 0.022, 0x1d2233);
-  return s;
-}
-const kitchen = room(0xf0b65a);
-const table = new THREE.Group(); kitchen.add(table);
-mesh(table, box(2.6, 0.1, 1.1), 0x9a5f36, [0.15, 0.92, 0.55], { ink: 0.015 });
-for (const [x, z] of [[-1.0, 0.1], [1.3, 0.1], [-1.0, 1.0], [1.3, 1.0]]) mesh(table, box(0.1, 0.9, 0.1), 0x7c4a28, [x, 0.45, z]);
-const hero = person({ armR: [[0.55, 1.28, 0.25], [0.55, 1.66, 0.55]] });
-hero.position.set(-0.55, 0, -0.1); kitchen.add(hero);
-// milk carton tipped in his hand
-const carton = new THREE.Group(); carton.position.set(0.1, 1.67, 0.47); carton.rotation.z = -1.9; kitchen.add(carton);
-mesh(carton, box(0.22, 0.4, 0.22), 0xf7f9ff, [0, 0, 0], { ink: 0.014 });
-mesh(carton, box(0.225, 0.14, 0.225), 0x2f7de0, [0, -0.03, 0]);
-mesh(carton, new THREE.ConeGeometry(0.16, 0.12, 4), 0xf7f9ff, [0, 0.26, 0], { rot: [0, Math.PI / 4, 0] });
-mesh(kitchen, new THREE.CylinderGeometry(0.27, 0.16, 0.18, 32, 1, true), 0, [0.55, 1.06, 0.5], { mat: new THREE.MeshToonMaterial({ color: 0xe8505b, gradientMap: ramp, side: THREE.DoubleSide }) });
-for (let i = 0; i < 26; i++) mesh(kitchen, ball(0.026), 0xe9a93c, [0.55 + Math.cos(i * 2.4) * 0.17 * (i / 26), 1.1 + (i % 3) * 0.012, 0.5 + Math.sin(i * 2.4) * 0.17 * (i / 26)]);
-apple(kitchen, -0.85, 0.97, 0.75); bottle(kitchen, 1.2, 0.97, 0.4);
-const milk = new THREE.Group(); kitchen.add(milk);
-const milkMat = new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x777777, shininess: 90 });
-const pourPath = new THREE.CatmullRomCurve3([V(0.3, 1.6, 0.47), V(0.46, 1.54, 0.48), V(0.53, 1.36, 0.49), V(0.55, 1.1, 0.5)]);
-const stream = mesh(milk, new THREE.TubeGeometry(pourPath, 60, 0.038, 14), 0, [0, 0, 0], { mat: milkMat });
-const splash = [[0.42, 1.22, 0.58, 0.03], [0.68, 1.24, 0.44, 0.028], [0.72, 1.14, 0.6, 0.02], [0.4, 1.15, 0.4, 0.018], [0.62, 1.34, 0.55, 0.016]]
-  .map(([x, y, z, r]) => mesh(milk, ball(r), 0, [x, y, z], { mat: milkMat }));
-
-// --- set 3: mum mid-sneeze --------------------------------------------------
-const living = room(0x8fc7b4);
-const mum = person({ top: 0xd9508a, legs: 0x3b3160, mood: 'sneeze', hair: 0x6a3416, logo: false,
-  armL: [[-0.55, 1.05, 0.2], [-0.36, 1.3, 0.42]], armR: [[0.6, 1.25, -0.1], [0.82, 1.55, 0.05]] });
-mum.position.set(-0.2, 0, 0); mum.rotation.y = 0.45;
-mum.userData.head.rotation.x = 0.28; living.add(mum);
-const spray = new THREE.Group(); living.add(spray);
-for (let i = 0; i < 90; i++) { // frozen cone of droplets
-  const d = 0.12 + ((i * 37) % 90) / 90 * 1.25, a = i * 2.39963, r = d * 0.34 * Math.sqrt(((i * 17) % 23) / 23);
-  drop(spray, [0.08 + d * 0.72 + Math.cos(a) * r * 0.4, 1.66 - d * 0.22 + Math.sin(a) * r, 0.42 + d * 0.45], 0.012 + ((i * 7) % 5) * 0.004);
-}
-mesh(living, box(2.2, 0.55, 0.85), 0xc4563f, [-1.9, 0.33, -1.7], { ink: 0.015 });
-mesh(living, box(2.2, 0.75, 0.25), 0xc4563f, [-1.9, 0.9, -2.05], { ink: 0.015 });
-
-// --- set 4: floating dog ----------------------------------------------------
-const hall = room(0xa9a3e6);
-const pup = dog(); pup.position.set(0, 1.05, 0.3); pup.rotation.set(0, -0.25, 0.18); hall.add(pup);
-mesh(hall, cyl(1.0, 1.0, 0.015), 0x7a5a9a, [0, 0.01, 0.2]);
-mesh(hall, cyl(0.26, 0.19, 0.13), 0x2f7de0, [1.3, 0.07, 0.7], { ink: 0.012 });
-mesh(hall, ball(0.13), 0xd4f04a, [-1.2, 0.55, 0.6], { ink: 0.01 });
-
-// --- set 5: bird stuck in the sky -------------------------------------------
-const out = baseScene(0x74c4ff, { hemi: 1.8, sun: 1.6, sunPos: [4, 8, 5] });
-floor(out, 0x7fbf5f, 120);
-[[-9, 3.2, -16, 0xd9695a], [-5.6, 4.6, -18, 0x5f7fc0], [5.8, 3.8, -17, 0xe0a050], [9.4, 5.2, -19, 0x9a6fb8]].forEach(([x, h, z, c]) => {
-  mesh(out, box(3, h, 2), c, [x, h / 2, z], { ink: 0.04 });
-  for (let i = -1; i <= 1; i++) for (let y = 0.8; y < h - 0.5; y += 0.95) mesh(out, box(0.45, 0.5, 0.05), 0xfff1b8, [x + i * 0.85, y, z + 1.02]);
-});
-for (const [x, y, z, k] of [[-5, 6.4, -13, 1], [6.5, 7.6, -15, 1.3], [1, 8.5, -20, 1]])
-  for (const [dx, dy, r] of [[0, 0, 0.8], [0.8, -0.15, 0.55], [-0.8, -0.2, 0.5]]) mesh(out, ball(r * k), 0, [x + dx * k, y + dy * k, z], { mat: new THREE.MeshBasicMaterial({ color: 0xffffff }) });
-const bird = new THREE.Group(); bird.position.set(0, 4, -2); bird.rotation.set(0.1, -0.5, 0.12); out.add(bird);
-mesh(bird, ball(0.42), 0xe8463c, [0, 0, 0], { scale: [1.35, 1, 1], ink: 0.025 });
-mesh(bird, ball(0.3), 0xe8463c, [0.55, 0.25, 0], { ink: 0.025 });
-mesh(bird, new THREE.ConeGeometry(0.12, 0.3, 20), 0xffb520, [0.92, 0.2, 0], { rot: [0, 0, -Math.PI / 2], ink: 0.012 });
-for (const s of [-1, 1]) {
-  mesh(bird, ball(0.11), 0xf6f1df, [0.66, 0.34, s * 0.268], { scale: [1, 1.15, 0.25] });
-  mesh(bird, ball(0.055), 0x111111, [0.69, 0.34, s * 0.29], { scale: [1, 1.1, 0.2] });
-  mesh(bird, ball(0.5), 0xb8302c, [-0.12, 0.48, s * 0.5], { scale: [0.62, 0.12, 1.25], rot: [-s * 0.75, 0, 0], ink: 0.012 });
-}
-for (const s of [-1, 0, 1]) limb(bird, V(-0.5, 0, 0), V(-1.0, 0.05 + s * 0.14, s * 0.12), 0.055, 0xb8302c);
-const feather = [[-1.5, 0.5, 0.2], [-1.9, -0.1, -0.1], [-1.25, -0.5, 0.35]];
-feather.forEach(([x, y, z], i) => mesh(bird, ball(0.14), 0xe8463c, [x, y, z], { scale: [1.3, 0.25, 0.5], rot: [0, 0, i], ink: 0.008 }));
-
-// --- shots ------------------------------------------------------------------
-function look(from, to, k, at, at2 = at, fov = 38) {
+function look(from, to, k, at, at2 = at, fov = 40, t = 0) {
   camera.fov = fov;
-  camera.position.copy(V(...from)).lerp(V(...to), k);
-  camera.lookAt(V(...at).lerp(V(...at2), k));
-  camera.updateProjectionMatrix();
+  camera.position.copy(V(...from)).lerp(V(...to), k).add(V(Math.sin(t * 0.9) * 0.012, Math.sin(t * 1.3) * 0.008, 0)); // slight handheld drift
+  camera.lookAt(V(...at).lerp(V(...at2), k)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 
-const SHOTS = [
-  { end: 2.55, scene: dark, frame: (k) => { stock.visible = false; look([1.2, 1.25, 4.6], [1.0, 1.0, 3.8], k, [0.1, 0.45, 0]); } },
-  { end: 6.5, scene: dark, frame: (k) => { stock.visible = false; reach.position.x = 0.76 + 0.05 * Math.sin(k * 11) * (1 - k * 0.5); look([1.25, 0.72, 2.35], [1.12, 0.6, 1.5], ease(k), [1.05, 0.46, 0.28]); } },
-  { end: 13.15, scene: dark, frame: (k) => { stock.visible = true; look([1.0, 1.1, 2.9], [-0.9, 3.0, 7.4], ease(k * 1.15), [0.6, 0.5, 0], [0.2, 0.9, -1], 40); } },
-  { end: 13.9, scene: null },
-  { end: 17.85, scene: kitchen, frame: (k, t) => {
-    const pour = clamp((t - 14.6) / 1.1), stop = 16.72;
-    const idx = stream.geometry.index.count;
-    stream.geometry.setDrawRange(0, Math.floor(idx * pour / 84) * 84);
-    stream.visible = pour > 0;
-    splash.forEach((s, i) => { // bounce until time stops, then hang
-      const phase = (Math.min(t, stop) * 2.2 + i * 0.27) % 1;
-      s.visible = pour >= 1; s.position.y = 1.12 + Math.sin(phase * Math.PI) * 0.22;
-    });
-    hero.userData.head.userData.mood = t < stop + 0.3 ? 'calm' : 'shock';
-    hero.userData.head.rotation.set(0, t < stop ? 0.5 : 0.1, 0);
-    hero.userData.head.position.y = 1.79 + (t < stop ? Math.sin(t * 5) * 0.012 : 0);
-    if (t < stop) look([0.5, 1.9, 4.3], [0.4, 1.8, 3.9], ease(k * 1.3), [0, 1.45, 0.2]);
-    else look([0.75, 1.55, 2.5], [0.68, 1.48, 2.2], ease((t - stop) / 1.1), [0.3, 1.48, 0.4]);
-  } },
-  { end: 20.36, scene: living, frame: (k) => look([2.6, 1.8, 3.5], [0.9, 1.75, 4.1], ease(k), [0.35, 1.5, 0.2]) },
-  { end: 23.4, scene: hall, frame: (k) => look([-1.7, 0.7, 4.0], [1.5, 1.2, 3.7], ease(k), [0, 0.85, 0.2]) },
-  { end: 27.6, scene: out, frame: (k) => look([1.5, 1.6, 9.5], [0.7, 3.6, 2.6], ease(k * 1.1), [0, 3.3, -2], [0, 4.05, -2], 42) },
-];
+let shots;
+async function init() {
+  const [home, street, store] = await Promise.all([loadSet('home', 0x2a1c18), loadSet('street', 0xa9c6dc), loadSet('store', 0x081423)]);
 
-// --- HUD and captions ---------------------------------------------------------
-const el = (id) => document.getElementById(id);
-// [start, end, caption], timed from the voiceover's word timestamps
-const CAPTIONS = [
-  [0.1, 2.55, 'This is you on <b>day forty-one.</b>'], [2.7, 4.4, "There's <b>water</b> right there."],
-  [4.5, 6.5, 'Ten centimetres from your hand.'], [6.6, 8.1, "And you <b>can't reach it.</b>"],
-  [8.2, 11.2, "You're surrounded by everything<br>you need to live."], [11.25, 13.0, 'So how did you end up <b>like this?</b>'],
-  [13.9, 15.15, "It's <b>eight</b> in the morning."], [15.15, 17.8, "You're pouring milk,<br>and the milk <b>stops.</b>"],
-  [17.85, 20.36, 'Your mum is frozen <b>mid-sneeze.</b>'], [20.4, 23.4, 'The dog is hanging<br>half a metre off the floor.'],
-  [23.5, 27.2, 'Outside, a bird is stuck in the sky<br><b>like a sticker.</b>'],
-];
+  // -- day 41, on the storeroom floor
+  const lyingBox = [-260, -520, 1760, 130];
+  const lyingWide = new Sprite(store, lyingBox, 1.5), lyingClose = new Sprite(store, [560, -520, 1760, 130], 2.6);
+  const glassWide = new Sprite(store, [-360, -190, 240, 430], 1.6, { shadow: [0.85, 0.4] }), glassClose = new Sprite(store, [-360, -190, 240, 430], 3.2, { shadow: [0.85, 0.4] });
+  const bodyShadow = [-1, 0, 1].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.62).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.renderOrder = 4; store.add(m); return m; });
+  bodyShadow.forEach((m, i) => m.position.set(-1.55 + i * 0.85, 0.021 + i * 0.0005, 0.98));
+  function lying(t, spr, gl) {
+    const strain = Math.max(0, Math.sin((t - 2.2) * 2.1)) * (t < 6.6 ? 1 : 0), give = span(t, 6.75, 7.5); // reaching, then giving up
+    const tremble = strain * Math.sin(t * 43) * 5, slump = span(t, 11.2, 11.9);
+    const fx = lerp(18 + tremble * 0.4, 112, give), fy = lerp(-1520 - strain * 42 + tremble, -1400, give);
+    const face = t < 6.75 ? A.blendFace('weak', 'strain', strain) : 'weak';
+    spr.draw(-1.95, 0, 1, (g) => {
+      g.translate(0, -186); g.rotate(Math.PI / 2);
+      A.actor(g, { face, look: slump > 0 ? [lerp(0.85, 0.05, slump), lerp(0, 0.25, slump)] : [0.9, -0.05], blink: Math.max(blinkAt(t, 1.4, 5.9, 8.6, 12.55), span(t, 7.0, 7.3) * (1 - span(t, 7.8, 8.1)) * 0.8),
+        tilt: -1.42 + give * 0.08 + slump * 0.06, headOff: [-168 + Math.sin(t * 1.7) * 4 + give * 40 + slump * 30, 26], sweat: 0.2 + (t % 3) * 0.12, feet: [[-60, 0, -0.1], [72, 18, 0.12]],
+        hands: [{ at: [-30, -700], shape: 'fist', bend: 1 }, { at: [fx, fy], shape: 'open', spread: 0.55 + strain * 0.5, len: 1.52, bend: 1, front: true }] });
+    });
+    const gx = 1.0, gy = 0.64; // completely still: it is frozen
+    gl.draw(gx, gy, 1.02, (g) => A.glass(g, 0), { shadowAt: [gx - 0.1, 0.023, 1.02] });
+  }
+
+  // -- kitchen
+  const heroK = new Sprite(home, [-420, -1470, 700, 40], 1.5, { shadow: [0.9, 0.42] }), heroK2 = new Sprite(home, [-420, -1470, 700, -540], 2.6);
+  const bowlS = new Sprite(home, [-260, -1000, 480, 170], 1.6, { shadow: [0.72, 0.4] }), bowlS2 = new Sprite(home, [-260, -1000, 480, 170], 3, { shadow: [0.72, 0.4] });
+  const bits = [...Array(24)].map((_, i) => { const a = i * 2.4, r = Math.sqrt(i / 24); return [Math.cos(a) * r * 112, 6 + Math.sin(a) * r * 19, 13]; });
+  function kitchen(t, hs, bs) {
+    const live = Math.min(t, STOP), hold = t > STOP, react = span(t, STOP + 0.16, STOP + 0.4), pour = span(live, 14.05, 14.45), hx = -3.18, hz = -0.12;
+    const jump = Math.sin(clamp((t - STOP - 0.14) / 0.34) * Math.PI) * 30;
+    const at = [lerp(300, 338, pour), lerp(-840, -960, pour) + (hold ? 0 : Math.sin(t * 6) * 3)];
+    hs.draw(hx, 0, hz, (g) => A.actor(g, {
+      face: A.blendFace('happy', 'shock', react), look: [lerp(0.62, 0.78, react), lerp(0.62, 0.3, react)], yaw: 0.45, blink: blinkAt(t, 14.35, 15.9), bob: hold ? -jump : Math.sin(t * 2.6) * 4,
+      headOff: [lerp(12, -26, react), lerp(8, -10, react) - jump * 0.3], tilt: hold ? -0.07 * react : 0.05 + Math.sin(t * 2.6) * 0.014,
+      hands: [{ at: lerp2([-214, -604], [-262, -780], react), shape: react > 0.5 ? 'open' : 'fist', bend: react > 0.5 ? -1 : 1, rot: react > 0.5 ? -0.5 : undefined },
+        { at, bend: 1, front: true, rot: 0.5, held: (q) => { q.translate(58, -16); q.rotate(lerp(-0.75, 0, pour)); A.carton(q); } }] }), { floor: 0.03 });
+    const bx = -2.33, by = 0.965 + 142 * U, bz = 0.34;
+    const spout = bs.artAt(hs.world([at[0] + 58 + 146, at[1] + 46]), bx, by, bz);
+    const fall = clamp((live - 14.5) / 0.32), fill = clamp((live - 14.8) / 1.6);
+    bs.draw(bx, by, bz, (g) => {
+      A.bowl(g, fill * 0.98, bits.map(([x, y, r], i) => [x, y + (hold ? Math.sin(i + STOP * 6) : Math.sin(i + t * 6)) * 1.8 * fill, r]));
+      g.save(); g.beginPath(); g.rect(-300, -1100, 900, 1112); g.clip(); A.milkStream(g, spout, [16, 26], fall ** 1.6, live * 30); g.restore();
+      if (fall >= 1) for (let i = 0; i < 9; i++) { // splash crown, caught in the air
+        const ph = (live * 2.3 + i * 0.37) % 1, d = (i % 2 ? 1 : -1) * (36 + i * 9);
+        g.beginPath(); g.ellipse(16 + d * (0.4 + ph), -Math.sin(ph * Math.PI) * (70 + (i * 31) % 50), 8 + (i % 3) * 3, 10 + (i % 3) * 3, 0, 0, 7);
+        g.lineWidth = 11; g.strokeStyle = A.INK; g.stroke(); g.fillStyle = '#fff'; g.fill();
+      }
+    }, { shadowAt: [bx, 0.972, bz] });
+  }
+
+  // -- mum
+  const mumS = new Sprite(home, [-420, -1580, 420, 40], 1.6, { shadow: [0.95, 0.42] }), sprayS = new Sprite(home, [-60, -330, 640, 380], 1.6), heroM = new Sprite(home, [-520, -1450, 420, 40], 1.6, { shadow: [0.9, 0.42] });
+  function sneeze(t) {
+    const mx = 2.55, mz = -0.7; // she never moves
+    mumS.draw(mx, 0.04, mz, (g) => A.actor(g, { top: 'mum', hair: true, face: 'sneeze', look: [0.95, 0.35], yaw: 0.75, tilt: 0.2, lean: 0.12, headOff: [56, 26], feet: [[-92, 0], [84, 0]],
+      hands: [{ at: [-330, -760], shape: 'open', bend: -1, rot: -1.0 }, { at: [330, -860], shape: 'open', front: true, bend: 1, rot: 0.9, spread: 1.2 }] }), { floor: 0.045 });
+    const m = mumS.world([250, -1130]); sprayS.draw(m.x, m.y, m.z + 0.06, (g) => A.sneezeSpray(g, 1));
+    const walk = span(t, 17.9, 18.65), x = lerp(5.9, 4.62, walk), st = (1 - walk) * walk * 4, ph = t * 13; // walks in, then waves in her face
+    const w = span(t, 18.65, 18.95), wave = Math.sin((t - 18.65) * 15) * w;
+    heroM.draw(x, 0.04, -0.55, (g) => A.actor(g, { face: A.blendFace('curious', 'worried', span(t, 19.6, 19.9)), look: [lerp(-0.95, -0.8, w), 0], yaw: -0.6, bob: -Math.abs(Math.sin(ph)) * 16 * st, lean: -0.05 * w, tilt: -0.06 * w, blink: blinkAt(t, 18.6, 19.75),
+      feet: [[-68 + Math.sin(ph) * 90 * st, -Math.max(0, Math.cos(ph)) * 46 * st], [68 - Math.sin(ph) * 90 * st, -Math.max(0, -Math.cos(ph)) * 46 * st]],
+      hands: [{ at: lerp2([-220 + Math.sin(ph) * 40 * st, -612], [-352 + wave * 26, -1010], w), shape: w > 0.3 ? 'open' : 'fist', bend: w > 0.3 ? -1 : 1, front: true, rot: w > 0.3 ? -0.28 + wave * 0.36 : undefined }, null] }), { floor: 0.03 });
+  }
+
+  // -- dog
+  const dogS = new Sprite(home, [-420, -400, 480, 330], 1.9, { scale: 1.3, shadow: [1.5, 0.55] }), heroD = new Sprite(home, [-420, -1450, 560, 40], 1.6, { shadow: [0.9, 0.42] });
+  function floating(t) {
+    const poke = span(t, 21.45, 21.75) * (1 - span(t, 22.0, 22.3)), nudge = back((t - 21.72) / 0.3); // moves only while touched
+    const dx = 3.62 + nudge * 0.13, dy = 1.02 + nudge * 0.02;
+    heroD.draw(2.02, 0.04, -0.75, (g) => A.actor(g, { face: A.blendFace(t < 21.3 ? 'worried' : 'curious', 'shock', span(t, 22.0, 22.2)), look: [0.95, 0.3], yaw: 0.6, bob: Math.sin(t * 2.4) * 4, lean: 0.03 + poke * 0.09, headOff: [poke * 16, 0], tilt: 0.05 * Math.sin((t - 20.4) * 2), blink: blinkAt(t, 20.9, 22.75),
+      hands: [null, { at: lerp2([250, -760], [470, -800], span(t, 20.9, 21.3) * 0.55 + poke * 0.45), shape: 'point', bend: 1, front: true, len: 1.02 }] }), { floor: 0.045 });
+    dogS.draw(dx, dy, -0.35, (g) => { g.rotate(-0.12 + nudge * 0.09); A.dog(g); }, { shadowAt: [dx, 0.05, -0.35] });
+  }
+
+  // -- bird over the street
+  const birdS = new Sprite(street, [-350, -360, 340, 190], 2.4, { scale: 1.45 }), heroB = new Sprite(street, [-420, -1450, 420, 40], 1.6, { shadow: [0.95, 0.45] });
+  const plume = [[-1.15, -0.05, 0.4, 0.8], [-1.0, -0.42, -0.5, 0.6], [-1.42, -0.3, 1.1, 0.5]].map(() => new Sprite(street, [-90, -70, 90, 70], 2.4));
+  function sky(t) {
+    const up = span(t, 23.5, 24.0), pt = span(t, 24.7, 25.1);
+    heroB.draw(-0.75, 0, 2.0, (g) => A.actor(g, { face: A.blendFace('curious', 'shock', span(t, 24.3, 24.6)), look: [0.6, lerp(0, -1, up)], yaw: 0.35, tilt: 0.1 * up, headOff: [0, -8 * up], bob: Math.sin(t * 2.4) * 4, blink: blinkAt(t, 23.75, 25.6),
+      hands: [null, { at: lerp2([218, -604], [396, -1150], pt), shape: pt > 0.4 ? 'point' : 'fist', bend: pt > 0.4 ? 1 : -1, front: true }] }), { floor: 0.012 });
+    birdS.draw(0.75, 3.0, 2.1, (g) => { g.rotate(-0.08); A.bird(g); });
+    [[-0.72, -0.12, 0.4, 0.9], [-0.55, -0.5, -0.5, 0.7], [-0.95, -0.42, 1.1, 0.6]].forEach(([x, y, r, k], i) => plume[i].draw(0.75 + x, 3.0 + y, 2.1, (g) => { g.rotate(r); A.feather(g, k); }));
+  }
+
+  shots = [
+    { end: 2.55, set: store, run: (k, t) => { look([0.55, 1.15, 5.0], [0.35, 1.0, 4.35], ease(k), [-0.3, 0.62, 0], undefined, 40, t); lying(t, lyingWide, glassWide); } },
+    { end: 6.55, set: store, run: (k, t) => { look([0.75, 0.72, 2.95], [0.72, 0.62, 2.5], ease(k), [0.42, 0.5, 1], [0.5, 0.48, 1], 40, t); lying(t, lyingClose, glassClose); } },
+    { end: 13.12, set: store, run: (k, t) => { look([0.6, 0.85, 3.6], [-0.1, 2.35, 6.4], span(t, 6.7, 11.0), [0.1, 0.55, 0.8], [-0.1, 1.0, -1.2], 42, t); lying(t, lyingWide, glassWide); } },
+    { end: 13.9, set: null },
+    { end: STOP + 0.12, set: home, run: (k, t) => { look([-2.0, 1.95, 4.75], [-2.35, 1.8, 4.2], ease(k), [-2.75, 1.38, 0], undefined, 40, t); kitchen(t, heroK, bowlS); } },
+    { end: 17.85, set: home, run: (k, t) => { look([-2.45, 1.62, 2.55], [-2.5, 1.6, 2.35], ease(k), [-2.72, 1.5, 0], undefined, 40, t); kitchen(t, heroK2, bowlS2); } },
+    { end: 20.36, set: home, run: (k, t) => { look([4.0, 1.55, 3.7], [3.75, 1.5, 3.2], ease(k), [3.62, 1.22, -0.7], undefined, 42, t); sneeze(t); } },
+    { end: 23.45, set: home, run: (k, t) => { look([2.7, 0.8, 3.7], [3.25, 0.95, 3.45], ease(k), [3.05, 1.08, -0.6], undefined, 42, t); floating(t); } },
+    { end: 27.6, set: street, run: (k, t) => { look([-0.6, 1.35, 8.2], [0.55, 1.9, 6.1], span(t, 23.45, 26.3), [-0.1, 1.75, 0], [0.35, 2.65, 1], 42, t); sky(t); } },
+  ];
+}
+
+// --- overlay: grade, dust, freeze ring, scoreboard-style HUD, DAY 1 card ----------------
+const font = (s) => `bold ${s}px "DejaVu Sans"`;
+function panel(x, y, w, h) { fx.fillStyle = 'rgba(8,24,46,.92)'; fx.fillRect(x, y, w, h); fx.fillStyle = '#0f6e8e'; fx.fillRect(x, y + h - 6, w, 6); }
+function overlay(t, set) {
+  fx.clearRect(0, 0, W, H);
+  if (!set) return card(t);
+  let g = fx.createRadialGradient(W / 2, H * 0.48, H * 0.45, W / 2, H / 2, W * 0.62);
+  g.addColorStop(0, 'rgba(3,8,26,0)'); g.addColorStop(1, 'rgba(3,8,26,.6)'); fx.fillStyle = g; fx.fillRect(0, 0, W, H);
+  const still = t > STOP ? STOP : t; // dust hangs once time stops
+  for (let i = 0; i < 26; i++) {
+    const h = (n) => { const v = Math.sin(i * 91.7 + n * 47.3) * 9973; return v - Math.floor(v); };
+    fx.globalAlpha = 0.12 + h(3) * 0.4; fx.fillStyle = '#eaf6ff'; fx.beginPath(); fx.arc((h(1) * W + still * (6 + h(4) * 16)) % W, (h(2) * H + Math.sin(still * 0.6 + i) * 18) % H, 1.3 + h(5) * 2, 0, 7); fx.fill();
+  }
+  fx.globalAlpha = 1;
+  const r = t - STOP; // cyan ring rolling out from the milk, as when he freezes the game
+  if (r >= 0 && r < 0.75) {
+    fx.fillStyle = `rgba(120,235,255,${0.5 * (1 - r / 0.75) ** 2})`; fx.fillRect(0, 0, W, H);
+    for (const [d, w, a] of [[0, 14, 0.95], [0.05, 5, 0.6], [0.11, 3, 0.4]]) { const k = Math.max(0, r - d); fx.globalAlpha = a * (1 - r / 0.75); fx.lineWidth = w; fx.strokeStyle = '#8ff4ff'; fx.shadowColor = '#35d8ff'; fx.shadowBlur = 30; fx.beginPath(); fx.arc(W * 0.6, H * 0.6, k * 2100, 0, 7); fx.stroke(); }
+    fx.globalAlpha = 1; fx.shadowBlur = 0;
+  }
+  const d41 = t < 13.2, hp = d41 ? 5 : 100;
+  panel(56, 48, 232, 116); fx.textAlign = 'center'; fx.fillStyle = '#7fe0ec'; fx.font = font(26); fx.fillText('DAY', 172, 82); fx.fillStyle = '#ffd84a'; fx.font = font(56); fx.fillText(d41 ? '41' : '1', 172, 142);
+  panel(W - 416, 48, 360, 116); fx.fillStyle = '#7fe0ec'; fx.font = font(26); fx.fillText('HEALTH', W - 236, 82);
+  fx.fillStyle = '#122c48'; fx.fillRect(W - 388, 102, 304, 34); fx.fillStyle = d41 ? (Math.sin(t * 7) > -0.2 ? '#ff4257' : '#8e2036') : '#3fd98a'; fx.fillRect(W - 388, 102, 304 * hp / 100, 34);
+}
+function card(t) { // glowing clock spinning back to eight, as in the clock-machine room
+  const k = clamp((t - 13.12) / 0.78); fx.fillStyle = '#061426'; fx.fillRect(0, 0, W, H);
+  let g = fx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 760); g.addColorStop(0, '#0e4664'); g.addColorStop(1, 'rgba(6,20,38,0)'); fx.fillStyle = g; fx.fillRect(0, 0, W, H);
+  fx.save(); fx.translate(W / 2, H / 2); const z = lerp(1.08, 1, ease(k * 2)); fx.scale(z, z);
+  fx.shadowColor = '#2fd6f5'; fx.shadowBlur = 40; fx.strokeStyle = '#58e2f7'; fx.lineWidth = 12; fx.beginPath(); fx.arc(0, 0, 390, 0, 7); fx.stroke(); fx.lineWidth = 3; fx.beginPath(); fx.arc(0, 0, 440, 0.4, 5.2); fx.stroke();
+  fx.lineWidth = 9; fx.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; fx.strokeStyle = i % 3 ? '#58e2f7' : '#ffe39a'; fx.beginPath(); fx.moveTo(Math.sin(a) * 338, -Math.cos(a) * 338); fx.lineTo(Math.sin(a) * 364, -Math.cos(a) * 364); fx.stroke(); }
+  const spin = (1 - ease(k * 1.5)) * -6; fx.globalAlpha = 0.45; fx.strokeStyle = '#eafcff';
+  for (const [a, l, w] of [[spin * Math.PI * 2, 300, 14], [spin * 0.52 + Math.PI * 4 / 3, 205, 20]]) { fx.lineWidth = w; fx.beginPath(); fx.moveTo(0, 0); fx.lineTo(Math.sin(a) * l, -Math.cos(a) * l); fx.stroke(); }
+  fx.globalAlpha = 1; fx.shadowBlur = 0; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.font = font(190); fx.lineJoin = 'round'; fx.lineWidth = 40; fx.strokeStyle = '#061426'; fx.strokeText('DAY 1', 0, 10); fx.fillStyle = '#ffd84a'; fx.fillText('DAY 1', 0, 10); fx.restore(); fx.textBaseline = 'alphabetic';
+}
 
 window.renderAt = (t) => {
-  let i = SHOTS.findIndex((s) => t < s.end);
-  if (i < 0) i = SHOTS.length - 1;
-  const shot = SHOTS[i], start = i ? SHOTS[i - 1].end : 0;
-  const k = clamp((t - start) / (shot.end - start));
-  if (shot.scene) {
-    shot.frame(k, t);
-    for (const h of heads) {
-      const { face, mood } = h.userData;
-      const blink = mood === 'calm' && (t + 0.6) % 2.9 < 0.1;
-      face.material.map = faceTexture(blink ? 'blink' : mood);
-    }
-    renderer.render(shot.scene, camera);
+  let i = shots.findIndex((s) => t < s.end); if (i < 0) i = shots.length - 1;
+  const shot = shots[i], start = i ? shots[i - 1].end : 0;
+  if (shot.set) {
+    shot.set.children.forEach((c) => { if (c.renderOrder > 4) c.visible = false; });
+    shot.run(clamp((t - start) / (shot.end - start)), t);
+    renderer.render(shot.set, camera);
   }
-  renderer.domElement.style.opacity = shot.scene ? 1 : 0;
-  const frozen = shot.scene === kitchen ? t >= 16.72 : i > 4;
-  renderer.domElement.style.filter = frozen ? 'saturate(0.82) brightness(1.02)' : 'none';
-  el('card').style.display = shot.scene ? 'none' : 'flex';
-  el('card').firstElementChild.style.transform = `scale(${lerp(1.3, 1, ease((t - 13.15) / 0.18))})`;
-  const day41 = i < 3;
-  el('hud').style.display = shot.scene ? 'block' : 'none';
-  el('day').textContent = day41 ? 'DAY 41' : 'DAY 1';
-  const hp = day41 ? 5 : 100;
-  el('fill').style.width = hp + '%';
-  el('fill').style.background = day41 ? '#ff3b4e' : '#4be37a';
-  el('pct').textContent = hp + '%';
-  el('hp').style.opacity = day41 ? 0.65 + 0.35 * Math.abs(Math.cos(t * 4)) : 1;
-  // white flash at the instant time stops
-  el('flash').style.opacity = t >= 16.72 && t < 17.1 ? 0.75 * (1 - (t - 16.72) / 0.38) : 0;
-  const c = CAPTIONS.find(([a, b]) => t >= a && t < b);
-  el('cap').innerHTML = c ? c[2] : '';
-  el('cap').style.transform = c ? `scale(${lerp(0.86, 1, ease((t - c[0]) / 0.14))})` : 'none';
+  renderer.domElement.style.visibility = shot.set ? 'visible' : 'hidden';
+  overlay(t, shot.set);
 };
-window.ready = true;
+init().then(() => { window.ready = true; });
