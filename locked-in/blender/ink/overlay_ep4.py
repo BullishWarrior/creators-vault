@@ -80,7 +80,7 @@ CH.append((SH['tease3'][0] + .35, SH['tease3'][0] + .8, 'CHOP!', 'POP'))
 @lru_cache(128)
 def cap(t, who, big):
     s = 122 if big else 92
-    while font(s).getlength(t) > 900: s -= 2
+    while font(s).getlength(t) > 730: s -= 2      # stay clear of TikTok's buttons on the right
     w = int(font(s).getlength(t)) + 60; A = Image.new('RGBA', (w, s + 70), (0,) * 4); d = ImageDraw.Draw(A); x = 30
     for q in t.split(): c = GOLD if q in KEY or big else (255, 255, 255); d.text((x, A.height / 2), q, font=font(s), fill=c, stroke_width=13, stroke_fill=INK, anchor='lm'); x += font(s).getlength(q + ' ')
     return A
@@ -103,6 +103,7 @@ def frame(t):
         A = arrow(name, col); s = max(.95, min(1.55, 8.6 / max(p[2], 1))) * sc * back((dt - .12) / .35); bob = 24 * (1 - pulse(t)); h = A.height * s; y = p[1] - 14 - bob - h / 2; y = max(y, ymin + h / 2); paste(im, A, min(max(p[0], A.width * s / 2 + 8), W - A.width * s / 2 - 8), y, s)
     qk = k[:2] if k[:2] in Q else {'a1': 'q1', 'a2': 'q2', 'a3': 'q3'}.get(k[:2]) if k in ('a1', 'a2', 'a3') else None; isq = k[0] == 'q'; ymin = 130 if not qk else 690 if isq else 350
     if k in ('next2', 'plug'): ymin = 325
+    if k in ('tease', 'tease2', 'tease3'): ymin = 445
     if 1:
         for j, (n, p) in enumerate(m0['heads'].items()):
             if p[2] > .3 and -60 < p[0] < W + 60 and (k not in ('strap',) or p[1] > 200): arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), 1.0, j)
@@ -124,6 +125,8 @@ def frame(t):
         tx = 'TOOL: ON MY PAGE'; w = font(66).getlength(tx) + 80; A = Image.new('RGBA', (int(w), 124), (0,) * 4); q = ImageDraw.Draw(A); q.rounded_rectangle((0, 0, w - 1, 123), 28, fill=INK); q.rounded_rectangle((9, 9, w - 10, 114), 20, fill=GOLD); text(q, (w / 2, 62), tx, 66, INK); paste(im, A, W / 2, 190, back((dt - 2.95) / .3) * (1 + .03 * pulse(t)), -2)
     for c0, c1, tx, who in CH:
         if c0 <= t < c1 + .10 and not any(c0 < o[0] <= t for o in CH): big = tx in BIGC; u = (t - c0) / .13; paste(im, cap(tx, who, big), W / 2 + (8 * math.sin(t * 90) if big else 0), 1640 if k in ('tie', 'turn', 'fact', 'joints', 'after') else 1550 if isq or k == 'scores' else 1405, .72 + .28 * back(u), 2 * math.sin(t * 40) if big else 0)
+    if t < SH['tease3'][0] + .3:                      # hook: says what is going on before anybody can swipe
+        for j, tx in enumerate(('THE HOST GOT LOCKED', 'IN HIS OWN GUILLOTINE')): w = font(62).getlength(tx) + 60; y = 236 + j * 100; d.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + 92), 20, fill=CREAM if j == 0 else GOLD, outline=INK, width=8); text(d, (W / 2, y + 46), tx, 62, INK)
     if os.environ.get('HOOK') and t < float(sys.argv[5]) + 5.5: text(d, (W / 2, 78), os.environ['HOOK'], 58, GOLD, 12)
     fl = max((1 - (t - c) / .10 for c in (SH['tease3'][0] + .35, SH['pops'][0] + POPT[-1]) if 0 <= t - c < .10), default=0)
     if fl > 0: im = Image.blend(im, Image.new('RGB', im.size, (255, 244, 214)), .55 * fl)
