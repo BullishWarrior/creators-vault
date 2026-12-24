@@ -127,14 +127,7 @@ def chase(t):
         for i in range(3): p[f'Finger{i}{s}A']=(-.25,-g*.1,(i-1)*0); p[f'Finger{i}{s}B']=(-.55,0,0)
     return add(p,Jaw=(.34+.14*S(2*t),0,0),Head=(-.12,.12*S(2*t),0))
 def dance(t):
-    p=base(); q=2*t; sw=S(q); hit=abs(S(q)); second=t>=.5
-    add(p,Hips=(0,.17*sw,.22*sw),Spine=(-.05,-.16*sw,0),Chest=(-.08,-.18*sw,-.2*sw),Neck=(0,.12*sw,0),Head=(.22*S(2*q),.3*sw,0),Jaw=(.12+.16*hit,0,0),Hat=(0,-.12*sw,0))
-    for s,g in(('L',1),('R',-1)):
-        up=max(0,g*sw); dn=max(0,-g*sw)
-        add(p,**{'Thigh'+s:(-.95*up-.12*hit,-g*(.16+.2*up),0),'Shin'+s:(1.45*up+.2*hit,0,0),'Foot'+s:(-.45*up,0,0),'Tail'+s:(.1,.4*sw,0)})
-        if (s=='L')^second: add(p,**{'UpperArm'+s:(-.35,-g*(2.35+.25*sw),0),'Forearm'+s:(-.1,-g*(.5+.45*S(q+.12)),0)})
-        else: add(p,**{'UpperArm'+s:(.35,-g*.75,0),'Forearm'+s:(-.55,g*1.55,0)})
-    return p
+    import swat; return swat.swat(t,BB)
 def catch(t):
     k=min(1,t/.3); k=k*k*(3-2*k); sh=math.sin(t*90)*.05*(t>.3); p=base(); add(p,Spine=(.3*k,0,0),Chest=(.3*k,0,0),Neck=(.15*k,0,0),Head=(-.55*k,sh*1.5,sh),Jaw=(.62*k,0,0))
     for s,g in(('L',1),('R',-1)):
@@ -143,11 +136,12 @@ def catch(t):
     return p
 def bow(t):
     k=S(min(t,1)/2); k=max(0,k)**.6; p=base(); return add(p,Spine=(.55*k,0,0),Chest=(.35*k,0,0),Neck=(.1*k,0,0),Head=(.15*k,0,0),UpperArmL=(-.55*k,.45*k,0),ForearmL=(-1.2*k,1.0*k,0),UpperArmR=(.5*k,.9*k,0),ThighL=(-.35*k,0,0),ThighR=(.2*k,0,0),ShinR=(.15*k,0,0),FootR=(-.3*k,0,0),Jaw=(.1,0,0))
-ANIM=dict(Idle=(idle,72,1),Walk=(walk,36,1),Chase=(chase,18,1),Dance=(dance,64,1),Catch=(catch,30,0),Bow=(bow,60,0))
+ANIM=dict(Idle=(idle,72,1),Walk=(walk,36,1),Chase=(chase,18,1),Dance=(dance,24,1),Catch=(catch,30,0),Bow=(bow,60,0))
 def pose(arm,p):
     for pb in arm.pose.bones:
-        R=Euler(p.get(pb.name,(0,0,0))).to_matrix(); r=pb.bone.matrix_local.to_3x3(); pb.rotation_mode='QUATERNION'; pb.rotation_quaternion=(r.inverted()@R@r).to_quaternion(); pb.location=(0,0,0)
+        v=p.get(pb.name,(0,0,0)); R=v.to_matrix() if hasattr(v,'to_matrix') else Euler(v).to_matrix(); r=pb.bone.matrix_local.to_3x3(); pb.rotation_mode='QUATERNION'; pb.rotation_quaternion=(r.inverted()@R@r).to_quaternion(); pb.location=(0,0,0)
     bpy.context.view_layer.update(); lo=9
+    if '_hips' in p: h=arm.pose.bones['Hips']; h.location=h.bone.matrix_local.to_3x3().inverted()@p['_hips']; bpy.context.view_layer.update(); return
     for s in 'LR':
         f=arm.pose.bones['Foot'+s]; M=f.matrix@f.bone.matrix_local.inverted(); g=1 if s=='L' else -1
         lo=min(lo,*(( M@Vector((g*.48,y,0))).z for y in(.3,-.98)))
@@ -163,7 +157,7 @@ def make(M,C):
     arm.animation_data_create()
     for n,(f,N1,loop) in ANIM.items():
         act=bpy.data.actions.new(n); act.use_fake_user=True; arm.animation_data.action=act; prev={}
-        for fr in range(0,N1+1,2 if N1>20 else 1):
+        for fr in range(0,N1+1,2 if N1>24 else 1):
             pose(arm,f(fr/N1 if not loop or fr<N1 else 0))
             for pb in arm.pose.bones:
                 q=pb.rotation_quaternion
