@@ -11,7 +11,7 @@ const CLIPS = [
 ];
 let at = 0;
 export const TRACK = CLIPS.map(([file, from, to, gap]) => { const start = at + gap; at = start + to - from; return { file, from, to, start, end: at }; });
-export const DURATION = at + 6;
+export const DURATION = at + 13; // long enough for YouTube's end screen
 // second `s` of a voice file -> second of the video
 export const T = (file, s) => { const c = TRACK.filter((q) => q.file === file); const q = c.find((q) => s >= q.from - 0.02 && s <= q.to + 0.02) || c.reduce((a, b) => (Math.min(Math.abs(b.from - s), Math.abs(b.to - s)) < Math.min(Math.abs(a.from - s), Math.abs(a.to - s)) ? b : a)); return q.start + s - q.from; };
 // the moments people forget
