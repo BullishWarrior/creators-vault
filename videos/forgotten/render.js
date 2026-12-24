@@ -26,7 +26,11 @@ async function open() {
 }
 const shoot = async (page, t, file) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file + '.tmp', type: 'jpeg', quality: 95 }); fs.renameSync(file + '.tmp', file); };
 async function each(list, name) { // list of seconds, shared between browsers
-  let i = 0; await Promise.all([...Array(Math.min(WORKERS, list.length))].map(async () => { const { browser, page } = await open(); while (i < list.length) { const j = i++; await shoot(page, list[j][0], name(list[j][1])); } await browser.close(); }));
+  let i = 0; await Promise.all([...Array(Math.min(WORKERS, list.length))].map(async () => {
+    let b = await open(), n = 0, fails = 0; const fresh = async () => { await b.browser.close().catch(() => {}); b = await open(); n = 0; };
+    while (i < list.length) { const j = i++; for (;;) { try { if (n++ > 500) await fresh(); await shoot(b.page, list[j][0], name(list[j][1])); break; } catch (e) { if (++fails > 5) throw e; console.error('browser lost, starting another:', e.message.split('\n')[0]); await fresh(); } } } // memory creeps up, so browsers are replaced now and then
+    await b.browser.close();
+  }));
 }
 
 (async () => {
