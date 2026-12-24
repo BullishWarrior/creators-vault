@@ -6,7 +6,7 @@ An original Roblox horror map, monster and prop kit made in Blender. 1 Blender u
 | --- | --- |
 | Map | 35 rooms and halls, about 224 x 212 studs, laid out as a figure-eight loop |
 | Bellhop | 9.3 studs tall, about 12,400 triangles, skinned skeleton, opening bell jaw |
-| Animations | Idle, Walk, Chase, Dance (the fly swat, a 0.8 second loop), Catch, Bow (30 fps) |
+| Animations | Idle, Walk, Chase, Dance (the fly swat, a 0.8 second loop), GetLow (6.4 second loop), Freestyle (16 second loop: swat, sky reach, spin, OK sign, fist pumps, kicks, get low), Catch, Bow (30 fps) |
 | Props | 60 models, reused 557 times |
 
 ## Status
