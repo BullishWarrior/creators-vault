@@ -35,7 +35,8 @@ async function each(list, name) { // list of seconds, shared between browsers
   if (args[0] === 'shots') {
     const { browser, page } = await open(); const all = await page.evaluate(() => window.shots.map((s) => [s.start, s.end])); await browser.close();
     const [a = 0, b = all.length] = args.slice(1).map(Number), u = +(process.env.AT || 0.6), dir = path.join(out, 'shots'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir);
-    await each(all.slice(a, b).map(([s, e], i) => [s + (e - s) * u, i]), (i) => path.join(dir, `s${String(i).padStart(3, '0')}.jpg`));
+    const only = process.env.ONLY?.split(',').map(Number); // ONLY=80,95 draws just those shots
+    await each(only ? only.map((q, i) => [all[q][0] + (all[q][1] - all[q][0]) * u, i]) : all.slice(a, b).map(([s, e], i) => [s + (e - s) * u, i]), (i) => path.join(dir, `s${String(i).padStart(3, '0')}.jpg`));
     all.slice(a, b).forEach(([s, e], i) => console.log(a + i, s.toFixed(2), (e - s).toFixed(2)));
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 's%03d.jpg'), '-vf', 'scale=800:-1,tile=2x4:padding=4', path.join(dir, 'sheet%d.jpg')]);
   } else if (args.length) {

@@ -1,7 +1,7 @@
 """Mouth shapes for every speaking character, 30 a second, from the loudness and the letters of each word."""
 import json, os, subprocess, numpy as np, re
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audio'); words = json.load(open(D + '/words.json')); out = {}
-for f in ('mum', 'owner', 'doc', 'friend', 'you', 'red'):
+for f in ('mum', 'owner', 'doc', 'friend', 'you', 'red', 'cop', 'crew', 'pilot', 'owner2', 'friend2', 'you2'):
     a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{D}/{f}.mp3', '-f', 'f32le', '-ac', '1', '-ar', '24000', '-'], capture_output=True, check=True).stdout, np.float32)
     n = len(a) // 800; e = np.sqrt((a[:n * 800].reshape(n, 800) ** 2).mean(1)); e = np.clip(e / np.percentile(e[e > .005], 88), 0, 1.15) ** .75; e[e < .12] = 0; wide = np.full(n, .55)
     for w, s, t in words[f]:
