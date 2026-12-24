@@ -96,7 +96,7 @@ export function hand(g, x, y, rot, shape, flip = 1, spread = 1) {
   g.restore();
 }
 
-function mouth(g, kind, x, y, talk = 0) {
+export function mouth(g, kind, x, y, talk = 0) {
   g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = CREAM; g.lineWidth = 11;
   const curve = (w, d) => { g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(0, d, w, 0); g.stroke(); };
   if (kind === 'smile') curve(58, 48);
