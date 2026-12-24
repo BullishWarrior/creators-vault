@@ -203,7 +203,7 @@ const yell = (end, set, x, z, fn, txt, col) => shot(end, 'town', (k, t) => { loo
 const shake2 = (t) => hd(380, -1230 + S(t * 24) * 50, 60, 'fist', { front: true });
 yell(294.99, '', 4.6, -4, (k, t) => owner(4.6, -4, st(t, 4, { face: 'strain', ...sp('owner', t), hands: [REST, shake2(t)] }), { dir: -0.1 }), 'THIEF!', red);
 yell(296.33, '', 7, -4, (k, t) => friend(7, -4, st(t, 3, { face: 'grin', ...sp('friend', t), hands: [REST, hd(370, -1130, 60, 'point', { front: true, rot: 0 })] }), { dir: 0 }), 'NIGHT LIGHT!', gold);
-yell(298.95, '', 1.2, -4, (k, t) => doc(1.2, -4, st(t, 6, { face: 'strain', ...sp('doc', t), hands: [REST, holdR((g) => { g.translate(40, -20); P.paper('BILL\n9,000,000', 300, 60, '#ffffff')(g); }, 400, -1130, 120)] }), { dir: 0.1 }), 'YOU OWE ME!', cyan);
+yell(298.95, '', 1.2, -4, (k, t) => doc(1.2, -4, st(t, 6, { face: 'strain', ...sp('doc', t), hands: [REST, holdR((g) => { g.translate(50, -105); P.paper('BILL\n9,000,000', 300, 60, '#ffffff')(g); }, 400, -1130, 120)] }), { dir: 0.1 }), 'YOU OWE ME!', cyan);
 shot(CHASE - 0.55, 'town', (k, t) => { look([3.6, 1.7, 2.3], [3.6, 1.7, 2.0], k, [3.6, 1.5, 0.2], undefined, 40, t); hero(3.6, 0.2, st(t, 1, { face: 'calm', blink: blinkAtMid(k) }), { dir: 0 }); }, { dof: 2.4, over: (k, t) => { stamp(t, T('n7', 15.9), 1.6, 'STEP ONE', 960, 930, 170, gold); } });
 function blinkAtMid(k) { return Math.max(0, 1 - Math.abs(k - 0.5) / 0.09); }
 const MOB = [['owner', -1.5, -0.5], ['friend', -1.9, 0.55], ['doc', -2.6, -0.1], ['date', -3.0, 1.1], ['post', -3.3, -1.1], ['m1', -3.9, 0.5, 'purple', 'blonde'], ['m2', -4.3, -0.5, 'teal', 'grey'], ['m3', -4.8, 1.2, 'green', 'bob'], ['m4', -5.2, 0.1, 'purple', undefined], ['cop', -5.6, -1.0, 'police', undefined]];
