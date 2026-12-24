@@ -211,5 +211,45 @@ def freestyle_c(b):
         return mix(A,B,s((b-23.6)/.8))
     if b<39.6: return low_c(b-24)
     return mix(low_c(b-24),sw(b-40),s((b-39.6)/.8))
-def low(t,BB): return solve(low_c(t*16),BB)
-def freestyle(t,BB): return solve(freestyle_c(t*40),BB)
+# ---------------------------------------------------------------- flow: (softness, delay) in beats for every body part.
+# The hips lead and everything further out arrives later, so nothing starts or stops on the same frame. Feet stay exact so they never slide.
+FLOW=dict(hips=(.10,0),Hips=(.14,0),Spine=(.15,.03),Chest=(.16,.07),Neck=(.17,.11),Head=(.18,.14),Jaw=(.12,.05),Hat=(.16,.26),yaw=(.12,0),turn=(0,0),foot=(0,0),knee=(.13,0),
+    hp=(.07,.05),hd=(.10,.10),hn=(.14,.09),pole=(.17,.03),curlA=(.12,.13),curlB=(.13,.18),Tail=(.18,.2),room=(.1,.05))
+def flow(f,b):
+    memo={}; out={}; W=[(k/2,math.exp(-k*k/8)) for k in range(-5,6)]; tot=sum(w for _,w in W); P2=2*math.pi
+    def g(x):
+        x=round(x,5)
+        if x not in memo: memo[x]=f(x)
+        return memo[x]
+    c0=g(b)
+    for ch,v in c0.items():
+        sg,lag=FLOW[ch if ch in FLOW else ch[:-1]]
+        if not sg: out[ch]=v; continue
+        turn=ch=='yaw'; acc=[0]*len(v)
+        for k,w in W:
+            q=g(b-lag+k*sg)[ch]
+            for j,x in enumerate(q): acc[j]+=w/tot*(x+P2*round((v[j]-x)/P2) if turn else x)
+        out[ch]=tuple(acc)
+    # never fully still: a small bounce on the beat keeps the holds alive
+    s=math.sin(P2*b); c=math.cos(P2*b); z=lambda ch,*d:out.__setitem__(ch,tuple(a+x for a,x in zip(out[ch],d)))
+    z('hips',.05*math.sin(P2*b/2),0,-.05*(1-c)/2); z('Chest',.022*s,0,.02*math.sin(P2*b/2)); z('Head',.03*math.sin(P2*(b-.15)),.025*math.sin(P2*(b/2-.1)),0)
+    for S_,g_ in SIDES: z('hp'+S_,g_*.05*math.sin(P2*(b/2-.1)),0,.06*math.sin(P2*(b-.12)))
+    return out
+_S={}
+def fluid(name,f,beats,b,BB):
+    """solve on a 60 fps grid, then soften the arm joints themselves so an elbow or wrist can never snap round in one frame"""
+    n=beats*24; k=round(b*24); assert abs(b*24-k)<1e-3,'60 fps grid only'
+    def g(i):
+        i%=n
+        if (name,i) not in _S: _S[name,i]=solve(flow(f,i/24),BB)
+        return _S[name,i]
+    p=dict(g(k)); W=[(j,math.exp(-j*j/(2*3.2**2))) for j in range(-8,9)]
+    for s in'LR':
+        for bn in('UpperArm','Forearm','Hand'):
+            c=p[bn+s]; a=Quaternion((0,0,0,0))
+            for j,w in W:
+                q=g(k+j)[bn+s]; a+=q*(w if q.dot(c)>=0 else -w)
+            p[bn+s]=a.normalized()
+    return p
+def low(t,BB): return fluid('low',low_c,16,t*16,BB)
+def freestyle(t,BB): return fluid('free',freestyle_c,40,t*40,BB)
