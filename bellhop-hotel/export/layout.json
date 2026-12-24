@@ -1,0 +1,5427 @@
+{
+"layout": [
+{
+"prop": "DoorFrame",
+"x": -72,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_101"
+},
+{
+"prop": "Door",
+"x": -72,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_101"
+},
+{
+"prop": "DoorFrame",
+"x": -65.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_101"
+},
+{
+"prop": "Door",
+"x": -65.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_101"
+},
+{
+"prop": "DoorFrame",
+"x": -72,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_105"
+},
+{
+"prop": "Door",
+"x": -72,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_105"
+},
+{
+"prop": "DoorFrame",
+"x": -65.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_105"
+},
+{
+"prop": "Door",
+"x": -65.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_105"
+},
+{
+"prop": "DoorFrame",
+"x": -72,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_109"
+},
+{
+"prop": "Door",
+"x": -72,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_109"
+},
+{
+"prop": "DoorFrame",
+"x": -65.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_109"
+},
+{
+"prop": "Door",
+"x": -65.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_109"
+},
+{
+"prop": "DoorFrame",
+"x": -6,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102"
+},
+{
+"prop": "Door",
+"x": -6,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102"
+},
+{
+"prop": "DoorFrame",
+"x": -13.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_102"
+},
+{
+"prop": "Door",
+"x": -13.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_102"
+},
+{
+"prop": "DoorFrame",
+"x": -6,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_106"
+},
+{
+"prop": "Door",
+"x": -6,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_106",
+"locked": 1
+},
+{
+"prop": "BoardedPlanks",
+"x": -7.05,
+"y": 61.0,
+"z": 0.9,
+"yaw": 1.5708,
+"room": "Room_106"
+},
+{
+"prop": "DoorFrame",
+"x": -13.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_106"
+},
+{
+"prop": "Door",
+"x": -13.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_106"
+},
+{
+"prop": "DoorFrame",
+"x": -6,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110"
+},
+{
+"prop": "Door",
+"x": -6,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110"
+},
+{
+"prop": "DoorFrame",
+"x": -13.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_110"
+},
+{
+"prop": "Door",
+"x": -13.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_110"
+},
+{
+"prop": "DoorFrame",
+"x": 6,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_103"
+},
+{
+"prop": "Door",
+"x": 6,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_103"
+},
+{
+"prop": "DoorFrame",
+"x": 13.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_103"
+},
+{
+"prop": "Door",
+"x": 13.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_103"
+},
+{
+"prop": "DoorFrame",
+"x": 6,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_107"
+},
+{
+"prop": "Door",
+"x": 6,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_107"
+},
+{
+"prop": "DoorFrame",
+"x": 13.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_107"
+},
+{
+"prop": "Door",
+"x": 13.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_107"
+},
+{
+"prop": "DoorFrame",
+"x": 6,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_111"
+},
+{
+"prop": "Door",
+"x": 6,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_111"
+},
+{
+"prop": "DoorFrame",
+"x": 13.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_111"
+},
+{
+"prop": "Door",
+"x": 13.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_111"
+},
+{
+"prop": "DoorFrame",
+"x": 72,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104"
+},
+{
+"prop": "Door",
+"x": 72,
+"y": 19.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104"
+},
+{
+"prop": "DoorFrame",
+"x": 65.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_104"
+},
+{
+"prop": "Door",
+"x": 65.0,
+"y": 28,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_104"
+},
+{
+"prop": "DoorFrame",
+"x": 72,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_108"
+},
+{
+"prop": "Door",
+"x": 72,
+"y": 61.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_108"
+},
+{
+"prop": "DoorFrame",
+"x": 65.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_108"
+},
+{
+"prop": "Door",
+"x": 65.0,
+"y": 52,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_108"
+},
+{
+"prop": "DoorFrame",
+"x": 72,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112"
+},
+{
+"prop": "Door",
+"x": 72,
+"y": 75.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112"
+},
+{
+"prop": "DoorFrame",
+"x": 65.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_112"
+},
+{
+"prop": "Door",
+"x": 65.0,
+"y": 84,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_112"
+},
+{
+"prop": "DoorFrame",
+"x": -40,
+"y": 63.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Connecting"
+},
+{
+"prop": "Door",
+"x": -40,
+"y": 63.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Connecting"
+},
+{
+"prop": "DoorFrame",
+"x": 40,
+"y": 63.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Connecting"
+},
+{
+"prop": "Door",
+"x": 40,
+"y": 63.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Connecting"
+},
+{
+"prop": "DoorFrame",
+"x": -47.0,
+"y": 0,
+"z": 0,
+"yaw": 0.0,
+"room": "Office"
+},
+{
+"prop": "Door",
+"x": -47.0,
+"y": 0,
+"z": 0,
+"yaw": 0.0,
+"room": "Office"
+},
+{
+"prop": "DoorFrame",
+"x": -30,
+"y": -9.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Office"
+},
+{
+"prop": "Door",
+"x": -30,
+"y": -9.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Office"
+},
+{
+"prop": "DoorFrame",
+"x": 47.0,
+"y": 0,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "Door",
+"x": 47.0,
+"y": 0,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "DoorFrame",
+"x": 30,
+"y": -9.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Storage"
+},
+{
+"prop": "Door",
+"x": 30,
+"y": -9.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Storage"
+},
+{
+"prop": "DoorFrame",
+"x": 34,
+"y": 123.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Kitchen"
+},
+{
+"prop": "Door",
+"x": 34,
+"y": 123.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Kitchen"
+},
+{
+"prop": "DoorFrame",
+"x": 57.0,
+"y": 108,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "Door",
+"x": 57.0,
+"y": 108,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "DoorFrame",
+"x": -34,
+"y": 123.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Laundry"
+},
+{
+"prop": "Door",
+"x": -34,
+"y": 123.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Laundry"
+},
+{
+"prop": "DoorFrame",
+"x": -57.0,
+"y": 108,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "Door",
+"x": -57.0,
+"y": 108,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "DoorFrame",
+"x": -84,
+"y": 53.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "BoilerRoom"
+},
+{
+"prop": "Door",
+"x": -84,
+"y": 53.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "BoilerRoom"
+},
+{
+"prop": "DoorFrame",
+"x": 84,
+"y": 53.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "SecretRoom"
+},
+{
+"prop": "Door",
+"x": 84,
+"y": 53.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "SecretRoom",
+"locked": 1
+},
+{
+"prop": "BoardedPlanks",
+"x": 82.95,
+"y": 53.0,
+"z": 1,
+"yaw": -1.5708,
+"room": "SecretRoom"
+},
+{
+"prop": "ElevatorFrame",
+"x": -11.0,
+"y": -49.2,
+"z": 0,
+"yaw": 3.1416,
+"room": "ElevatorA"
+},
+{
+"prop": "ElevatorDoors",
+"x": -11.0,
+"y": -50.3,
+"z": 0,
+"yaw": 3.1416,
+"room": "ElevatorA",
+"broken": 0
+},
+{
+"prop": "ElevatorFrame",
+"x": 11.0,
+"y": -49.2,
+"z": 0,
+"yaw": 3.1416,
+"room": "ElevatorB"
+},
+{
+"prop": "ElevatorDoors",
+"x": 11.0,
+"y": -50.3,
+"z": 0,
+"yaw": 3.1416,
+"room": "ElevatorB",
+"broken": 1
+},
+{
+"prop": "Bed",
+"x": -46.085,
+"y": 25.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_101",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -41.7,
+"y": 19.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_101",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -41.8,
+"y": 19.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_101",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": -41.7,
+"y": 30.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_101",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -41.8,
+"y": 30.8,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_101",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -55.0,
+"y": 14.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_101",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -52.5,
+"y": 38.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_101",
+"search": 1
+},
+{
+"prop": "Television",
+"x": -52.5,
+"y": 38.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_101"
+},
+{
+"prop": "Armchair",
+"x": -42.35,
+"y": 36.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_101"
+},
+{
+"prop": "PaintingBell",
+"x": -40.55,
+"y": 25.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_101"
+},
+{
+"prop": "PaintingEyes",
+"x": -46.0,
+"y": 39.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_101"
+},
+{
+"prop": "CeilingLight",
+"x": -54,
+"y": 25,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_101",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": -64.1,
+"y": 37.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_101"
+},
+{
+"prop": "SinkMirror",
+"x": -71.15,
+"y": 31.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_101"
+},
+{
+"prop": "Toilet",
+"x": -69.95,
+"y": 36.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_101"
+},
+{
+"prop": "CeilingLight",
+"x": -66,
+"y": 34,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_101",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": -46.085,
+"y": 55.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_105",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -41.7,
+"y": 49.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_105",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -41.8,
+"y": 49.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_105",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -55.0,
+"y": 65.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_105",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -52.5,
+"y": 41.8,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_105",
+"search": 1
+},
+{
+"prop": "BrokenVase",
+"x": -52.5,
+"y": 41.9,
+"z": 3.95,
+"yaw": 3.1416,
+"room": "Room_105"
+},
+{
+"prop": "FloorLamp",
+"x": -41.65,
+"y": 43.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_105",
+"light": "lamp"
+},
+{
+"prop": "PaintingEyes",
+"x": -40.55,
+"y": 55.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_105"
+},
+{
+"prop": "PaintingHotel",
+"x": -46.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "Room_105"
+},
+{
+"prop": "CeilingLight",
+"x": -54,
+"y": 55,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_105",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": -64.1,
+"y": 42.23,
+"z": 0,
+"yaw": 3.1416,
+"room": "Bath_105"
+},
+{
+"prop": "SinkMirror",
+"x": -71.15,
+"y": 48.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_105"
+},
+{
+"prop": "Toilet",
+"x": -69.95,
+"y": 43.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_105"
+},
+{
+"prop": "CeilingLight",
+"x": -66,
+"y": 46,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_105",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": -46.085,
+"y": 81.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_109",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -41.7,
+"y": 75.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_109",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -41.8,
+"y": 75.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_109",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": -41.7,
+"y": 86.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_109",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -41.8,
+"y": 86.8,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_109",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -55.0,
+"y": 70.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_109",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -52.5,
+"y": 94.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_109",
+"search": 1
+},
+{
+"prop": "Television",
+"x": -52.5,
+"y": 94.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_109"
+},
+{
+"prop": "Plant",
+"x": -42.559,
+"y": 93.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_109"
+},
+{
+"prop": "PaintingHotel",
+"x": -40.55,
+"y": 81.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_109"
+},
+{
+"prop": "PaintingBell",
+"x": -46.0,
+"y": 95.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_109"
+},
+{
+"prop": "CeilingLight",
+"x": -54,
+"y": 81,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_109",
+"light": "ceiling"
+},
+{
+"prop": "Suitcase",
+"x": -59,
+"y": 77,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_109"
+},
+{
+"prop": "Bathtub",
+"x": -64.1,
+"y": 93.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_109"
+},
+{
+"prop": "SinkMirror",
+"x": -71.15,
+"y": 87.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_109"
+},
+{
+"prop": "Toilet",
+"x": -69.95,
+"y": 92.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_109"
+},
+{
+"prop": "CeilingLight",
+"x": -66,
+"y": 90,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_109",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": -33.915,
+"y": 25.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -38.3,
+"y": 19.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -38.2,
+"y": 19.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_102",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": -38.3,
+"y": 30.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -38.2,
+"y": 30.8,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_102",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -24.0,
+"y": 14.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_102",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -25.5,
+"y": 38.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_102",
+"search": 1
+},
+{
+"prop": "Television",
+"x": -25.5,
+"y": 38.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_102"
+},
+{
+"prop": "Armchair",
+"x": -37.65,
+"y": 36.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_102"
+},
+{
+"prop": "PaintingBell",
+"x": -39.45,
+"y": 25.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_102"
+},
+{
+"prop": "PaintingEyes",
+"x": -32.0,
+"y": 39.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_102"
+},
+{
+"prop": "CeilingLight",
+"x": -24,
+"y": 25,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_102",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": -13.9,
+"y": 37.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_102"
+},
+{
+"prop": "SinkMirror",
+"x": -6.85,
+"y": 31.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_102"
+},
+{
+"prop": "Toilet",
+"x": -8.05,
+"y": 36.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_102"
+},
+{
+"prop": "CeilingLight",
+"x": -12,
+"y": 34,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_102",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": -33.915,
+"y": 55.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_106",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -38.3,
+"y": 49.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_106",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -38.2,
+"y": 49.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_106",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -24.0,
+"y": 65.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_106",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -25.5,
+"y": 41.8,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_106",
+"search": 1
+},
+{
+"prop": "BrokenVase",
+"x": -25.5,
+"y": 41.9,
+"z": 3.95,
+"yaw": 3.1416,
+"room": "Room_106"
+},
+{
+"prop": "FloorLamp",
+"x": -38.35,
+"y": 43.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_106",
+"light": "lamp"
+},
+{
+"prop": "PaintingEyes",
+"x": -39.45,
+"y": 55.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_106"
+},
+{
+"prop": "PaintingHotel",
+"x": -32.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "Room_106"
+},
+{
+"prop": "CeilingLight",
+"x": -24,
+"y": 55,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_106",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": -13.9,
+"y": 42.23,
+"z": 0,
+"yaw": 3.1416,
+"room": "Bath_106"
+},
+{
+"prop": "SinkMirror",
+"x": -6.85,
+"y": 48.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_106"
+},
+{
+"prop": "Toilet",
+"x": -8.05,
+"y": 43.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_106"
+},
+{
+"prop": "CeilingLight",
+"x": -12,
+"y": 46,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_106",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": -33.915,
+"y": 81.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": -38.3,
+"y": 75.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -38.2,
+"y": 75.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_110",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": -38.3,
+"y": 86.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": -38.2,
+"y": 86.8,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_110",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": -24.0,
+"y": 70.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_110",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": -25.5,
+"y": 94.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_110",
+"search": 1
+},
+{
+"prop": "Television",
+"x": -25.5,
+"y": 94.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_110"
+},
+{
+"prop": "Plant",
+"x": -37.441,
+"y": 93.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_110"
+},
+{
+"prop": "PaintingHotel",
+"x": -39.45,
+"y": 81.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_110"
+},
+{
+"prop": "PaintingBell",
+"x": -32.0,
+"y": 95.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_110"
+},
+{
+"prop": "CeilingLight",
+"x": -24,
+"y": 81,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_110",
+"light": "ceiling"
+},
+{
+"prop": "Suitcase",
+"x": -19,
+"y": 77,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_110"
+},
+{
+"prop": "Bathtub",
+"x": -13.9,
+"y": 93.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_110"
+},
+{
+"prop": "SinkMirror",
+"x": -6.85,
+"y": 87.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_110"
+},
+{
+"prop": "Toilet",
+"x": -8.05,
+"y": 92.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_110"
+},
+{
+"prop": "CeilingLight",
+"x": -12,
+"y": 90,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_110",
+"light": "bath"
+},
+{
+"prop": "Part3_Clapper",
+"x": -23,
+"y": 94.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_110",
+"pickup": 1
+},
+{
+"prop": "Bed",
+"x": 33.915,
+"y": 25.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_103",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 38.3,
+"y": 19.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_103",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 38.2,
+"y": 19.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_103",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": 38.3,
+"y": 30.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_103",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 38.2,
+"y": 30.8,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_103",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 24.0,
+"y": 14.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_103",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 25.5,
+"y": 38.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_103",
+"search": 1
+},
+{
+"prop": "Television",
+"x": 25.5,
+"y": 38.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_103"
+},
+{
+"prop": "Armchair",
+"x": 37.65,
+"y": 36.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_103"
+},
+{
+"prop": "PaintingBell",
+"x": 39.45,
+"y": 25.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_103"
+},
+{
+"prop": "PaintingEyes",
+"x": 32.0,
+"y": 39.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_103"
+},
+{
+"prop": "CeilingLight",
+"x": 24,
+"y": 25,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_103",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": 13.9,
+"y": 37.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_103"
+},
+{
+"prop": "SinkMirror",
+"x": 6.85,
+"y": 31.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_103"
+},
+{
+"prop": "Toilet",
+"x": 8.05,
+"y": 36.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_103"
+},
+{
+"prop": "CeilingLight",
+"x": 12,
+"y": 34,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_103",
+"light": "bath"
+},
+{
+"prop": "Part1_Base",
+"x": 23,
+"y": 38.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_103",
+"pickup": 1
+},
+{
+"prop": "Bed",
+"x": 33.915,
+"y": 55.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_107",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 38.3,
+"y": 49.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_107",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 38.2,
+"y": 49.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_107",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 24.0,
+"y": 65.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_107",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 25.5,
+"y": 41.8,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_107",
+"search": 1
+},
+{
+"prop": "BrokenVase",
+"x": 25.5,
+"y": 41.9,
+"z": 3.95,
+"yaw": 3.1416,
+"room": "Room_107"
+},
+{
+"prop": "FloorLamp",
+"x": 38.35,
+"y": 43.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_107",
+"light": "lamp"
+},
+{
+"prop": "PaintingEyes",
+"x": 39.45,
+"y": 55.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_107"
+},
+{
+"prop": "PaintingHotel",
+"x": 32.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "Room_107"
+},
+{
+"prop": "CeilingLight",
+"x": 24,
+"y": 55,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_107",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": 13.9,
+"y": 42.23,
+"z": 0,
+"yaw": 3.1416,
+"room": "Bath_107"
+},
+{
+"prop": "SinkMirror",
+"x": 6.85,
+"y": 48.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_107"
+},
+{
+"prop": "Toilet",
+"x": 8.05,
+"y": 43.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_107"
+},
+{
+"prop": "CeilingLight",
+"x": 12,
+"y": 46,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_107",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": 33.915,
+"y": 81.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_111",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 38.3,
+"y": 75.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_111",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 38.2,
+"y": 75.2,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_111",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": 38.3,
+"y": 86.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_111",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 38.2,
+"y": 86.8,
+"z": 3,
+"yaw": -1.5708,
+"room": "Room_111",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 24.0,
+"y": 70.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_111",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 25.5,
+"y": 94.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_111",
+"search": 1
+},
+{
+"prop": "Television",
+"x": 25.5,
+"y": 94.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_111"
+},
+{
+"prop": "Plant",
+"x": 37.441,
+"y": 93.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Room_111"
+},
+{
+"prop": "PaintingHotel",
+"x": 39.45,
+"y": 81.0,
+"z": 8.2,
+"yaw": -1.5708,
+"room": "Room_111"
+},
+{
+"prop": "PaintingBell",
+"x": 32.0,
+"y": 95.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_111"
+},
+{
+"prop": "CeilingLight",
+"x": 24,
+"y": 81,
+"z": 14,
+"yaw": -1.5708,
+"room": "Room_111",
+"light": "ceiling"
+},
+{
+"prop": "Suitcase",
+"x": 19,
+"y": 77,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_111"
+},
+{
+"prop": "Bathtub",
+"x": 13.9,
+"y": 93.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_111"
+},
+{
+"prop": "SinkMirror",
+"x": 6.85,
+"y": 87.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_111"
+},
+{
+"prop": "Toilet",
+"x": 8.05,
+"y": 92.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Bath_111"
+},
+{
+"prop": "CeilingLight",
+"x": 12,
+"y": 90,
+"z": 14,
+"yaw": -1.5708,
+"room": "Bath_111",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": 46.085,
+"y": 25.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 41.7,
+"y": 19.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 41.8,
+"y": 19.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_104",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": 41.7,
+"y": 30.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 41.8,
+"y": 30.8,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_104",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 55.0,
+"y": 14.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_104",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 52.5,
+"y": 38.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_104",
+"search": 1
+},
+{
+"prop": "Television",
+"x": 52.5,
+"y": 38.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_104"
+},
+{
+"prop": "Armchair",
+"x": 42.35,
+"y": 36.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_104"
+},
+{
+"prop": "PaintingBell",
+"x": 40.55,
+"y": 25.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_104"
+},
+{
+"prop": "PaintingEyes",
+"x": 46.0,
+"y": 39.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_104"
+},
+{
+"prop": "CeilingLight",
+"x": 54,
+"y": 25,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_104",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": 64.1,
+"y": 37.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_104"
+},
+{
+"prop": "SinkMirror",
+"x": 71.15,
+"y": 31.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_104"
+},
+{
+"prop": "Toilet",
+"x": 69.95,
+"y": 36.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_104"
+},
+{
+"prop": "CeilingLight",
+"x": 66,
+"y": 34,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_104",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": 46.085,
+"y": 55.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_108",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 41.7,
+"y": 49.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_108",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 41.8,
+"y": 49.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_108",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 55.0,
+"y": 65.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_108",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 52.5,
+"y": 41.8,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_108",
+"search": 1
+},
+{
+"prop": "BrokenVase",
+"x": 52.5,
+"y": 41.9,
+"z": 3.95,
+"yaw": 3.1416,
+"room": "Room_108"
+},
+{
+"prop": "FloorLamp",
+"x": 41.65,
+"y": 43.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_108",
+"light": "lamp"
+},
+{
+"prop": "PaintingEyes",
+"x": 40.55,
+"y": 55.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_108"
+},
+{
+"prop": "PaintingHotel",
+"x": 46.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "Room_108"
+},
+{
+"prop": "CeilingLight",
+"x": 54,
+"y": 55,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_108",
+"light": "ceiling"
+},
+{
+"prop": "Bathtub",
+"x": 64.1,
+"y": 42.23,
+"z": 0,
+"yaw": 3.1416,
+"room": "Bath_108"
+},
+{
+"prop": "SinkMirror",
+"x": 71.15,
+"y": 48.8,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_108"
+},
+{
+"prop": "Toilet",
+"x": 69.95,
+"y": 43.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_108"
+},
+{
+"prop": "CeilingLight",
+"x": 66,
+"y": 46,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_108",
+"light": "bath"
+},
+{
+"prop": "Bed",
+"x": 46.085,
+"y": 81.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112",
+"hide": "under"
+},
+{
+"prop": "Nightstand",
+"x": 41.7,
+"y": 75.2,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 41.8,
+"y": 75.2,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_112",
+"light": "lamp"
+},
+{
+"prop": "Nightstand",
+"x": 41.7,
+"y": 86.8,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112",
+"search": 1
+},
+{
+"prop": "TableLamp",
+"x": 41.8,
+"y": 86.8,
+"z": 3,
+"yaw": 1.5708,
+"room": "Room_112",
+"light": "lamp"
+},
+{
+"prop": "Wardrobe",
+"x": 55.0,
+"y": 70.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_112",
+"hide": "wardrobe"
+},
+{
+"prop": "Dresser",
+"x": 52.5,
+"y": 94.2,
+"z": 0,
+"yaw": 0.0,
+"room": "Room_112",
+"search": 1
+},
+{
+"prop": "Television",
+"x": 52.5,
+"y": 94.1,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_112"
+},
+{
+"prop": "Plant",
+"x": 42.559,
+"y": 93.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Room_112"
+},
+{
+"prop": "PaintingHotel",
+"x": 40.55,
+"y": 81.0,
+"z": 8.2,
+"yaw": 1.5708,
+"room": "Room_112"
+},
+{
+"prop": "PaintingBell",
+"x": 46.0,
+"y": 95.45,
+"z": 6,
+"yaw": 0.0,
+"room": "Room_112"
+},
+{
+"prop": "CeilingLight",
+"x": 54,
+"y": 81,
+"z": 14,
+"yaw": 1.5708,
+"room": "Room_112",
+"light": "ceiling"
+},
+{
+"prop": "Suitcase",
+"x": 59,
+"y": 77,
+"z": 0,
+"yaw": 3.1416,
+"room": "Room_112"
+},
+{
+"prop": "Bathtub",
+"x": 64.1,
+"y": 93.77,
+"z": 0,
+"yaw": 0.0,
+"room": "Bath_112"
+},
+{
+"prop": "SinkMirror",
+"x": 71.15,
+"y": 87.2,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_112"
+},
+{
+"prop": "Toilet",
+"x": 69.95,
+"y": 92.5,
+"z": 0,
+"yaw": -1.5708,
+"room": "Bath_112"
+},
+{
+"prop": "CeilingLight",
+"x": 66,
+"y": 90,
+"z": 14,
+"yaw": 1.5708,
+"room": "Bath_112",
+"light": "bath"
+},
+{
+"prop": "SodaCan",
+"x": -18,
+"y": 41.9,
+"z": 3.95,
+"yaw": 0.0,
+"room": "Room_106",
+"pickup": 1
+},
+{
+"prop": "Sconce",
+"x": -79.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": -72.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -65.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": -58.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -37.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": -30.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -23.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": -16.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "PaintingHotel",
+"x": 12.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 19.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 26.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 33.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 40.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "PaintingHotel",
+"x": 54.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 61.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 68.0,
+"y": 0.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 75.0,
+"y": 0.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": -72.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -65.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -58.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -51.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": -44.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -37.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -30.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -23.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -16.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -9.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 12.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 19.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 26.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 33.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 40.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 47.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 54.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 61.0,
+"y": 11.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 68.0,
+"y": 11.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "PaintingHotel",
+"x": -72.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -65.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -58.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -51.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": -44.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -37.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -30.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -23.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -16.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -9.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 12.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 19.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 26.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 33.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 40.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 47.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 54.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 61.0,
+"y": 96.55,
+"z": 6.6,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 68.0,
+"y": 96.55,
+"z": 5.6,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -79.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": -72.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -65.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -51.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -44.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -37.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -30.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -23.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -16.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "PaintingHotel",
+"x": 12.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 19.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 26.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 33.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 40.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 47.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 68.0,
+"y": 107.45,
+"z": 5.6,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 75.0,
+"y": 107.45,
+"z": 6.6,
+"yaw": 0.0,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 19.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -83.45,
+"y": 26.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 33.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -83.45,
+"y": 40.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 47.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 61.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -83.45,
+"y": 68.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 75.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -83.45,
+"y": 82.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -83.45,
+"y": 89.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -72.55,
+"y": 31.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -72.55,
+"y": 38.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -72.55,
+"y": 45.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -72.55,
+"y": 52.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -72.55,
+"y": 87.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 19.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 83.45,
+"y": 26.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 33.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 83.45,
+"y": 40.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 47.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 61.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 83.45,
+"y": 68.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 75.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 83.45,
+"y": 82.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 83.45,
+"y": 89.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 72.55,
+"y": 31.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 72.55,
+"y": 38.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 72.55,
+"y": 45.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 72.55,
+"y": 52.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 72.55,
+"y": 87.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -5.45,
+"y": 31.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": -5.45,
+"y": 38.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -5.45,
+"y": 45.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": -5.45,
+"y": 52.0,
+"z": 5.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": -5.45,
+"y": 87.0,
+"z": 6.6,
+"yaw": 1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 5.45,
+"y": 31.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingBell",
+"x": 5.45,
+"y": 38.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 5.45,
+"y": 45.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "PaintingHotel",
+"x": 5.45,
+"y": 52.0,
+"z": 5.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Sconce",
+"x": 5.45,
+"y": 87.0,
+"z": 6.6,
+"yaw": -1.5708,
+"room": "Halls",
+"light": "sconce"
+},
+{
+"prop": "CeilingLight",
+"x": -72,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -72,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -48,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -48,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -24,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -24,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 24,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 24,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 48,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 48,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 72,
+"y": 6,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 72,
+"y": 102,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -78,
+"y": 26,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 0,
+"y": 26,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 78,
+"y": 26,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -78,
+"y": 54,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 0,
+"y": 54,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 78,
+"y": 54,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": -78,
+"y": 82,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 0,
+"y": 82,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "CeilingLight",
+"x": 78,
+"y": 82,
+"z": 14,
+"yaw": 0.0,
+"room": "Halls",
+"light": "hall"
+},
+{
+"prop": "Window",
+"x": -83.35,
+"y": 6.0,
+"z": 4.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Radiator",
+"x": -83.1,
+"y": 6.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Window",
+"x": -83.35,
+"y": 102.0,
+"z": 4.6,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Radiator",
+"x": -83.1,
+"y": 102.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Window",
+"x": 83.35,
+"y": 6.0,
+"z": 4.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Radiator",
+"x": 83.1,
+"y": 6.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Window",
+"x": 83.35,
+"y": 102.0,
+"z": 4.6,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Radiator",
+"x": 83.1,
+"y": 102.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "LuggageCart",
+"x": -3.6,
+"y": 48,
+"z": 0,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Suitcase",
+"x": -81.8,
+"y": 86,
+"z": 0,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Plant",
+"x": 3.2,
+"y": 92,
+"z": 0,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "LuggageCart",
+"x": 62,
+"y": 3,
+"z": 0,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "LaundryCart",
+"x": -40,
+"y": 105.4,
+"z": 0,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Crate",
+"x": -81.6,
+"y": 34,
+"z": 0,
+"yaw": 1.5708,
+"room": "Halls"
+},
+{
+"prop": "Plant",
+"x": -81,
+"y": 72,
+"z": 0,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "Armchair",
+"x": 81.4,
+"y": 76,
+"z": 0,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "BrokenVase",
+"x": 30,
+"y": 98.6,
+"z": 0,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Suitcase",
+"x": -28,
+"y": 2,
+"z": 0,
+"yaw": 3.1416,
+"room": "Halls"
+},
+{
+"prop": "Chair",
+"x": 81,
+"y": 26,
+"z": 0,
+"yaw": -1.5708,
+"room": "Halls"
+},
+{
+"prop": "Plant",
+"x": 26,
+"y": 9,
+"z": 0,
+"yaw": 0.0,
+"room": "Halls"
+},
+{
+"prop": "ExitSign",
+"x": 0,
+"y": 1.2,
+"z": 14,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "exit"
+},
+{
+"prop": "ExitSign",
+"x": 0,
+"y": 94,
+"z": 14,
+"yaw": 3.1416,
+"room": "Halls",
+"light": "exit"
+},
+{
+"prop": "VendingMachine",
+"x": 14,
+"y": 9.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Halls",
+"light": "vending"
+},
+{
+"prop": "BellPedestal",
+"x": 0,
+"y": -22,
+"z": 0,
+"yaw": 3.1416,
+"room": "Lobby",
+"goal": 1
+},
+{
+"prop": "Column",
+"x": -15,
+"y": -10,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "Column",
+"x": -15,
+"y": -38,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "Column",
+"x": 15,
+"y": -10,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "Column",
+"x": 15,
+"y": -38,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "ReceptionDesk",
+"x": -20,
+"y": -27,
+"z": 0,
+"yaw": 1.5708,
+"room": "Lobby"
+},
+{
+"prop": "KeyRack",
+"x": -29.45,
+"y": -27.0,
+"z": 4.6,
+"yaw": 1.5708,
+"room": "Lobby"
+},
+{
+"prop": "Safe",
+"x": -28.15,
+"y": -36.5,
+"z": 0,
+"yaw": 1.5708,
+"room": "Lobby",
+"search": 1
+},
+{
+"prop": "Workbench",
+"x": 27.95,
+"y": -27.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Lobby"
+},
+{
+"prop": "Sofa",
+"x": 17,
+"y": -19,
+"z": 0,
+"yaw": -1.5708,
+"room": "Lobby"
+},
+{
+"prop": "CoffeeTable",
+"x": 11.8,
+"y": -19,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "Armchair",
+"x": 11.8,
+"y": -25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Lobby"
+},
+{
+"prop": "Plant",
+"x": 27.0,
+"y": -47.441,
+"z": 0,
+"yaw": 3.1416,
+"room": "Lobby"
+},
+{
+"prop": "Plant",
+"x": -27.0,
+"y": -47.441,
+"z": 0,
+"yaw": 3.1416,
+"room": "Lobby"
+},
+{
+"prop": "LuggageCart",
+"x": 21.0,
+"y": -48.0,
+"z": 0,
+"yaw": 3.1416,
+"room": "Lobby"
+},
+{
+"prop": "VendingMachine",
+"x": 27.0,
+"y": -2.05,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby",
+"light": "vending"
+},
+{
+"prop": "Sofa",
+"x": -20.0,
+"y": -2.35,
+"z": 0,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "Chandelier",
+"x": 0,
+"y": -14,
+"z": 20,
+"yaw": 0.0,
+"room": "Lobby",
+"light": "chandelier"
+},
+{
+"prop": "Chandelier",
+"x": 0,
+"y": -34,
+"z": 20,
+"yaw": 0.0,
+"room": "Lobby",
+"light": "chandelier"
+},
+{
+"prop": "Sconce",
+"x": -29.45,
+"y": -18.0,
+"z": 8.6,
+"yaw": 1.5708,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -29.45,
+"y": -42.0,
+"z": 8.6,
+"yaw": 1.5708,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 29.45,
+"y": -18.0,
+"z": 8.6,
+"yaw": -1.5708,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 29.45,
+"y": -42.0,
+"z": 8.6,
+"yaw": -1.5708,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -20.0,
+"y": -49.45,
+"z": 8.6,
+"yaw": 3.1416,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 20.0,
+"y": -49.45,
+"z": 8.6,
+"yaw": 3.1416,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 0.0,
+"y": -49.45,
+"z": 8.6,
+"yaw": 3.1416,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -14.0,
+"y": -0.55,
+"z": 8.6,
+"yaw": 0.0,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 14.0,
+"y": -0.55,
+"z": 8.6,
+"yaw": 0.0,
+"room": "Lobby",
+"light": "sconce"
+},
+{
+"prop": "PaintingEyes",
+"x": 29.45,
+"y": -34.5,
+"z": 8.6,
+"yaw": -1.5708,
+"room": "Lobby"
+},
+{
+"prop": "PaintingHotel",
+"x": -20.0,
+"y": -0.55,
+"z": 9,
+"yaw": 0.0,
+"room": "Lobby"
+},
+{
+"prop": "CeilingLight",
+"x": -11,
+"y": -55,
+"z": 14,
+"yaw": 0.0,
+"room": "Elevator",
+"light": "lift"
+},
+{
+"prop": "CeilingLight",
+"x": 11,
+"y": -55,
+"z": 14,
+"yaw": 0.0,
+"room": "Elevator",
+"light": "lift"
+},
+{
+"prop": "Desk",
+"x": -46,
+"y": -18,
+"z": 0,
+"yaw": 0.0,
+"room": "Office",
+"search": 1
+},
+{
+"prop": "Chair",
+"x": -46,
+"y": -15,
+"z": 0,
+"yaw": 0.0,
+"room": "Office"
+},
+{
+"prop": "Wardrobe",
+"x": -59.75,
+"y": -24.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Office",
+"hide": "wardrobe"
+},
+{
+"prop": "MetalShelf",
+"x": -52.0,
+"y": -30.33,
+"z": 0,
+"yaw": 3.1416,
+"room": "Office"
+},
+{
+"prop": "MetalShelf",
+"x": -41.0,
+"y": -30.33,
+"z": 0,
+"yaw": 3.1416,
+"room": "Office"
+},
+{
+"prop": "Armchair",
+"x": -59.0,
+"y": -2.35,
+"z": 0,
+"yaw": 0.0,
+"room": "Office"
+},
+{
+"prop": "PaintingHotel",
+"x": -61.45,
+"y": -13.0,
+"z": 6,
+"yaw": 1.5708,
+"room": "Office"
+},
+{
+"prop": "TableLamp",
+"x": -44.2,
+"y": -17.6,
+"z": 3.15,
+"yaw": 0.0,
+"room": "Office",
+"light": "lamp"
+},
+{
+"prop": "FlashCamera",
+"x": -47.7,
+"y": -18,
+"z": 3.15,
+"yaw": 0.0,
+"room": "Office",
+"pickup": 1
+},
+{
+"prop": "KeyRack",
+"x": -30.55,
+"y": -23.0,
+"z": 4.5,
+"yaw": -1.5708,
+"room": "Office"
+},
+{
+"prop": "CeilingLight",
+"x": -46,
+"y": -16,
+"z": 14,
+"yaw": 0.0,
+"room": "Office",
+"light": "ceiling"
+},
+{
+"prop": "Crate",
+"x": 58,
+"y": -28,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "Crate",
+"x": 54.6,
+"y": -28.4,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "Crate",
+"x": 57,
+"y": -28.2,
+"z": 3,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "Crate",
+"x": 59,
+"y": -4,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage"
+},
+{
+"prop": "MetalShelf",
+"x": 60.33,
+"y": -14.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Storage"
+},
+{
+"prop": "MetalShelf",
+"x": 60.33,
+"y": -21.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Storage"
+},
+{
+"prop": "Wardrobe",
+"x": 36.0,
+"y": -29.75,
+"z": 0,
+"yaw": 3.1416,
+"room": "Storage",
+"hide": "wardrobe"
+},
+{
+"prop": "LuggageCart",
+"x": 45,
+"y": -26,
+"z": 0,
+"yaw": 3.1416,
+"room": "Storage"
+},
+{
+"prop": "Suitcase",
+"x": 50,
+"y": -17,
+"z": 0,
+"yaw": 1.5708,
+"room": "Storage",
+"search": 1
+},
+{
+"prop": "Suitcase",
+"x": 38,
+"y": -19,
+"z": 0,
+"yaw": 3.1416,
+"room": "Storage",
+"search": 1
+},
+{
+"prop": "Flashlight",
+"x": 49,
+"y": -22,
+"z": 0,
+"yaw": 0.0,
+"room": "Storage",
+"pickup": 1
+},
+{
+"prop": "CeilingLight",
+"x": 46,
+"y": -16,
+"z": 14,
+"yaw": 0.0,
+"room": "Storage",
+"light": "ceiling"
+},
+{
+"prop": "DiningTable",
+"x": -20,
+"y": 121,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -15.4,
+"y": 121,
+"z": 0,
+"yaw": -1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -24.6,
+"y": 121,
+"z": 0,
+"yaw": 1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -20,
+"y": 125.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "DiningTable",
+"x": -20,
+"y": 137,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -15.4,
+"y": 137,
+"z": 0,
+"yaw": -1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -24.6,
+"y": 137,
+"z": 0,
+"yaw": 1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -20,
+"y": 141.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "DiningTable",
+"x": 0,
+"y": 137,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 4.6,
+"y": 137,
+"z": 0,
+"yaw": -1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": -4.6,
+"y": 137,
+"z": 0,
+"yaw": 1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 0,
+"y": 141.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "DiningTable",
+"x": 20,
+"y": 121,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 24.6,
+"y": 121,
+"z": 0,
+"yaw": -1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 15.4,
+"y": 121,
+"z": 0,
+"yaw": 1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 20,
+"y": 125.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "DiningTable",
+"x": 20,
+"y": 137,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 24.6,
+"y": 137,
+"z": 0,
+"yaw": -1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 15.4,
+"y": 137,
+"z": 0,
+"yaw": 1.5708,
+"room": "Restaurant"
+},
+{
+"prop": "Chair",
+"x": 20,
+"y": 141.6,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "BuffetTable",
+"x": 0.0,
+"y": 149.7,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Plant",
+"x": -30.0,
+"y": 149.441,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Plant",
+"x": 30.0,
+"y": 149.441,
+"z": 0,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Window",
+"x": -18.0,
+"y": 151.35,
+"z": 6,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Window",
+"x": 18.0,
+"y": 151.35,
+"z": 6,
+"yaw": 0.0,
+"room": "Restaurant"
+},
+{
+"prop": "Chandelier",
+"x": -14,
+"y": 130,
+"z": 20,
+"yaw": 0.0,
+"room": "Restaurant",
+"light": "chandelier"
+},
+{
+"prop": "Chandelier",
+"x": 14,
+"y": 130,
+"z": 20,
+"yaw": 0.0,
+"room": "Restaurant",
+"light": "chandelier"
+},
+{
+"prop": "Sconce",
+"x": -33.45,
+"y": 114.0,
+"z": 8.6,
+"yaw": 1.5708,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -33.45,
+"y": 138.0,
+"z": 8.6,
+"yaw": 1.5708,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 33.45,
+"y": 114.0,
+"z": 8.6,
+"yaw": -1.5708,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 33.45,
+"y": 138.0,
+"z": 8.6,
+"yaw": -1.5708,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": -20.0,
+"y": 108.55,
+"z": 8.6,
+"yaw": 3.1416,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "Sconce",
+"x": 20.0,
+"y": 108.55,
+"z": 8.6,
+"yaw": 3.1416,
+"room": "Restaurant",
+"light": "sconce"
+},
+{
+"prop": "KitchenCounter",
+"x": 43.0,
+"y": 137.9,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "KitchenCounter",
+"x": 60.0,
+"y": 137.9,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "Stove",
+"x": 51.5,
+"y": 137.95,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "Fridge",
+"x": 63.85,
+"y": 134.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Kitchen",
+"hide": "fridge"
+},
+{
+"prop": "MetalShelf",
+"x": 64.33,
+"y": 126.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "Kitchen"
+},
+{
+"prop": "KitchenCounter",
+"x": 50,
+"y": 127,
+"z": 0,
+"yaw": 0.0,
+"room": "Kitchen"
+},
+{
+"prop": "Part5_Button",
+"x": 52,
+"y": 127,
+"z": 3.35,
+"yaw": 0.0,
+"room": "Kitchen",
+"pickup": 1
+},
+{
+"prop": "Crate",
+"x": 63.5,
+"y": 111,
+"z": 0,
+"yaw": 3.1416,
+"room": "Kitchen"
+},
+{
+"prop": "Fridge",
+"x": 38.0,
+"y": 110.15,
+"z": 0,
+"yaw": 3.1416,
+"room": "Kitchen"
+},
+{
+"prop": "CeilingLight",
+"x": 43,
+"y": 124,
+"z": 14,
+"yaw": 0.0,
+"room": "Kitchen",
+"light": "ceiling"
+},
+{
+"prop": "CeilingLight",
+"x": 58,
+"y": 124,
+"z": 14,
+"yaw": 0.0,
+"room": "Kitchen",
+"light": "ceiling"
+},
+{
+"prop": "WashingMachine",
+"x": -64.0,
+"y": 137.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "WashingMachine",
+"x": -59.8,
+"y": 137.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "WashingMachine",
+"x": -55.6,
+"y": 137.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "WashingMachine",
+"x": -51.4,
+"y": 137.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "WashingMachine",
+"x": -47.2,
+"y": 137.75,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "MetalShelf",
+"x": -64.33,
+"y": 126.0,
+"z": 0,
+"yaw": 1.5708,
+"room": "Laundry"
+},
+{
+"prop": "LaundryCart",
+"x": -50,
+"y": 122,
+"z": 0,
+"yaw": 1.5708,
+"room": "Laundry",
+"hide": "cart"
+},
+{
+"prop": "LaundryCart",
+"x": -44,
+"y": 132,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry",
+"hide": "cart"
+},
+{
+"prop": "Wardrobe",
+"x": -42.0,
+"y": 110.25,
+"z": 0,
+"yaw": 3.1416,
+"room": "Laundry",
+"hide": "wardrobe"
+},
+{
+"prop": "Part4_Spring",
+"x": -55.6,
+"y": 138,
+"z": 4.5,
+"yaw": 0.0,
+"room": "Laundry",
+"pickup": 1
+},
+{
+"prop": "Pipes",
+"x": -50.0,
+"y": 139.536,
+"z": 0,
+"yaw": 0.0,
+"room": "Laundry"
+},
+{
+"prop": "CeilingLight",
+"x": -57,
+"y": 124,
+"z": 14,
+"yaw": 0.0,
+"room": "Laundry",
+"light": "ceiling"
+},
+{
+"prop": "CeilingLight",
+"x": -43,
+"y": 124,
+"z": 14,
+"yaw": 0.0,
+"room": "Laundry",
+"light": "ceiling"
+},
+{
+"prop": "Boiler",
+"x": -110,
+"y": 61,
+"z": 0,
+"yaw": 0.0,
+"room": "BoilerRoom",
+"light": "boiler"
+},
+{
+"prop": "Boiler",
+"x": -101,
+"y": 61,
+"z": 0,
+"yaw": 0.0,
+"room": "BoilerRoom"
+},
+{
+"prop": "Pipes",
+"x": -100.0,
+"y": 40.464,
+"z": 0,
+"yaw": 3.1416,
+"room": "BoilerRoom"
+},
+{
+"prop": "Workbench",
+"x": -108.0,
+"y": 42.05,
+"z": 0,
+"yaw": 3.1416,
+"room": "BoilerRoom"
+},
+{
+"prop": "Part2_Dome",
+"x": -107.5,
+"y": 42.2,
+"z": 3.35,
+"yaw": 0.0,
+"room": "BoilerRoom",
+"pickup": 1
+},
+{
+"prop": "Crate",
+"x": -88,
+"y": 43,
+"z": 0,
+"yaw": 0.0,
+"room": "BoilerRoom"
+},
+{
+"prop": "Crate",
+"x": -88.2,
+"y": 65,
+"z": 0,
+"yaw": 0.0,
+"room": "BoilerRoom"
+},
+{
+"prop": "MetalShelf",
+"x": -97.0,
+"y": 41.67,
+"z": 0,
+"yaw": 3.1416,
+"room": "BoilerRoom"
+},
+{
+"prop": "CeilingLight",
+"x": -100,
+"y": 52,
+"z": 14,
+"yaw": 0.0,
+"room": "BoilerRoom",
+"light": "ceiling"
+},
+{
+"prop": "Bed",
+"x": 101.915,
+"y": 54.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingBell",
+"x": 90.0,
+"y": 67.45,
+"z": 6,
+"yaw": 0.0,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingBell",
+"x": 96.0,
+"y": 67.45,
+"z": 6,
+"yaw": 0.0,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingBell",
+"x": 102.0,
+"y": 67.45,
+"z": 6,
+"yaw": 0.0,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingEyes",
+"x": 90.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingEyes",
+"x": 96.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "SecretRoom"
+},
+{
+"prop": "PaintingEyes",
+"x": 102.0,
+"y": 40.55,
+"z": 6,
+"yaw": 3.1416,
+"room": "SecretRoom"
+},
+{
+"prop": "FloorLamp",
+"x": 104.35,
+"y": 42.0,
+"z": 0,
+"yaw": -1.5708,
+"room": "SecretRoom",
+"light": "lamp"
+},
+{
+"prop": "RoomKey",
+"x": 106,
+"y": 60.9,
+"z": 0.05,
+"yaw": 0.0,
+"room": "SecretRoom",
+"pickup": 1
+},
+{
+"prop": "Dresser",
+"x": 96.0,
+"y": 66.2,
+"z": 0,
+"yaw": 0.0,
+"room": "SecretRoom",
+"search": 1
+},
+{
+"prop": "Chandelier",
+"x": 95,
+"y": 54,
+"z": 14,
+"yaw": 0.0,
+"room": "SecretRoom",
+"light": "chandelier"
+}
+],
+"dims": {
+"Door": [
+[
+-2.799999952316284,
+-0.6149855852127075,
+0.0
+],
+[
+2.799999952316284,
+0.6149855852127075,
+9.699999809265137
+]
+],
+"DoorFrame": [
+[
+-3.549999952316284,
+-0.8999999761581421,
+0.0
+],
+[
+3.549999952316284,
+0.8999999761581421,
+10.65000057220459
+]
+],
+"BoardedPlanks": [
+[
+-3.5209505558013916,
+-0.2199999988079071,
+1.2566996812820435
+],
+[
+3.5209505558013916,
+0.10999999940395355,
+9.159259796142578
+]
+],
+"Bed": [
+[
+-4.526439666748047,
+-5.495441913604736,
+0.0
+],
+[
+4.526439666748047,
+5.534834384918213,
+6.539999961853027
+]
+],
+"Nightstand": [
+[
+-1.25,
+-1.2400000095367432,
+0.0
+],
+[
+1.25,
+1.149999976158142,
+3.0
+]
+],
+"Dresser": [
+[
+-3.4000000953674316,
+-1.350000023841858,
+0.0
+],
+[
+3.4000000953674316,
+1.25,
+3.950000047683716
+]
+],
+"Wardrobe": [
+[
+-3.049999952316284,
+-1.8200000524520874,
+0.0
+],
+[
+3.049999952316284,
+1.7000000476837158,
+9.450000762939453
+]
+],
+"TableLamp": [
+[
+-0.800000011920929,
+-0.800000011920929,
+0.0
+],
+[
+0.800000011920929,
+0.800000011920929,
+2.299999952316284
+]
+],
+"Television": [
+[
+-1.7999999523162842,
+-1.1200000047683716,
+0.0
+],
+[
+1.7999999523162842,
+1.149999976158142,
+4.515504360198975
+]
+],
+"Desk": [
+[
+-2.700000047683716,
+-1.409999966621399,
+0.0
+],
+[
+2.700000047683716,
+1.2999999523162842,
+3.5999999046325684
+]
+],
+"Chair": [
+[
+-1.0499999523162842,
+-1.0499999523162842,
+0.0
+],
+[
+1.0499999523162842,
+1.284999966621399,
+4.950000286102295
+]
+],
+"Armchair": [
+[
+-1.9249999523162842,
+-1.7000000476837158,
+0.0
+],
+[
+1.9249999523162842,
+1.7999999523162842,
+4.699999809265137
+]
+],
+"Sofa": [
+[
+-4.199999809265137,
+-1.7000000476837158,
+0.0
+],
+[
+4.199999809265137,
+1.7999999523162842,
+4.400000095367432
+]
+],
+"CoffeeTable": [
+[
+-2.5,
+-2.5,
+0.0
+],
+[
+2.5,
+2.5,
+2.4000000953674316
+]
+],
+"Sconce": [
+[
+-0.550000011920929,
+-1.3862104415893555,
+0.20000004768371582
+],
+[
+0.550000011920929,
+0.0,
+1.75
+]
+],
+"CeilingLight": [
+[
+-1.2000000476837158,
+-1.2000000476837158,
+-0.75
+],
+[
+1.2000000476837158,
+1.2000000476837158,
+0.0
+]
+],
+"Chandelier": [
+[
+-3.4279754161834717,
+-3.4499998092651367,
+-6.400000095367432
+],
+[
+3.4279754161834717,
+3.4499998092651367,
+0.0
+]
+],
+"PaintingBell": [
+[
+-1.7000000476837158,
+-0.35817691683769226,
+0.0
+],
+[
+1.7000000476837158,
+0.0,
+4.400000095367432
+]
+],
+"PaintingEyes": [
+[
+-2.299999952316284,
+-0.3499999940395355,
+0.0
+],
+[
+2.299999952316284,
+0.0,
+3.4000000953674316
+]
+],
+"PaintingHotel": [
+[
+-2.299999952316284,
+-0.3149999976158142,
+0.0
+],
+[
+2.299999952316284,
+0.0,
+3.4000000953674316
+]
+],
+"Window": [
+[
+-5.399999618530273,
+-0.8499999642372131,
+-0.9000000953674316
+],
+[
+5.399999618530273,
+0.10000000894069672,
+7.02000093460083
+]
+],
+"Radiator": [
+[
+-2.3999998569488525,
+-0.3499999940395355,
+0.2999999523162842
+],
+[
+2.3999998569488525,
+0.3499999940395355,
+2.799999952316284
+]
+],
+"LuggageCart": [
+[
+-2.549999952316284,
+-1.4500000476837158,
+2.9802322387695312e-08
+],
+[
+2.549999952316284,
+1.4500000476837158,
+6.900000095367432
+]
+],
+"Suitcase": [
+[
+-1.399999976158142,
+-0.5699999928474426,
+0.08000004291534424
+],
+[
+1.399999976158142,
+0.5299999713897705,
+2.4643609523773193
+]
+],
+"Plant": [
+[
+-2.1088850498199463,
+-1.485904574394226,
+0.0
+],
+[
+2.077378988265991,
+2.008850574493408,
+4.733193874359131
+]
+],
+"Column": [
+[
+-1.5,
+-1.5,
+0.0
+],
+[
+1.5,
+1.5,
+20.0
+]
+],
+"ReceptionDesk": [
+[
+-8.399999618530273,
+-1.899999976158142,
+0.0
+],
+[
+8.399999618530273,
+1.899999976158142,
+4.840000152587891
+]
+],
+"KeyRack": [
+[
+-4.5,
+-0.6000000238418579,
+0.0
+],
+[
+4.5,
+0.0,
+5.0
+]
+],
+"Safe": [
+[
+-1.399999976158142,
+-1.7000000476837158,
+0.0
+],
+[
+1.399999976158142,
+1.2999999523162842,
+3.200000047683716
+]
+],
+"ElevatorDoors": [
+[
+-2.9749999046325684,
+-0.21000000834465027,
+0.0
+],
+[
+2.9749999046325684,
+0.15000000596046448,
+9.800000190734863
+]
+],
+"ElevatorFrame": [
+[
+-3.950000047683716,
+-1.123637318611145,
+0.0
+],
+[
+3.950000047683716,
+0.800000011920929,
+11.800000190734863
+]
+],
+"BellPedestal": [
+[
+-3.0,
+-3.0,
+0.0
+],
+[
+3.0,
+3.0,
+3.2799999713897705
+]
+],
+"Workbench": [
+[
+-4.0,
+-1.5,
+0.0
+],
+[
+4.0,
+1.5,
+6.349999904632568
+]
+],
+"VendingMachine": [
+[
+-2.0999999046325684,
+-1.8799999952316284,
+0.19999980926513672
+],
+[
+2.0999999046325684,
+1.5,
+8.800000190734863
+]
+],
+"DiningTable": [
+[
+-3.1500000953674316,
+-3.1500000953674316,
+0.0
+],
+[
+3.1500000953674316,
+3.1500000953674316,
+4.599999904632568
+]
+],
+"BuffetTable": [
+[
+-6.199999809265137,
+-1.75,
+0.0
+],
+[
+6.199999809265137,
+1.75,
+5.0
+]
+],
+"KitchenCounter": [
+[
+-4.150000095367432,
+-1.6519615650177002,
+0.0
+],
+[
+4.150000095367432,
+1.5499999523162842,
+3.5199999809265137
+]
+],
+"Stove": [
+[
+-2.5,
+-1.8279942274093628,
+0.20000004768371582
+],
+[
+2.5,
+1.5,
+4.599999904632568
+]
+],
+"Fridge": [
+[
+-2.200000047683716,
+-1.940000057220459,
+0.3000001907348633
+],
+[
+2.200000047683716,
+1.600000023841858,
+8.699999809265137
+]
+],
+"MetalShelf": [
+[
+-3.0,
+-1.1200000047683716,
+0.0
+],
+[
+3.0,
+1.1200000047683716,
+8.0
+]
+],
+"WashingMachine": [
+[
+-1.7999999523162842,
+-2.009999990463257,
+0.09999990463256836
+],
+[
+1.7999999523162842,
+1.7000000476837158,
+4.5
+]
+],
+"LaundryCart": [
+[
+-2.1500000953674316,
+-1.4500000476837158,
+0.02000001072883606
+],
+[
+2.1500000953674316,
+1.4500000476837158,
+4.349999904632568
+]
+],
+"Boiler": [
+[
+-2.7200000286102295,
+-2.8999998569488525,
+0.0
+],
+[
+2.7200000286102295,
+3.4000000953674316,
+11.44090747833252
+]
+],
+"Pipes": [
+[
+-6.999999046325684,
+-1.1135704517364502,
+10.529999732971191
+],
+[
+6.999999046325684,
+-0.08642953634262085,
+12.9375
+]
+],
+"Bathtub": [
+[
+-3.5200002193450928,
+-1.6799999475479126,
+-0.04999998211860657
+],
+[
+3.5200002193450928,
+1.6799999475479126,
+3.789083480834961
+]
+],
+"Toilet": [
+[
+-0.949999988079071,
+-1.4874999523162842,
+0.0
+],
+[
+0.949999988079071,
+1.5,
+3.4000000953674316
+]
+],
+"SinkMirror": [
+[
+-1.2999999523162842,
+-2.299999952316284,
+0.0
+],
+[
+1.2999999523162842,
+0.2999999523162842,
+7.800000190734863
+]
+],
+"Crate": [
+[
+-1.590000033378601,
+-1.590000033378601,
+0.0
+],
+[
+1.590000033378601,
+1.590000033378601,
+3.0
+]
+],
+"ExitSign": [
+[
+-1.7000000476837158,
+-0.20999999344348907,
+-1.5999999046325684
+],
+[
+1.7000000476837158,
+0.20999999344348907,
+0.0
+]
+],
+"FloorLamp": [
+[
+-1.100000023841858,
+-1.100000023841858,
+0.0
+],
+[
+1.100000023841858,
+1.100000023841858,
+6.699999809265137
+]
+],
+"BrokenVase": [
+[
+-1.1208723783493042,
+-1.8293976783752441,
+0.0
+],
+[
+1.9215625524520874,
+1.806973934173584,
+0.8999999761581421
+]
+],
+"Part1_Base": [
+[
+-1.5499999523162842,
+-1.5499999523162842,
+0.0
+],
+[
+1.5499999523162842,
+1.5499999523162842,
+0.44999998807907104
+]
+],
+"Part2_Dome": [
+[
+-1.25,
+-1.25,
+0.0
+],
+[
+1.25,
+1.25,
+1.25
+]
+],
+"Part3_Clapper": [
+[
+-0.33604076504707336,
+-0.3446826636791229,
+0.0
+],
+[
+0.33604076504707336,
+0.3446826934814453,
+1.5
+]
+],
+"Part4_Spring": [
+[
+-0.418404757976532,
+-0.416174054145813,
+0.012691624462604523
+],
+[
+0.4187135100364685,
+0.41945376992225647,
+1.5295203924179077
+]
+],
+"Part5_Button": [
+[
+-0.5,
+-0.5,
+0.0
+],
+[
+0.5,
+0.5,
+0.800000011920929
+]
+],
+"RoomKey": [
+[
+-1.149999976158142,
+-0.31197693943977356,
+0.0
+],
+[
+1.225000023841858,
+0.31197693943977356,
+0.07999999821186066
+]
+],
+"Flashlight": [
+[
+-0.7999999523162842,
+-0.2924783527851105,
+-0.09999994933605194
+],
+[
+0.8799999952316284,
+0.2924783527851105,
+0.5
+]
+],
+"FlashCamera": [
+[
+-0.6000000238418579,
+-0.5699999928474426,
+0.0
+],
+[
+0.6000000238418579,
+0.25,
+1.149999976158142
+]
+],
+"SodaCan": [
+[
+-0.22499999403953552,
+-0.22499999403953552,
+0.0
+],
+[
+0.22499999403953552,
+0.22499999403953552,
+0.75
+]
+]
+}
+}
