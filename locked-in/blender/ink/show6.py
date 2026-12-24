@@ -2,7 +2,7 @@
 from acting import *
 from wheel import *
 from wheel import tubes
-import bend
+import bend, studio; studio.tvcam = lambda S: None      # the TV camera stood in the wheel's way
 OUT = sys.argv[2]
 LE = {}
 for l in LN:
@@ -114,7 +114,7 @@ def frame(S, t):
         ON(Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(tw), 4, 'X'), 90 + math.degrees((x + 9.1) / R), [(0, 'worry'), (.45, 'scream')]); TR(None, [(0, 'neutral', *R0, (-28, 0, 0)), (1.2, 'shock', *R0, (0, 0, 0)), (1.9, 'dead', *R0, (26, 0, 0))], [(0, 'smug', *R0, (-28, 0, 0)), (1.4, 'shock', 'cheeks', 'cheeks', (0, 0, 0)), (2.1, 'worry', *R0, (26, 0, 0))], '', 'DALE')
         dx = x - 4.6
         if dt > .95: m['DOG'] = dog(S, Matrix.Translation((x - 3.6, -2.0, .06 + .3 * abs(math.sin(t * 13)))) @ rz(180) @ Matrix.Scale(1.4, 4), bark=max(0, math.sin(t * 19)), wag=math.sin(t * 25))
-        cx = min(max(x - .9, -8.6), 3.2); cam = ((cx - .5, -9.0, 3.2), (cx, 1, 3.3), 36, 5 * (u - .5)); shake = .07 * math.sin(t * 52) * (.4 < dt)
+        cx = min(max(x - 1.25, -8.6), 4.6); cam = ((cx - .5, -9.0, 3.2), (cx, 1, 3.3), 34, 5 * (u - .5)); shake = .07 * math.sin(t * 52) * (.4 < dt)
     elif k == 'next':
         MX((0, 'talk', 'chest', None, (0, 0, 4)), (.9, 'sly', 'side', None, (14, 0, 4)), (1.7, 'sly', 'wide', None, (4, 0, -4)), pos=(4.0, .8)); cam = (mix((2.4, -5.2, 3.0), (5.2, -4.6, 3.7), ease(u)), (4.8, 1.4, 3.2), 42)
     else:                     # it comes back: runs straight into the first frame
