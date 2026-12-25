@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.provider.Settings;
@@ -88,11 +89,13 @@ public final class MainActivity extends Activity {
         add(button("Check current setting", () -> run("Checking…", () -> describe(controller.read()))));
 
         text("One-time setup", 22, Color.WHITE);
-        text("1. Turn on developer mode for this headset in the Meta Horizon phone app.\n"
-                + "2. Open developer settings below and turn on Wireless debugging.\n"
-                + "3. Choose \"Pair device with pairing code\" and keep that window open.\n"
-                + "4. Type the 6-digit code here and press Pair.", 16, 0xFFDDE2EA);
-        add(button("Open developer settings", this::openSettings));
+        text("1. Tap Open Android settings below. On the App info page, tap Open.\n"
+                + "2. Go to About headset and tap Build number 7 times.\n"
+                + "3. Go back, then System, Developer options. Turn on Wireless debugging and allow this network.\n"
+                + "4. Tap the words Wireless debugging, then \"Pair device with pairing code\".\n"
+                + "5. Keep that window open beside this one. Type its 6-digit code here and press Pair.",
+                16, 0xFFDDE2EA);
+        add(button("Open Android settings", this::openSettings));
         EditText code = field("6-digit pairing code");
         EditText port = field("Pairing port (only if it isn't found)");
         add(button("Pair", () -> pair(code.getText().toString(), port.getText().toString())));
@@ -177,7 +180,8 @@ public final class MainActivity extends Activity {
                 if (isDestroyed()) return describe(controller.set(before));
                 runOnUiThread(() -> askToKeep(hz, before));
             }
-            return result + " Close and reopen your game to use it.";
+            return result + " Close and reopen your game. No change? Press the power button "
+                    + "to sleep the headset, then wake it.";
         });
     }
 
@@ -260,12 +264,16 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /**
+     * Newer Horizon OS versions block direct links to developer options. The App info page for
+     * Android's own Settings app still opens, and its Open button leads to the full settings.
+     */
     private void openSettings() {
         try {
-            startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:com.android.settings")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException | SecurityException e) {
-            status.setText("Couldn't open them. Go to Settings and look for Developer options.");
+            status.setText("Couldn't open Android settings on this headset version.");
         }
     }
 

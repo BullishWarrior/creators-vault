@@ -8,13 +8,18 @@ allowed to change that setting directly, which is why the app needs developer mo
 
 ## Set up
 
-1. Turn on developer mode for the headset in the Meta Horizon phone app.
-2. Install `release/HzChanger-1.0.apk` with SideQuest, or run `adb install -r HzChanger-1.0.apk`.
-3. Open Hz Changer from the Unknown Sources section of the app library.
-4. Tap **Open developer settings** and turn on **Wireless debugging**.
-5. Choose **Pair device with pairing code** and leave that window open.
-6. Type the code into Hz Changer and tap **Pair**.
-7. Pick a rate, then close and reopen your game.
+1. Get `release/HzChanger-1.1.apk` onto the headset and install it:
+   - **On the headset:** download it in Browser. In Files, tap its three dots, then **Open with** and
+     **Package Installer**.
+   - **From a computer:** use SideQuest or `adb install -r HzChanger-1.1.apk`.
+2. Open Hz Changer from the app library. It may be under Unknown Sources.
+3. Tap **Open Android settings**. On the App info page, tap **Open**.
+4. Go to **About headset** and tap **Build number** 7 times.
+5. Go back to **System**, **Developer options**. Turn on **Wireless debugging** and allow the network.
+6. Tap the words **Wireless debugging**, then **Pair device with pairing code**. Leave that window open
+   beside Hz Changer.
+7. Type the code into Hz Changer and tap **Pair**.
+8. Pick a rate, then close and reopen your game. On Quest 2 you may need to sleep and wake the headset.
 
 If you can't find Wireless debugging, connect the headset to a computer and run `adb tcpip 5555`.
 Then pick a rate in the app and accept the debugging prompt. No pairing code is needed.
