@@ -17,6 +17,9 @@ import io.github.muntashirakon.adb.android.AdbMdns;
 /** Reads and writes the headset's refresh rate override. Every method blocks. */
 final class HzController {
     private static final String PROP = "debug.oculus.refreshRate";
+    // Meta's documented way to hold games to a fraction of the screen rate.
+    private static final String SYS_PROP_DEBUG = "debug.oculus.sysPropDebug";
+    private static final String SWAP_INTERVAL = "debug.oculus.swapInterval";
     // Reported by players as adding tracking prediction. Meta doesn't document these.
     private static final String PHASE_SYNC = "debug.oculus.phaseSync";
     private static final String PHASE_DELAY = "debug.oculus.phaseSyncDelayOverride";
@@ -30,15 +33,28 @@ final class HzController {
         this.context = context.getApplicationContext();
     }
 
-    /** Sets the override, or clears it when hz is 0. Returns the value read back. */
-    int set(int hz) throws Exception {
-        String value = hz == 0 ? "''" : Integer.toString(hz);
-        int actual = parse(shell("setprop " + PROP + " " + value + "; getprop " + PROP));
-        if (actual != hz) {
-            throw new IOException("The headset refused the change. It still reads "
-                    + (actual == 0 ? "default" : actual + " Hz") + ".");
+    /**
+     * Saves the rate. Changing how games are slowed also sleeps and wakes the headset, which Meta's
+     * instructions for this setting call for.
+     */
+    void set(Rate rate) throws Exception {
+        boolean wasSlowed = read().slowsGames();
+        String hz = rate.hz == 0 ? "''" : Integer.toString(rate.hz);
+        String debug = rate.slowsGames() ? "1" : "''";
+        String interval = rate.slowsGames() ? Integer.toString(rate.interval) : "''";
+        shell("setprop " + PROP + " " + hz
+                + "; setprop " + SYS_PROP_DEBUG + " " + debug
+                + "; setprop " + SWAP_INTERVAL + " " + interval);
+        Rate actual = read();
+        if (actual.hz != rate.hz || actual.interval != rate.interval) {
+            throw new IOException("The headset refused the change. It still has " + actual + ".");
         }
-        return actual;
+        if (rate.slowsGames() || wasSlowed) sleepAndWake();
+    }
+
+    /** Runs detached, because sleeping can drop the connection before the wake command is sent. */
+    private void sleepAndWake() throws Exception {
+        shell("(nohup sh -c 'sleep 1; input keyevent 26; sleep 2; input keyevent 26' </dev/null >/dev/null 2>&1 &)");
     }
 
     /** Sets the experimental prediction amount, or clears it when amount is 0. */
@@ -55,12 +71,15 @@ final class HzController {
     /** Clears everything this app can set. */
     void reset() throws Exception {
         setPrediction(0);
-        set(0);
+        set(Rate.DEFAULT);
     }
 
-    /** Returns the current override, or 0 when there is none. */
-    int read() throws Exception {
-        return parse(shell("getprop " + PROP));
+    /** Returns the rate that is saved now. */
+    Rate read() throws Exception {
+        String[] values = shell("echo \"$(getprop " + PROP + "),$(getprop " + SWAP_INTERVAL + ")\"")
+                .split(",", -1);
+        if (values.length != 2) throw new IOException("Unexpected reply from the headset.");
+        return new Rate(parse(values[0].trim()), Math.max(1, parse(values[1].trim())));
     }
 
     /** Pairs using the code shown by Wireless debugging. A port of 0 means find it automatically. */

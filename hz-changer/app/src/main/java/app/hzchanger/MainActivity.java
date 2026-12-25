@@ -28,12 +28,12 @@ import java.util.function.IntConsumer;
 import io.github.muntashirakon.adb.AdbPairingRequiredException;
 
 public final class MainActivity extends Activity {
-    private static final int[] RATES = {50, 60, 72, 80, 90};
+    private static final int[] RATES = {60, 72, 80, 90, 120};
     private static final String ANDROID_SETTINGS = "com.android.settings";
     private static final int SLIDER_MIN = 5;
     private static final int SLIDER_MAX = 320;
-    // Rates outside this range undo themselves unless the user confirms the display still works.
-    private static final int USUAL_MIN = 60;
+    private static final int[] SLOW_RATES = {45, 40, 36, 30, 24, 20};
+    // Rates above this undo themselves unless the user confirms the display still works.
     private static final int USUAL_MAX = 120;
     private static final int KEEP_SECONDS = 15;
     private static final int PREDICTION_MAX = 100;
@@ -44,7 +44,7 @@ public final class MainActivity extends Activity {
     private LinearLayout page;
     private TextView status;
     private CountDownTimer keepTimer;
-    private int previousHz;
+    private Rate previousRate = Rate.DEFAULT;
 
     private interface Task {
         String run() throws Exception;
@@ -75,12 +75,13 @@ public final class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(root);
 
-        LinearLayout row = new LinearLayout(this);
-        page.addView(row);
-        for (int hz : RATES) {
-            Button button = button(hz + " Hz", () -> apply(hz));
-            row.addView(button, new LinearLayout.LayoutParams(0, dp(72), 1));
-        }
+        text("Screen rate (Hz)", 20, Color.WHITE);
+        addRow(RATES);
+        text("Slower than 60 (game FPS)", 20, Color.WHITE);
+        addRow(SLOW_RATES);
+        text("The screen can't go below 60 Hz, so these slow the game instead. In OVR Metrics Tool, look at "
+                + "FPS, not Hz. Close your game first. The headset will blink off and on. Low rates can make "
+                + "you feel sick.", 14, 0xFFFFC773);
         addSlider();
         addPredictionSlider();
         add(button("Reset everything", () -> run("Resetting…", () -> {
@@ -111,6 +112,15 @@ public final class MainActivity extends Activity {
                 + "back on then. Turn it off when you don't need it.", 14, 0xFFB5BDC9);
     }
 
+    private void addRow(int[] rates) {
+        LinearLayout row = new LinearLayout(this);
+        page.addView(row);
+        for (int rate : rates) {
+            Button button = button(Integer.toString(rate), () -> apply(rate));
+            row.addView(button, new LinearLayout.LayoutParams(0, dp(72), 1));
+        }
+    }
+
     private void addSlider() {
         TextView label = text("", 20, Color.WHITE);
         SeekBar slider = new SeekBar(this);
@@ -119,7 +129,7 @@ public final class MainActivity extends Activity {
         add(slider);
         TextView hint = text("", 14, 0xFFFFC773);
         slider.setOnSeekBarChangeListener(new SliderListener(hz -> {
-            label.setText("Custom: " + hz + " Hz");
+            label.setText("Custom: " + hz);
             hint.setText(hint(hz));
         }));
         slider.setProgress(72);
@@ -168,10 +178,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String hint(int hz) {
-        if (hz < USUAL_MIN) {
-            return "Not an official Quest rate. It may be ignored or flicker. Don't use it if flashing "
-                    + "light can affect you or cause seizures.";
-        }
+        if (hz < Rate.LOWEST_SCREEN_HZ) return "Closest your headset can do: " + Rate.closest(hz) + ".";
         if (hz < 72) return "60 Hz is meant for Quest 2 video apps. Others in this range may be ignored.";
         if (hz <= USUAL_MAX) return "72, 80, 90 and 120 Hz are the usual rates. Others may be ignored.";
         if (hz <= 207) return "Above 120 Hz needs a Quest 3 on recent software.";
@@ -179,22 +186,26 @@ public final class MainActivity extends Activity {
     }
 
     private void apply(int hz) {
-        boolean unusual = hz < USUAL_MIN || hz > USUAL_MAX;
-        run("Setting " + hz + " Hz…", () -> {
-            int before = unusual ? controller.read() : 0;
-            String result = describe(controller.set(hz));
+        Rate rate = Rate.closest(hz);
+        boolean unusual = hz > USUAL_MAX;
+        run("Setting " + rate + "…", () -> {
+            Rate before = unusual ? controller.read() : Rate.DEFAULT;
+            controller.set(rate);
             if (unusual) {
-                if (isDestroyed()) return describe(controller.set(before));
+                if (isDestroyed()) {
+                    controller.set(before);
+                    return describe(before);
+                }
                 runOnUiThread(() -> askToKeep(hz, before));
             }
-            return result + " Close and reopen your game. No change? Press the power button "
+            return describe(rate) + " Close and reopen your game. No change? Press the power button "
                     + "to sleep the headset, then wake it.";
         });
     }
 
     /** Undoes an unusual rate unless the user confirms, in case the display became unusable. */
-    private void askToKeep(int hz, int before) {
-        previousHz = before;
+    private void askToKeep(int hz, Rate before) {
+        previousRate = before;
         if (isDestroyed()) return;
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Keep " + hz + " Hz?")
@@ -227,7 +238,10 @@ public final class MainActivity extends Activity {
     }
 
     private void undo() {
-        run("Undoing…", () -> describe(controller.set(previousHz)));
+        run("Undoing…", () -> {
+            controller.set(previousRate);
+            return describe(previousRate);
+        });
     }
 
     private void pair(String code, String port) {
@@ -246,8 +260,8 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private static String describe(int hz) {
-        return hz == 0 ? "Set to the headset's default." : "Set to " + hz + " Hz.";
+    private static String describe(Rate rate) {
+        return "Set to " + rate + ".";
     }
 
     private void run(String progress, Task task) {
