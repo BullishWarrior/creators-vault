@@ -107,7 +107,7 @@ def frame(S, t):
         PR(rider(PM, ang), dict(plug=[(0, 'grump'), (1.8, 'worry')], tie=[(0, 'worry'), (1.6, 'shock')], fact=[(0, 'shock'), (1.6, 'dead'), (2.4, 'scream')])[k], ARMS_, (8 * math.sin(t * 2), 0, 4))
         if k == 'plug': MX((0, 'wow', 'up', None, (0, -4, -4)), (.6, 'talk', 'chest', None, (6, 0, 5)), (le * .62, 'grin', 'tocam', None, (-4, 0, -4)), (le - .1, 'sly', 'wide', None, (0, -4, 5)), pos=(-6.0, -2.9)); w = out(dt / .4); cam = (mix(mix((-9.4, -11.6, 3.0), (-9.0, -10.8, 3.3), w), (-8.0, -10.2, 3.4), ease(u)), (-8.1, 0, 3.55), 47, -4 * (1 - w))
         else:
-            dance(*dict(tie=[(0, 'grin'), (.5, 'talk'), (1.8, 'sly')], fact=[(0, 'talk'), (1.6, 'proud'), (2.4, 'sly')])[k]); C = dict(tie=((-9.2, -13.2, 2.9), (-8.2, -12.5, 3.3)), fact=((-6.6, -12.7, 2.5), (-7.6, -12.1, 3.1)))[k]; cam = (mix(*C, ease(u)), (-7.75, 0, 3.1), 51)
+            dance(*dict(tie=[(0, 'grin'), (.5, 'talk'), (1.8, 'sly')], fact=[(0, 'talk'), (1.6, 'proud'), (2.4, 'sly')])[k]); C = dict(tie=((-9.2, -13.2, 2.9), (-8.2, -12.5, 3.3)), fact=((-6.6, -12.7, 2.5), (-7.6, -12.1, 3.1)))[k]; cam = (mix(*C, ease(u)), (-7.4, 0, 3.1), 49)
     elif k == 'back':
         PR(rider(PM, ang), [(0, 'worry'), (.5, 'shock'), (le + .1, 'sad')], ARMS_, (12 * math.sin(t * 3.4), 6 * math.sin(t * 2), 0), show=True); p = rider(PM, ang).translation; cam = (mix((p.x + 1.5, -4.3, 4.3), (p.x + .3, -3.4, 4.0), ease(u)), (p.x + .1, 3.4, p.z + .15), 40, -5 + 8 * u)
     elif k == 'joints':
