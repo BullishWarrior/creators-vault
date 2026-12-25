@@ -105,7 +105,7 @@ def frame(t):
     if k in ('tease', 'tease2', 'tease3'): ymin = 455
     if 1:
         for j, (n, p) in enumerate(m0['heads'].items()):
-            if p[2] > .3 and -60 < p[0] < W + 60 and k not in ('snap', 'pops', 'tease3') and not (n == 'MAX' and k in ('a1', 'a2', 'a3')): arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), .76 if isq else 1.0, j)
+            if p[2] > .3 and -60 < p[0] < W + 60 and k not in ('snap', 'pops', 'tease3') and not (n == 'MAX' and k in ('a1', 'a2', 'a3')) and not (n == 'DOG' and k == 'joints'): arr(NAME[n], COL[n], lp(p, m1['heads'].get(n)), .76 if isq else 1.0, j)
     if m0.get('label'): arr(m0['label'][0], (201, 138, 46), lp(m0['label'][1], (m1.get('label') or [0, None])[1]), 1.25)
     if qk:
         u = back(dt / .35); paste(im, qcard(qk, False), W / 2, 390 - (0 if k not in Q else (1 - u) * 500), 1 + .022 * pulse(t)) if isq else paste(im, banner(qk), W / 2, 235, back(dt / .28) * (1 + .03 * pulse(t)))
