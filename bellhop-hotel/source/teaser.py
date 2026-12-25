@@ -9,27 +9,35 @@ if mode=='guy':
 for e in json.load(open(ROOT+'/export/layout.json'))['layout']:
     if 'light' in e and -1<e['y']<13 and e['x']<34:
         p,c,o=hotel.LC[e['light']]; q=e['yaw']; lamp((e['x']+o[0]*math.cos(q)-o[1]*math.sin(q),e['y']+o[0]*math.sin(q)+o[1]*math.cos(q),e['z']+o[2]),p*1.25,c)
-lamp((-75,2.4,8.5),620,(1,.82,.62),r=1.1); w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background'].inputs; b[0].default_value=(1,.55,.32,1); b[1].default_value=.05
-sm=lambda x:(lambda u:u*u*(3-2*u))(min(max(x,0),1)); X1=-76.2; GX,GY=X1+8.1,5.9
+L=lamp((-75.5,2.6,8.5),560,(1,.82,.62),r=1.1); [setattr(o,'visible_camera',False) for o in bpy.data.objects if o.type=='LIGHT' and abs(o.location.x+75.5)<.01]; w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; b=w.node_tree.nodes['Background'].inputs; b[0].default_value=(1,.55,.32,1); b[1].default_value=.05
+sm=lambda x:(lambda u:u*u*(3-2*u))(min(max(x,0),1)); X1=-76.2; CY=8.5; GX,GY=X1+6.0,6.2 # where the player ends up, where he stops
 # ---- player camera
-cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera=cam; cam.data.lens=21.5; cam.data.clip_start=.05; cam.data.clip_end=500; cam.rotation_mode='QUATERNION'
-def camkey(f):
+cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera=cam; cam.data.lens=17.2; cam.data.clip_start=.05; cam.data.clip_end=500; cam.rotation_mode='QUATERNION'
+def camkey(f): # lens above = 92 degrees tall, measured from the reference clip
     run=1-sm((f-TURN0+4)/16); x=2+(X1-2)*min(1,(lambda u:u if u<.94 else .94+.06*math.sin(min((u-.94)/.06*math.pi/2,math.pi/2)))(f/TURN0)); st=f/9.5*math.pi # one step every 9.5 frames
-    bob=abs(math.sin(st))*.3*run; sway=math.sin(st)*.16*run; u=sm((f-TURN0)/(SET-TURN0)); y=6-1.9*sm((f-60)/60)+sway*.5
-    aim=math.atan2(GY-4.1,GX-X1); yaw=math.pi-(math.pi-aim)*u+.05*math.sin(f/23)*run; pitch=-.06+.02*math.sin(2*st)*run+.10*u
+    bob=abs(math.sin(st))*.16*run; sway=math.sin(st)*.12*run; u=sm((f-TURN0)/(SET-TURN0)); y=6+(CY-6)*sm((f-50)/62)+sway*.5
+    yaw=math.pi+(math.pi-math.radians(25))*u+.035*math.sin(f/23)*run; pitch=-.022+.012*math.sin(2*st)*run
     d=Vector((math.cos(yaw)*math.cos(pitch),math.sin(yaw)*math.cos(pitch),math.sin(pitch))); cam.location=(x,y,5.0+bob); cam.rotation_quaternion=d.to_track_quat('-Z','Y')@Quaternion((0,0,1),sway*.12)
     for ch in('location','rotation_quaternion'): cam.keyframe_insert(ch,frame=f)
     return run,st
 hands=[]
 if mode=='full':
     def m(n,c):
-        a=bpy.data.materials.new(n); a.use_nodes=True; a.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*c,1); a.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.7; return a
-    skin,slv=m('skin',(.80,.50,.05)),m('sleeve',(.03,.10,.30))
-    def box(par,loc,size,mt,rot=(0,0,0)):
-        bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=size; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.location=loc; o.rotation_euler=rot; o.parent=par; o.data.materials.append(mt); v=o.modifiers.new('b','BEVEL'); v.width=.045; v.segments=3
-    for g in(1,-1):
-        h=bpy.data.objects.new('hand',None); sc.collection.objects.link(h); h.parent=cam; hands.append((g,h))
-        box(h,(0,0,.55),(.36,.36,.9),slv); box(h,(0,0,-.02),(.32,.30,.34),skin); box(h,(0,-.02,-.30),(.34,.24,.32),skin,(.25,0,0)); box(h,(0,.06,-.50),(.33,.2,.24),skin,(.9,0,0)); box(h,(-g*.2,.08,-.12),(.13,.16,.34),skin,(.5,0,g*.2))
+        a=bpy.data.materials.new(n); a.use_nodes=True; q=a.node_tree.nodes['Principled BSDF'].inputs; q['Base Color'].default_value=(*c,1); q['Roughness'].default_value=.75; return a
+    glove,slv=m('glove',(.05,.27,.72)),m('sleeve',(.025,.10,.32))
+    def blob(par,parts,mt,voxel,faces):
+        """melt capsules (from, to, radius, radius) into one soft low-poly shape"""
+        import bmesh; bm=bmesh.new()
+        for a,b,r0,r1 in parts:
+            a,b=Vector((a[0],-a[1],a[2])),Vector((b[0],-b[1],b[2]))
+            for k in range(9): bmesh.ops.create_icosphere(bm,subdivisions=2,radius=r0+(r1-r0)*k/8,matrix=__import__('mathutils').Matrix.Translation(a.lerp(b,k/8)))
+        me=bpy.data.meshes.new('h'); bm.to_mesh(me); o=bpy.data.objects.new('h',me); sc.collection.objects.link(o); o.parent=par; me.materials.append(mt)
+        v=o.modifiers.new('r','REMESH'); v.mode='VOXEL'; v.voxel_size=voxel; v=o.modifiers.new('s','SMOOTH'); v.iterations=5; v=o.modifiers.new('d','DECIMATE'); v.ratio=faces
+    for g in(1,-1): # g=1 right hand; local z = up the arm, fingers curl away from the camera
+        h=bpy.data.objects.new('hand',None); sc.collection.objects.link(h); h.parent=cam; hands.append((g,h)); F=[]
+        for x,l in((-.19,.92),(0,1.0),(.19,.9)): F+=[((x*.85,0,.12),(x,-.02,.40*l),.135,.125),((x,-.02,.40*l),(x*.92,-.22,.56*l),.125,.115),((x*.92,-.22,.56*l),(x*.85,-.40,.50*l),.115,.095)]
+        blob(h,[((-.12,0,-.12),(.12,0,-.12),.2,.2),((-.13,0,.08),(.13,0,.08),.18,.18),((0,0,-.45),(0,0,-.1),.19,.21),((-g*.2,-.03,-.1),(-g*.38,-.12,.12),.13,.115),((-g*.38,-.12,.12),(-g*.36,-.24,.30),.115,.095)]+F,glove,.035,.30)
+        blob(h,[((0,0,-2.2),(0,0,-.5),.36,.29),((0,0,-.5),(0,0,-.42),.31,.31)],slv,.05,.25)
 # ---- Bellhop
 if mode!='bg':
     bellhop.ANIM.clear(); arm,ob=bellhop.make(bpy.data.materials['Palette'],coll('G'))
@@ -39,7 +47,7 @@ if mode!='bg':
     def grab(p): bellhop.pose(arm,p); return {b.name:b.rotation_quaternion.copy() for b in arm.pose.bones},arm.pose.bones['Hips'].location.copy()
     prev={}; arm.location=(60,6,0); arm.keyframe_insert('location',frame=TURN0-2); arm.keyframe_insert('location',frame=TURN0-1)
     for f in range(TURN0,END+1):
-        u=min(1,(f-TURN0)/(STOP-TURN0)); arm.location=(-8+(GX+8)*(u if u<.95 else .95+.05*math.sin((u-.95)/.05*math.pi/2)),6.6-.5*u+.35*math.sin(f/9)*(1-u),0); arm.rotation_euler=(0,0,-math.pi/2+(math.atan2(GY-4.1,GX-X1))*sm((u-.6)/.4)); wd=sm((f-STOP+3)/8)
+        u=min(1,(f-TURN0)/(STOP-TURN0)); arm.location=(-8+(GX+8)*(u if u<.95 else .95+.05*math.sin((u-.95)/.05*math.pi/2)),6.6-.5*u+.35*math.sin(f/9)*(1-u),0); arm.rotation_euler=(0,0,-math.pi/2+(math.atan2(GY-CY,GX-X1))*sm((u-.6)/.4)); wd=sm((f-STOP+3)/8)
         Q={}
         if wd<1: qa,la=grab(bellhop.chase((f%18)/18))
         if wd>0: qb,lb=grab(dances.fluid('teaser',routine,24,2+max(f-STOP,0)/12,bellhop.BB))
@@ -54,10 +62,10 @@ if mode!='bg':
 for f in range(-1,SET+2):
     run,st=camkey(f)
     for g,h in hands: # arms pump opposite to each other, then drop out of view after the turn
-        a=math.sin(st)*g; h.location=(g*(.82-.2*max(a,0)),-1.35+.55*a*run-1.9*(1-run),-1.7-.2*a); h.rotation_euler=(.8+.4*a,0,g*(.1+.2*max(a,0))) ; h.keyframe_insert('location',frame=f); h.keyframe_insert('rotation_euler',frame=f)
+        up=sm((math.sin(st)*g+.25)/1.0)*run; h.location=(g*(.78-.26*up),-2.85+1.7*up,-1.72); h.rotation_euler=(-math.pi/2-.2-.4*up,0,g*(.12+.26*up)); h.keyframe_insert('location',frame=f); h.keyframe_insert('rotation_euler',frame=f)
 R=sc.render; res=(540,960)
-if mode=='bg': cycles(64,res,.8); sc.frame_set(SET+1); R.filepath=sys.argv[2]; bpy.ops.render.render(write_still=True)
+if mode=='bg': cycles(64,res,1.0); sc.frame_set(SET+1); R.filepath=sys.argv[2]; bpy.ops.render.render(write_still=True)
 else:
-    out,a,z,st=sys.argv[2],*map(int,sys.argv[3:6]); os.makedirs(out,exist_ok=True); cycles(6 if mode=='full' else 5,res,.8); R.threads_mode='FIXED'; R.threads=int(os.environ.get('THREADS','2')); R.use_persistent_data=True; sc.cycles.max_bounces=3; R.use_motion_blur=True; R.motion_blur_shutter=.35
+    out,a,z,st=sys.argv[2],*map(int,sys.argv[3:6]); os.makedirs(out,exist_ok=True); cycles(6 if mode=='full' else 5,res,1.0); R.threads_mode='FIXED'; R.threads=int(os.environ.get('THREADS','2')); R.use_persistent_data=True; sc.cycles.max_bounces=3; R.use_motion_blur=True; R.motion_blur_shutter=.35
     if mode=='guy': bpy.ops.mesh.primitive_plane_add(size=18,location=(GX,6,.02)); bpy.context.object.is_shadow_catcher=True; R.film_transparent=True; R.image_settings.color_mode='RGBA'
     for f in range(a,z,st): sc.frame_set(f); R.filepath=f'{out}/{f:03d}.png'; bpy.ops.render.render(write_still=True)
