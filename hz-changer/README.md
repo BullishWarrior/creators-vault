@@ -8,14 +8,15 @@ allowed to change that setting directly, which is why the app needs developer mo
 
 ## Set up
 
-1. Get `release/HzChanger-1.1.apk` onto the headset and install it:
+1. Get `release/HzChanger-1.2.apk` onto the headset and install it:
    - **On the headset:** download it in Browser. In Files, tap its three dots, then **Open with** and
      **Package Installer**.
-   - **From a computer:** use SideQuest or `adb install -r HzChanger-1.1.apk`.
+   - **From a computer:** use SideQuest or `adb install -r HzChanger-1.2.apk`.
 2. Open Hz Changer from the app library. It may be under Unknown Sources.
-3. Tap **Open Android settings**. On the App info page, tap **Open**.
-4. Go to **About headset** and tap **Build number** 7 times.
-5. Go back to **System**, **Developer options**. Turn on **Wireless debugging** and allow the network.
+3. Tap **Open About**, then tap **Build number** 7 times.
+4. Go back to Hz Changer and tap **Open Developer options**. Turn on **Wireless debugging** and allow the
+   network.
+5. If those buttons open the normal Quest settings, tap **Backup: App info**, then **Open**.
 6. Tap the words **Wireless debugging**, then **Pair device with pairing code**. Leave that window open
    beside Hz Changer.
 7. Type the code into Hz Changer and tap **Pair**.

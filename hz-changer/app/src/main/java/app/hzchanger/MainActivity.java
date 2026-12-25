@@ -29,6 +29,7 @@ import io.github.muntashirakon.adb.AdbPairingRequiredException;
 
 public final class MainActivity extends Activity {
     private static final int[] RATES = {50, 60, 72, 80, 90};
+    private static final String ANDROID_SETTINGS = "com.android.settings";
     private static final int SLIDER_MIN = 5;
     private static final int SLIDER_MAX = 320;
     // Rates outside this range undo themselves unless the user confirms the display still works.
@@ -89,13 +90,19 @@ public final class MainActivity extends Activity {
         add(button("Check current setting", () -> run("Checking…", () -> describe(controller.read()))));
 
         text("One-time setup", 22, Color.WHITE);
-        text("1. Tap Open Android settings below. On the App info page, tap Open.\n"
-                + "2. Go to About headset and tap Build number 7 times.\n"
-                + "3. Go back, then System, Developer options. Turn on Wireless debugging and allow this network.\n"
-                + "4. Tap the words Wireless debugging, then \"Pair device with pairing code\".\n"
-                + "5. Keep that window open beside this one. Type its 6-digit code here and press Pair.",
-                16, 0xFFDDE2EA);
-        add(button("Open Android settings", this::openSettings));
+        text("Step 1. Open About, scroll down and tap Build number 7 times.", 16, 0xFFDDE2EA);
+        add(button("Open About", () -> openSettings(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))));
+        text("Step 2. Open Developer options and turn on Wireless debugging. Then tap the words Wireless "
+                + "debugging, and \"Pair device with pairing code\".", 16, 0xFFDDE2EA);
+        add(button("Open Developer options", () -> openSettings(
+                new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+                        .putExtra(":settings:fragment_args_key", "toggle_adb_wireless"))));
+        text("If those open the normal Quest settings, use this button, then tap Open on the page it shows.",
+                14, 0xFFB5BDC9);
+        add(button("Backup: App info", () -> openSettings(new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ANDROID_SETTINGS)))));
+        text("Step 3. Keep the code window open beside this one. Type its 6-digit code here. The 5-digit "
+                + "code in Quest settings is a different one.", 16, 0xFFDDE2EA);
         EditText code = field("6-digit pairing code");
         EditText port = field("Pairing port (only if it isn't found)");
         add(button("Pair", () -> pair(code.getText().toString(), port.getText().toString())));
@@ -265,15 +272,19 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * Newer Horizon OS versions block direct links to developer options. The App info page for
-     * Android's own Settings app still opens, and its Open button leads to the full settings.
+     * Opens a page in Android's own Settings app, beside this one so the pairing window stays open.
+     * Without the package name, Horizon OS can send the request to Meta's settings instead.
      */
-    private void openSettings() {
+    private void openSettings(Intent page) {
+        page.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
         try {
-            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.parse("package:com.android.settings")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (ActivityNotFoundException | SecurityException e) {
-            status.setText("Couldn't open Android settings on this headset version.");
+            startActivity(new Intent(page).setPackage(ANDROID_SETTINGS));
+        } catch (ActivityNotFoundException | SecurityException blocked) {
+            try {
+                startActivity(page);
+            } catch (ActivityNotFoundException | SecurityException e) {
+                status.setText("This headset blocked that page. Try the other buttons.");
+            }
         }
     }
 
