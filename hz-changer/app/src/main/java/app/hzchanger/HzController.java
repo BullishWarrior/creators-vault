@@ -1,6 +1,8 @@
 package app.hzchanger;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -52,9 +54,13 @@ final class HzController {
         if (rate.slowsGames() || wasSlowed) sleepAndWake();
     }
 
-    /** Runs detached, because sleeping can drop the connection before the wake command is sent. */
+    /**
+     * Runs in its own session, because sleeping can drop the connection before the wake command is
+     * sent. The short wait lets that session start before this connection closes.
+     */
     private void sleepAndWake() throws Exception {
-        shell("(nohup sh -c 'sleep 1; input keyevent 26; sleep 2; input keyevent 26' </dev/null >/dev/null 2>&1 &)");
+        shell("(setsid nohup sh -c 'sleep 1; input keyevent 26; sleep 2; input keyevent 26'"
+                + " </dev/null >/dev/null 2>&1 &); sleep 0.5");
     }
 
     /** Sets the experimental prediction amount, or clears it when amount is 0. */
@@ -86,7 +92,11 @@ final class HzController {
     void pair(String code, int port) throws Exception {
         String host = LOCALHOST;
         if (port == 0) {
-            InetSocketAddress found = findPairingService();
+            InetSocketAddress found = find(AdbMdns.SERVICE_TYPE_TLS_PAIRING);
+            if (found == null) {
+                throw new IOException("Couldn't find the pairing window. Keep it open next to this app, "
+                        + "or type its port (the digits after the colon).");
+            }
             host = found.getAddress().getHostAddress();
             port = found.getPort();
         }
@@ -98,10 +108,11 @@ final class HzController {
         }
     }
 
-    private InetSocketAddress findPairingService() throws Exception {
+    /** Looks for one of this headset's own ADB services. Returns null if none turns up in time. */
+    private InetSocketAddress find(String serviceType) throws Exception {
         AtomicReference<InetSocketAddress> found = new AtomicReference<>();
         CountDownLatch latch = new CountDownLatch(1);
-        AdbMdns mdns = new AdbMdns(context, AdbMdns.SERVICE_TYPE_TLS_PAIRING, (address, port) -> {
+        AdbMdns mdns = new AdbMdns(context, serviceType, (address, port) -> {
             if (address != null && port > 0) {
                 found.set(new InetSocketAddress(address, port));
                 latch.countDown();
@@ -109,10 +120,7 @@ final class HzController {
         });
         mdns.start();
         try {
-            if (!latch.await(15, TimeUnit.SECONDS)) {
-                throw new IOException("Couldn't find the pairing window. Keep it open next to this app, "
-                        + "or type its port (the digits after the colon).");
-            }
+            latch.await(15, TimeUnit.SECONDS);
         } finally {
             mdns.stop();
         }
@@ -122,24 +130,39 @@ final class HzController {
     private void connect() throws Exception {
         Adb adb = Adb.get(context);
         if (adb.isConnected()) return;
-        if (isTcpipOpen()) {
+        if (isOpen(TCPIP_PORT)) {
             if (!adb.connect(LOCALHOST, TCPIP_PORT)) {
                 throw new IOException("Not allowed yet. Accept the USB debugging prompt, then try again.");
             }
             return;
         }
-        try {
-            if (!adb.connectTls(context, 15_000)) throw new IOException("Couldn't connect to the headset.");
-        } catch (IOException | InterruptedException e) {
-            // The library reports a timeout as an interrupt, and a stale address as a blank IOException.
-            throw new IOException("Couldn't connect. Turn Wireless debugging off and on in developer "
-                    + "settings, then try again.", e);
+        // Android can stop announcing the port while it is still open, so try the last one first.
+        SharedPreferences saved = context.getSharedPreferences("adb", Context.MODE_PRIVATE);
+        int lastPort = saved.getInt("port", 0);
+        if (lastPort != 0 && isOpen(lastPort)) {
+            try {
+                if (adb.connect(LOCALHOST, lastPort)) return;
+            } catch (IOException e) {
+                Log.w("HzChanger", "The last port no longer works", e);
+            }
+            adb.disconnect();
         }
+        InetSocketAddress found = find(AdbMdns.SERVICE_TYPE_TLS_CONNECT);
+        try {
+            if (found != null && adb.connect(found.getAddress().getHostAddress(), found.getPort())) {
+                saved.edit().putInt("port", found.getPort()).apply();
+                return;
+            }
+        } catch (IOException e) {
+            Log.w("HzChanger", "Couldn't connect to " + found, e);
+        }
+        throw new IOException("Couldn't connect. Turn Wireless debugging off and on in developer "
+                + "settings, then try again.");
     }
 
-    private static boolean isTcpipOpen() {
+    private static boolean isOpen(int port) {
         try (Socket socket = new Socket()) {
-            socket.connect(new InetSocketAddress(LOCALHOST, TCPIP_PORT), 500);
+            socket.connect(new InetSocketAddress(LOCALHOST, port), 500);
             return true;
         } catch (IOException e) {
             return false;
