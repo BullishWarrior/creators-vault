@@ -111,8 +111,10 @@ final class HzController {
         }
         try {
             if (!adb.connectTls(context, 15_000)) throw new IOException("Couldn't connect to the headset.");
-        } catch (InterruptedException e) { // How the library reports a timeout.
-            throw new IOException("Wireless debugging looks off. Turn it on, then try again.", e);
+        } catch (IOException | InterruptedException e) {
+            // The library reports a timeout as an interrupt, and a stale address as a blank IOException.
+            throw new IOException("Couldn't connect. Turn Wireless debugging off and on in developer "
+                    + "settings, then try again.", e);
         }
     }
 

@@ -9,7 +9,7 @@ allowed to change that setting directly, which is why the app needs developer mo
 ## Set up
 
 1. Turn on developer mode for the headset in the Meta Horizon phone app.
-2. Install the APK with SideQuest, or run `adb install -r app-release.apk`.
+2. Install `release/HzChanger-1.0.apk` with SideQuest, or run `adb install -r HzChanger-1.0.apk`.
 3. Open Hz Changer from the Unknown Sources section of the app library.
 4. Tap **Open developer settings** and turn on **Wireless debugging**.
 5. Choose **Pair device with pairing code** and leave that window open.
