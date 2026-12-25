@@ -1,10 +1,12 @@
 package app.hzchanger;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.Log;
@@ -13,23 +15,34 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.IntConsumer;
 
 import io.github.muntashirakon.adb.AdbPairingRequiredException;
 
 public final class MainActivity extends Activity {
-    private static final int[] RATES = {60, 72, 80, 90};
+    private static final int[] RATES = {50, 60, 72, 80, 90};
+    private static final int SLIDER_MIN = 5;
+    private static final int SLIDER_MAX = 320;
+    // Rates outside this range undo themselves unless the user confirms the display still works.
+    private static final int USUAL_MIN = 60;
+    private static final int USUAL_MAX = 120;
+    private static final int KEEP_SECONDS = 15;
+    private static final int PREDICTION_MAX = 100;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final List<Button> buttons = new ArrayList<>();
     private HzController controller;
     private LinearLayout page;
     private TextView status;
+    private CountDownTimer keepTimer;
+    private int previousHz;
 
     private interface Task {
         String run() throws Exception;
@@ -45,10 +58,20 @@ public final class MainActivity extends Activity {
         page.setPadding(dp(24), dp(20), dp(24), dp(24));
         ScrollView scroll = new ScrollView(this);
         scroll.addView(page);
-        setContentView(scroll);
 
         text("Hz Changer", 28, Color.WHITE);
         status = text("Pick a rate. First time? Do the setup below.", 18, 0xFF8FC7FF);
+
+        // The status stays put while the rest scrolls, so results are always visible.
+        page.removeView(status);
+        status.setPadding(dp(24), dp(12), dp(24), dp(12));
+        status.setBackgroundColor(0xFF1E2530);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(status, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        setContentView(root);
 
         LinearLayout row = new LinearLayout(this);
         page.addView(row);
@@ -56,9 +79,12 @@ public final class MainActivity extends Activity {
             Button button = button(hz + " Hz", () -> apply(hz));
             row.addView(button, new LinearLayout.LayoutParams(0, dp(72), 1));
         }
-        text("60 Hz is meant for Quest 2 video apps and may be ignored. 72 Hz is the safe low choice.",
-                14, 0xFFB5BDC9);
-        add(button("Reset to default", () -> apply(0)));
+        addSlider();
+        addPredictionSlider();
+        add(button("Reset everything", () -> run("Resetting…", () -> {
+            controller.reset();
+            return "Everything is back to default. Close and reopen your game.";
+        })));
         add(button("Check current setting", () -> run("Checking…", () -> describe(controller.read()))));
 
         text("One-time setup", 22, Color.WHITE);
@@ -75,9 +101,122 @@ public final class MainActivity extends Activity {
                 + "back on then. Turn it off when you don't need it.", 14, 0xFFB5BDC9);
     }
 
+    private void addSlider() {
+        TextView label = text("", 20, Color.WHITE);
+        SeekBar slider = new SeekBar(this);
+        slider.setMin(SLIDER_MIN);
+        slider.setMax(SLIDER_MAX);
+        add(slider);
+        TextView hint = text("", 14, 0xFFFFC773);
+        slider.setOnSeekBarChangeListener(new SliderListener(hz -> {
+            label.setText("Custom: " + hz + " Hz");
+            hint.setText(hint(hz));
+        }));
+        slider.setProgress(72);
+        add(button("Apply custom rate", () -> apply(slider.getProgress())));
+    }
+
+    private void addPredictionSlider() {
+        TextView label = text("", 20, Color.WHITE);
+        SeekBar slider = new SeekBar(this);
+        slider.setMax(PREDICTION_MAX);
+        add(slider);
+        text("Experimental. Uses unofficial settings that newer headset software may ignore. If tracking "
+                + "feels wrong, set it to 0. Some games ban players for this.", 14, 0xFFFFC773);
+        slider.setOnSeekBarChangeListener(new SliderListener(
+                amount -> label.setText("Controller prediction: " + (amount == 0 ? "off" : amount))));
+        label.setText("Controller prediction: off");
+        add(button("Apply prediction", () -> {
+            int amount = slider.getProgress();
+            run("Setting prediction…", () -> {
+                controller.setPrediction(amount);
+                return amount == 0 ? "Prediction is off. Close and reopen your game."
+                        : "Prediction saved at " + amount + ". Close and reopen your game to test it.";
+            });
+        }));
+    }
+
+    private static final class SliderListener implements SeekBar.OnSeekBarChangeListener {
+        private final IntConsumer onChange;
+
+        SliderListener(IntConsumer onChange) {
+            this.onChange = onChange;
+        }
+
+        @Override
+        public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {
+            onChange.accept(value);
+        }
+
+        @Override
+        public void onStartTrackingTouch(SeekBar bar) {
+        }
+
+        @Override
+        public void onStopTrackingTouch(SeekBar bar) {
+        }
+    }
+
+    private static String hint(int hz) {
+        if (hz < USUAL_MIN) {
+            return "Not an official Quest rate. It may be ignored or flicker. Don't use it if flashing "
+                    + "light can affect you or cause seizures.";
+        }
+        if (hz < 72) return "60 Hz is meant for Quest 2 video apps. Others in this range may be ignored.";
+        if (hz <= USUAL_MAX) return "72, 80, 90 and 120 Hz are the usual rates. Others may be ignored.";
+        if (hz <= 207) return "Above 120 Hz needs a Quest 3 on recent software.";
+        return "Above what Quest screens normally support. Expect it to be ignored.";
+    }
+
     private void apply(int hz) {
-        run(hz == 0 ? "Resetting…" : "Setting " + hz + " Hz…",
-                () -> describe(controller.set(hz)) + " Close and reopen your game to use it.");
+        boolean unusual = hz < USUAL_MIN || hz > USUAL_MAX;
+        run("Setting " + hz + " Hz…", () -> {
+            int before = unusual ? controller.read() : 0;
+            String result = describe(controller.set(hz));
+            if (unusual) {
+                if (isDestroyed()) return describe(controller.set(before));
+                runOnUiThread(() -> askToKeep(hz, before));
+            }
+            return result + " Close and reopen your game to use it.";
+        });
+    }
+
+    /** Undoes an unusual rate unless the user confirms, in case the display became unusable. */
+    private void askToKeep(int hz, int before) {
+        previousHz = before;
+        if (isDestroyed()) return;
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Keep " + hz + " Hz?")
+                .setMessage(" ")
+                .setCancelable(false)
+                .setPositiveButton("Keep", (d, which) -> stopTimer())
+                .setNegativeButton("Undo", (d, which) -> {
+                    stopTimer();
+                    undo();
+                })
+                .show();
+        keepTimer = new CountDownTimer(KEEP_SECONDS * 1000L, 1000) {
+            @Override
+            public void onTick(long left) {
+                dialog.setMessage("Undoing in " + (left / 1000 + 1) + " seconds.");
+            }
+
+            @Override
+            public void onFinish() {
+                keepTimer = null;
+                dialog.dismiss();
+                undo();
+            }
+        }.start();
+    }
+
+    private void stopTimer() {
+        if (keepTimer != null) keepTimer.cancel();
+        keepTimer = null;
+    }
+
+    private void undo() {
+        run("Undoing…", () -> describe(controller.set(previousHz)));
     }
 
     private void pair(String code, String port) {
@@ -132,6 +271,10 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (keepTimer != null) {
+            stopTimer();
+            undo();
+        }
         worker.shutdown();
         super.onDestroy();
     }

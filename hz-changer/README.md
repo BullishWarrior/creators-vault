@@ -1,6 +1,7 @@
 # Hz Changer
 
-A small Android app that lowers the refresh rate on a Meta Quest: 60, 72, 80 or 90 Hz, plus reset.
+A small Android app that lowers the refresh rate on a Meta Quest. It has buttons for 50, 60, 72, 80
+and 90 Hz, a slider from 5 to 320 Hz, and reset.
 
 It connects to the headset's own ADB service and sets `debug.oculus.refreshRate`. Normal apps aren't
 allowed to change that setting directly, which is why the app needs developer mode and pairing.
@@ -22,7 +23,15 @@ Then pick a rate in the app and accept the debugging prompt. No pairing code is 
 
 - Meta doesn't document this setting as applying to every app, so some games may ignore it.
 - "Set to 72 Hz" means the setting was saved. Check the real rate with OVR Metrics Tool.
+- **Controller prediction is experimental.** It sets three unofficial `debug.oculus.phaseSync` options that
+  players have shared. Meta doesn't document them, newer headset software may ignore them, and the
+  meaning of the 0 to 100 value isn't known. Multiplayer games may treat it as cheating.
 - The setting clears when the headset restarts.
+- The slider can ask for any rate, but the screen can't show them all. Quest 3S stops at 120 Hz. Quest 3
+  normally stops at 207 Hz. Rates below 60 Hz aren't official on any Quest.
+- Very low rates may flicker. Don't use them if flashing light can affect you or cause seizures.
+- Rates below 60 or above 120 Hz undo themselves after 15 seconds unless you tap **Keep**. Restarting the
+  headset also clears the setting.
 - 60 Hz is meant for video apps on Quest 2.
 - Turn Wireless debugging off when you aren't using it.
 

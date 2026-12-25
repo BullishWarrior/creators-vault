@@ -17,6 +17,10 @@ import io.github.muntashirakon.adb.android.AdbMdns;
 /** Reads and writes the headset's refresh rate override. Every method blocks. */
 final class HzController {
     private static final String PROP = "debug.oculus.refreshRate";
+    // Reported by players as adding tracking prediction. Meta doesn't document these.
+    private static final String PHASE_SYNC = "debug.oculus.phaseSync";
+    private static final String PHASE_DELAY = "debug.oculus.phaseSyncDelayOverride";
+    private static final String PHASE_PADDING = "debug.oculus.phaseSyncAdditionalPadding";
     private static final String LOCALHOST = "127.0.0.1";
     private static final int TCPIP_PORT = 5555;
 
@@ -37,6 +41,23 @@ final class HzController {
         return actual;
     }
 
+    /** Sets the experimental prediction amount, or clears it when amount is 0. */
+    void setPrediction(int amount) throws Exception {
+        String toggle = amount == 0 ? "''" : "1";
+        String value = amount == 0 ? "''" : Integer.toString(amount);
+        int actual = parse(shell("setprop " + PHASE_SYNC + " " + toggle
+                + "; setprop " + PHASE_DELAY + " " + toggle
+                + "; setprop " + PHASE_PADDING + " " + value
+                + "; getprop " + PHASE_PADDING));
+        if (actual != amount) throw new IOException("The headset refused the prediction change.");
+    }
+
+    /** Clears everything this app can set. */
+    void reset() throws Exception {
+        setPrediction(0);
+        set(0);
+    }
+
     /** Returns the current override, or 0 when there is none. */
     int read() throws Exception {
         return parse(shell("getprop " + PROP));
@@ -50,7 +71,12 @@ final class HzController {
             host = found.getAddress().getHostAddress();
             port = found.getPort();
         }
-        Adb.get(context).pair(host, port, code);
+        try {
+            Adb.get(context).pair(host, port, code);
+        } catch (Exception e) {
+            throw new IOException("Pairing didn't work. Check the code, or open a new pairing window "
+                    + "and use its new code.", e);
+        }
     }
 
     private InetSocketAddress findPairingService() throws Exception {
