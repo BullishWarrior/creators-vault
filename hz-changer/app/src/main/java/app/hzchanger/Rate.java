@@ -9,9 +9,10 @@ final class Rate {
     /** Below this, the screen can't slow down any more, so the game is slowed instead. */
     static final int LOWEST_SCREEN_HZ = 60;
 
-    // Built only from rates Meta lists for Quest 2 and intervals Meta lists (1 to 3).
+    // Built from rates Meta lists for Quest 2 and intervals Meta lists (1 to 3). Meta says 100 Hz
+    // depends on which display the headset has, so it is only used for 50, which needs it.
     private static final Rate[] SLOW = {
-            new Rate(60, 1), new Rate(90, 2), new Rate(80, 2), new Rate(72, 2),
+            new Rate(60, 1), new Rate(100, 2), new Rate(90, 2), new Rate(80, 2), new Rate(72, 2),
             new Rate(90, 3), new Rate(72, 3), new Rate(60, 3)};
 
     final int hz;

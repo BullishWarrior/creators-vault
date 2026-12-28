@@ -39,7 +39,7 @@ final class Adb extends AbsAdbConnectionManager {
 
     private Adb(Context context) throws Exception {
         setApi(Build.VERSION.SDK_INT);
-        setTimeout(30, TimeUnit.SECONDS);
+        setTimeout(10, TimeUnit.SECONDS);
 
         File keyFile = new File(context.getFilesDir(), "adb.key");
         File certFile = new File(context.getFilesDir(), "adb.crt");
