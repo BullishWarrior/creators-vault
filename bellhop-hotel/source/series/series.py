@@ -398,7 +398,7 @@ for o in bpy.data.objects:
 cycles(SPP,(W,H),EX[0]+(0 if TOWN else .45)); r_=sc.render; cy=sc.cycles; cy.max_bounces=3 if HQ else 2; cy.diffuse_bounces=int(os.environ.get('DB',1)); cy.glossy_bounces=2; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=False; cy.denoising_quality='FAST'; cy.denoising_prefilter='FAST'; r_.use_persistent_data=True; r_.threads_mode='FIXED'; r_.threads=int(os.environ.get('THREADS','2')); sc.render.image_settings.file_format='PNG'; os.makedirs(OUT,exist_ok=True)
 import time
 if HQ:
-    import look; look.room_materials(); look.cast_materials(MT); look.comp(**LK); UP(0); d_=sc.camera.data.dof; d_.use_dof=FOC[0] is not None; r_.use_motion_blur=not os.environ.get('NOMB'); r_.motion_blur_shutter=.5; sc.render.fps=FPS; t0=time.time(); print('BAKED',look.bake(UP,NF,FPS),'curves',round(time.time()-t0,1),'s')
+    import look; look.room_materials(); look.cast_materials(MT); look.comp(**LK); UP(0); d_=sc.camera.data.dof; d_.use_dof=FOC[0] is not None; r_.use_motion_blur=not os.environ.get('NOMB'); r_.motion_blur_shutter=.35; sc.render.fps=FPS; t0=time.time(); print('BAKED',look.bake(UP,NF,FPS),'curves',round(time.time()-t0,1),'s')
 def draw(t,f):
     if HQ: sc.frame_set(int(round(t*FPS))+1)
     UP(t); bpy.context.view_layer.update(); r_.filepath=f; bpy.ops.render.render(write_still=True)

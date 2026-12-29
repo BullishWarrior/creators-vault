@@ -48,7 +48,13 @@ def bake(UP,NF,FPS):
     """Turn the per-frame acting into keyframes so Cycles can blur real movement. Frame i of the shot = scene frame i+1."""
     sc=bpy.context.scene; ob=[o for o in bpy.data.objects if o.type in('EMPTY','MESH','CAMERA','LIGHT','ARMATURE','FONT')]; arm=[o for o in ob if o.type=='ARMATURE']; cam=sc.camera
     P={}
-    def rec(key,v): P.setdefault(key,[]).append(v)
+    def near(r,p): # an angle set can be written in two ways (and with extra full turns): take the one closest to the previous frame, so nothing spins between frames
+        T=2*math.pi; f=lambda q:[x-T*round((x-y)/T) for x,y in zip(q,p)]
+        return tuple(min((f(r),f((r[0]+math.pi,math.pi-r[1],r[2]+math.pi))),key=lambda q:sum(abs(x-y) for x,y in zip(q,p))))
+    def rec(key,v):
+        L=P.setdefault(key,[])
+        if L and len(v)==3 and isinstance(v[1],tuple): p=L[-1][1]; r=v[1]; v=(v[0],near(r,p) if len(r)==3 else tuple(-x for x in r) if sum(x*y for x,y in zip(r,p))<0 else r,v[2])
+        L.append(v)
     for i in range(-1,NF+1):
         UP(min(max(i,0),NF-1)/FPS if i in(-1,NF) else i/FPS)
         for o in ob: rec((o,None),(tuple(o.location),tuple(o.rotation_euler),tuple(o.scale)))
@@ -76,7 +82,7 @@ def bake(UP,NF,FPS):
         for i in range(1,len(r)): # no spinning the long way round
             if len(r[i])==4:
                 if sum(x*y for x,y in zip(r[i],r[i-1]))<0: r[i]=[-x for x in r[i]]
-            else: r[i]=[x-2*math.pi*round((x-y)/(2*math.pi)) for x,y in zip(r[i],r[i-1])]
+            else: r[i]=list(near(r[i],r[i-1]))
         for c,(p,k) in enumerate((('location',3),(rp,len(r[0])),('scale',3))):
             for j in range(k): curve(o,pre+p,j,[x[c][j] if c!=1 else y[j] for x,y in zip(v,r)])
     sc.frame_start=1; sc.frame_end=NF; return n

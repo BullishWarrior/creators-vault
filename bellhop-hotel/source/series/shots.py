@@ -39,7 +39,7 @@ PARTS={
    S('p2_story',24,[L('11_2',.1),F('candle',0,.4,d=1.9),F('gramo',1.75,1.15,s=.9,d=2.95,fi=.15,fo=.25),F('stopm',4.45,.45),F('belly',4.75,1.1),F('jaw',4.9,.9),F('candle',6.45,.4,d=1.7),F('dance',8.08,.75,s=.45,d=1.75,fo=.15),F('dread',6.4,.6,s=7,d=5,fi=1.5,fo=.4),F('boom',9.86,.7)],.35,cuts=[('p2_past',1.88,4.60),('p2_hungry',4.60,6.42),('p2_always',8.12,9.84)]),
    S('p2_ifhe',24,[L('12_2',.1),F('heart',0,.45,d=2.3)],.25),
    S('p2_dinner',24,[L('11_3',.15),F('candle',0,.5,d=4.2,fo=.05),F('dread',0,.6,s=9,d=5.4,fi=.6),F('boom',1.35,.55),F('puff',4.15,.9),F('vanish',4.2,.35)],.55),
-   S('p2_pieces',24,[L('11_4',.1),F('magic',1.35,.8),F('clank',1.6,.25),F('clank',1.8,.25),F('clank',2.0,.25),F('clank',2.2,.25),F('clank',2.4,.25),F('assemble',3.25,1.0),F('bigbell',4.38,.8),F('whoosh',4.0,.5),F('elevator',5.2,.45)],.5),
+   S('p2_pieces',24,[L('11_4',.1),F('magic',.4,.8),F('clank',.5,.25),F('clank',.7,.25),F('clank',.9,.25),F('clank',1.1,.25),F('clank',1.3,.25),F('assemble',3.25,1.0),F('bigbell',4.38,.8),F('whoosh',4.0,.5),F('elevator',5.2,.45)],.5),
    S('p2_theo',24,[L('12_3',.2),F('walk',0,.95,d=4.8),F('hum',0,.35,d=4.8,fi=.5)],.3),
    S('p2_selfie',24,[L('15_1',.15),F('live',.1,.55),F('live',1.6,.35,s=2)],.35,music=('dance',.5,1500),live=1,off=10),
    S('p2_run',24,[L('13_0',.05),F('sprint',-.6,1.2),F('breath',.4,.4),F('riser',.2,.5)],.1,music=('dance',.35,900)),

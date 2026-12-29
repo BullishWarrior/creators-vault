@@ -69,7 +69,7 @@ def p2_locked():
     lobby(1.1); d=Act('dad',-27.35,-9.0,B,'s'); lamp((-23.5,-14.5,7),520,(1,.80,.6),r=1); lamp((-25,-3.5,7),170,(.5,.68,1),r=.8); spec((-22,-10,10),110,(1,.75,.5)); dr=[o for o in bpy.data.objects if o.name=='Door_056'][0]; r0=dr.rotation_euler.z; a,b=WT('16_0',2),WT('16_0',6)
     def up(t):
         q=(1-ramp(t,a-.1,a+.15)*(1-ramp(t,b-.15,b))); s=S1(t*4.3)*q; bang=ramp(t,b-.12,b+.02)*(1-ramp(t,b+.25,b+.6)); d.at(t,arms=((1.5+.14*s+.7*bang,-.1),(1.5+.14*s+.7*bang,-.1)),lean=-.10+.15*s+.12*bang,head=(0,0,.95*ramp(t,a-.1,a+.25)*(1-ramp(t,b-.2,b))),yaw=B+.10+.42*ramp(t,a-.1,a+.3)*(1-ramp(t,b-.25,b)),sq=.03*s,mood='s' if t<b else 't')
-        dr.rotation_euler.z=r0+.014*S1(t*8.6)*q+.012*bang*S1(t*13); fly(t,[(0,(-22.9,-18.0,4.6),(-27.8,-9.2,4.4),34,(-27,-9.3,4.6),.45),(LEN,(-24.0,-15.6,4.5),(-27.6,-9.2,4.6),34,(-27,-9.3,4.6),.45)],.05,.05*q+.10*bang)
+        dr.rotation_euler.z=r0+.014*S1(t*8.6)*q+.012*bang*S1(t*13); fly(t,[(0,(-22.9,-18.0,4.6),(-27.8,-9.2,4.4),34,(-27,-9.3,4.6),.45),(LEN,(-24.0,-15.6,4.5),(-27.6,-9.2,4.6),34,(-27,-9.3,4.6),.45)],.04,.025*q+.06*bang)
     return up
 def witch(ex=.72,a=-29.2,b=-25.3):
     lobby(ex); v=Act('vesper',-24.2,-27,W_,arms=((1.15,-.2),(.9,-.45))); c1=candle(-21.1,a); c2=candle(-21.5,b,.8); lamp((-26.6,-23.6,8.5),150,(.42,.60,1),r=.7); lamp((-19.5,-27.5,7.5),90,(1,.72,.45),r=.8)
@@ -113,7 +113,7 @@ def p2_always(): # only his shadow, dancing on the wallpaper
     return up
 @shot
 def p2_ifhe():
-    lobby(.8); f=family('s',True); lamp((-20.5,-26.5,8),170,(1,.72,.48),r=1); lamp((-10.5,-33.5,7),150,(.5,.68,1),r=.8); k=WT('12_2',4)
+    lobby(.8); f=family('s',True); lamp((-20.5,-27.5,7),420,(1,.72,.48),r=1); lamp((-10.5,-33.5,7),150,(.5,.68,1),r=.8); k=WT('12_2',4)
     def up(t):
         f[2].at(t,mood='s' if t<k else 't',head=(-.12,.05,.05),lean=.05+.10*ramp(t,.2,1.0),arms=((.3,.2),(.3,.2)),gz=0); f[4].at(t,x=-12.9,y=-32.3,head=(-.05,0,.25+.3*ramp(t,1.2,1.6)),gz=2); f[1].at(t,x=-13.2,y=-28.4,head=(0,0,-.35),gz=1); f[0].at(t); f[3].at(t)
         fly(t,[(0,(-20.2,-31.6,5.9),(-15,-30.5,3.75),38,(-15.4,-30.4,4),.35),(2.4,(-19.3,-31.4,5.7),(-15,-30.5,3.85),40,(-15.4,-30.4,4),.35)],.03)
@@ -130,7 +130,7 @@ def pieces():
     ns=sorted(n.name for n in bpy.data.meshes if n.name.startswith('Part') and n.name[4:5].isdigit())[:5]; return ns
 @shot
 def p2_pieces():
-    lobby(.65); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part') and o.name[4:5].isdigit()]; P=[prop(n,0,0,0,0,1.5) for n in pieces()]; key=spec((2.2,-28,9),620,(1,.80,.5),r=.8); lamp((-4,-17,7),330,(.45,.62,1),r=.8); core=lamp((0,-22,5.0),0,(1,.72,.30),r=.35); w=lambda k:WT('11_4',k); a0,tg,rg,el=w(4)-.1,w(9),w(10),w(13); RG=ring(None,(0,-22,4.2),1,.035,mat('ffcf6a',.4,9)); bpy.context.view_layer.update(); z0=max(ztop(.9,-22,6),3.2)
+    lobby(.65); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part') and o.name[4:5].isdigit()]; P=[prop(n,0,0,0,0,1.5) for n in pieces()]; key=spec((2.2,-28,9),620,(1,.80,.5),r=.8); lamp((-4,-17,7),330,(.45,.62,1),r=.8); core=lamp((0,-22,5.0),0,(1,.72,.30),r=.35); w=lambda k:WT('11_4',k); a0,tg,rg,el=.45,w(9),w(10),w(13); RG=ring(None,(0,-22,4.2),1,.035,mat('ffcf6a',.4,9)); bpy.context.view_layer.update(); z0=max(ztop(.9,-22,6),3.2)
     def up(t):
         for i,o in enumerate(P):
             a=i*2*PI/5+t*.55+1.2*ramp(t,tg-.5,tg+.3); u=obk(t,a0+i*.20,a0+i*.20+.38); j=ramp(t,tg-.05+i*.07,tg+.28+i*.07); R0=2.05*(1-j); o.location=(R0*math.cos(a),-22+R0*math.sin(a),(4.35+.18*S1(t*.4+i*.2))*(1-j)+(z0+.02)*j+.9*math.sin(PI*j)); o.rotation_euler=(.25*(1-j),0,(t*1.2+i)*(1-j)); s=max(u,.001)*(1.15+.10*j); oz,rs,hs=BELL[i]; o.location.z+=oz*1.25*j; o.scale=(s*(1+(rs-1)*j),s*(1+(rs-1)*j),s*(1+(hs-1)*j))
@@ -157,7 +157,7 @@ def p2_selfie():
 def p2_run():
     lights(lambda e:-4<e['y']<62 and -8<e['x']<8); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith(('LuggageCart','WetFloor'))]; EX[0]=.9; m=Act('milo',0,8,PI,'t'); f=lamp((0,0,0),150,(1,.78,.55),r=.8); r=lamp((0,0,0),180,(1,.22,.12),r=.8); sp=[0]; k=WT('13_0',6)
     def up(t):
-        y=7+31*(t/LEN)**.92; m.run(t,3.1,1.0,x=.25*S1(t*.7),y=y,lean=.20,mood='t',head=(-.16,.05*S1(t*3.1),0),arms=((2.7+.35*S1(t*3.1),.5),(2.7-.35*S1(t*3.1),.5)) if t>k-.2 else None or ((-1.0*S1(t*3.1),.15),(1.0*S1(t*3.1),.15)),face='milo.scream' if t>k+.05 else None); f.location=(1.2,y+5,6.4); r.location=(0,y-6,6); d=8.0-3.6*ramp(t,0,LEN); fly(t,[(0,(.5+.2*S1(t*1.3),y+d,3.1),(0,y,3.75),29,(0,y+.6,4),.6)],.03,.07)
+        y=7+31*(t/LEN)**.92; m.run(t,3.1,1.0,x=.25*S1(t*.7),y=y,lean=.20,mood='t',head=(-.16,.05*S1(t*3.1),0),arms=((2.7+.35*S1(t*3.1),.5),(2.7-.35*S1(t*3.1),.5)) if t>k-.2 else None or ((-1.0*S1(t*3.1),.15),(1.0*S1(t*3.1),.15)),face='milo.scream' if t>k+.05 else None); f.location=(1.2,y+5,6.4); r.location=(0,y-6,6); d=8.0-3.6*ramp(t,0,LEN); fly(t,[(0,(.5+.2*S1(t*1.3),y+d,3.1),(0,y,3.75),29,(0,y+.6,4),.6)],.03,.03)
     return up
 @shot
 def p2_kind():
@@ -188,13 +188,13 @@ def p2_stop():
 def p2_eat():
     hall(.8); g=Guy(0,53,0); sp=spec((0,43.4,2.6),170,(1,.45,.25),r=.4); r=lamp((0,62,7),420,(1,.16,.08),r=.8)
     def up(t):
-        power(0); glow(.02); r.data.energy=420; u=min(t/.72,1)**1.35; c=sm((t-.42)/.28); A_=bellhop.chase(t*2.5); C_=bellhop.catch(.3); p={k:tuple(x+(y-x)*c for x,y in zip(A_.get(k,(0,0,0)),C_.get(k,(0,0,0)))) for k in set(A_)|set(C_)}; p['Jaw']=(.45+.45*c,0,0); g.pose(p,y=53-8.0*u); sp.data.energy=170+200*c; fly(t,[(0,(.1,41.6,3.9),(0,53,6.0),25,(0,45.5,7),1.2),(.72,(0,41.2,3.7),(0,46.5,6.8),22,(0,45.5,7),1.2)],.02,.10+.12*c)
+        power(0); glow(.02); r.data.energy=420; u=min(t/.72,1)**1.35; c=sm((t-.42)/.28); A_=bellhop.chase(t*2.5); C_=bellhop.catch(.3); p={k:tuple(x+(y-x)*c for x,y in zip(A_.get(k,(0,0,0)),C_.get(k,(0,0,0)))) for k in set(A_)|set(C_)}; p['Jaw']=(.45+.45*c,0,0); [p.__setitem__(k,A_[k]) for k in A_ if 'Arm' in k or 'Hand' in k]; bellhop.add(p,UpperArmL=(0,0,.12+.55*c),UpperArmR=(0,0,-.12-.55*c)); r.data.energy=700; g.pose(p,y=53-8.0*u); sp.data.energy=170+200*c; fly(t,[(0,(.1,41.6,3.9),(0,53,6.0),25,(0,45.5,7),1.2),(.72,(0,41.2,3.7),(0,46.5,6.8),22,(0,45.5,7),1.2)],.02,.04+.05*c)
     return up
 @shot
 def p2_vote():
     lights(lambda e:58<e['y']<100 and -8<e['x']<8); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('LuggageCart')]; EX[0]=1.0; c=emp(None,(-.75,41.2,.62),(0,.42,.55)); box(c,(0,0,0),(1.5,.7,1.02),mat('1f2127',.4),bev=.1); cyl(c,(-.1,-.5,0),.36,.4,mat('3a3d46',.3),(PI/2,0,0)); cyl(c,(-.1,-.72,0),.25,.03,mat('5fb4ff',.1,.8),(PI/2,0,0)); box(c,(.35,0,.6),(.5,.4,.25),mat('3a3d46',.4),bev=.05); ring(None,(.75,41.0,.08),.62,.045,mat('1a1a1e'),(0,0,.4),(1.2,.8,1))
-    ht=emp(None,(1.35,42.6,.42),(1.25,.3,.7)); rd=mat('c93b34'); obj(lathe(.76,.85,.34),rd,ht); ring(ht,(0,0,-.32),.72,.13,mat('a32a25')); ball(ht,(0,0,.5),(.36,.36,.34),mat('f3ead9',.95)) # Theo's hat is all that is left
-    L_=lamp((-.3,40.1,1.5),14,(1,.08,.05),r=.1); lamp((-1.5,38.6,4),50,(1,.75,.5),r=.5); m=Act('milo',3.4,49.5,.12,'s'); lamp((1.4,44.5,6.4),200,(.55,.68,1),r=.8); lamp((5,55,7),110,(1,.45,.25),r=.8); r_=ball(c,(-.55,-.38,.33),(.17,.1,.17),mat('ff2015',.4,14)); g=Guy(-1.2,69,0); back=spec((-1.2,63.5,10.5),420,(1,.45,.25),r=.7); a=E['lines'][1][1]; q=WT('12_5',14)
+    ht=emp(None,(1.35,42.6,.36),(.42,.30,.7)); rd=mat('c93b34'); obj(lathe(.76,.85,.34),rd,ht); ring(ht,(0,0,-.32),.72,.13,mat('a32a25')); ball(ht,(0,0,.5),(.36,.36,.34),mat('f3ead9',.95)) # Theo's hat is all that is left
+    L_=lamp((-.3,40.1,1.5),14,(1,.08,.05),r=.1); lamp((-1.5,38.6,4),50,(1,.75,.5),r=.5); m=Act('milo',3.4,49.5,.12,'s'); lamp((.2,43.0,6.0),900,(1,.82,.62),r=.8); lamp((1.4,44.5,6.4),350,(.55,.68,1),r=.8); lamp((5,54,8),420,(1,.45,.25),r=.8); r_=ball(c,(-.55,-.38,.33),(.17,.1,.17),mat('ff2015',.4,14)); g=Guy(-1.2,69,0); back=spec((-1.2,63.5,10.5),420,(1,.45,.25),r=.7); a=E['lines'][1][1]; q=WT('12_5',14)
     def up(t):
         x=t-a; m.at(t,x=5.4-3.0*ramp(t,0,.9),y=50.5-1.6*ramp(t,.2,1.2),legs=(.4*S1(t*1.6)*(1-ramp(t,.9,1.1)),-.4*S1(t*1.6)*(1-ramp(t,.9,1.1))),head=(.10,0,-.35*ramp(t,.9,1.3)*(1-ramp(t,2.2,2.6))-.30*ramp(t,a+2.7,a+3.1)*(1-ramp(t,a+4.2,a+4.6))),arms=((.3+.8*ramp(t,a+2.6,a+3.0)*(1-ramp(t,a+4.2,a+4.6)),.1),(.9,.1)),gz=4 if t>1.4 else None,mood='s' if t<q else 't',shiver=.6)
         on=(t%1)<.55; r_.hide_render=not on; w=t>q-.1; f=0 if not w else flick(t,(q-.1,q+.5)); power(.30); glow(.45,lambda o:o.location.y<60 or o.location.y>78); glow(.02 if not w else f,lambda o:60<=o.location.y<=78); L_.data.energy=14 if on else .3; back.data.energy=420*f; g.hide(not w); g.dance(2*t,'swat')

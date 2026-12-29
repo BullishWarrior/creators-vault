@@ -131,7 +131,7 @@ def clip(q):
         if HQ: # the camera really moves in these, so no zooming of the finished picture: it stays razor sharp
             pre=f'scale={W}:{H}:flags=lanczos,unsharp=3:3:.25,'
             for c,x,y in f.get('cuts',()):
-                if c=='p2_past': pre+=f"colorchannelmixer=.62:.36:.12:0:.30:.55:.12:0:.20:.30:.26:enable='between(t,{x-.01},{y-.02})',noise=alls=14:allf=t:enable='between(t,{x-.01},{y-.02})',vignette=PI/4.2:enable='between(t,{x-.01},{y-.02})',"
+                if c=='p2_past': pre+=f"colorchannelmixer=.98:.42:.10:0:.62:.62:.08:0:.30:.36:.22:enable='between(t,{x-.01},{y-.02})',noise=alls=14:allf=t:enable='between(t,{x-.01},{y-.02})',vignette=PI/6:enable='between(t,{x-.01},{y-.02})',"
             vf=pre+'eq=gamma=1.12:saturation=1.06:contrast=1.02'+(f",drawbox=c=black:t=fill:enable='gte(t,{f['black']})'" if f.get('black') else '')+',setsar=1'; ff(*src,'-frames:v',n,'-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',12,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
     sh=f.get('shake',0)*9*W/1080; u=f'(on/{max(n-1,1)})'; z=f'({a}+({b-a:.4f})*{u})'+(f'*{1+.02*max(f.get("shake",0),0):.3f}' if sh else ''); dx=f'{sh:.2f}*(sin(on*2.3)+.6*sin(on*3.7+1))*(1-.6*{u})' if sh else '0'; dy=f'{sh:.2f}*(sin(on*2.9+2)+.6*sin(on*4.3))*(1-.6*{u})' if sh else '0'
     ix=f'(W/2*(1-1/({z})))'; iy=f'(H/2*(1-1/({z})))'; X0,X1,Y0,Y1=f'{ix}+{dx}',f'W-{ix}+{dx}',f'{iy}+{dy}',f'H-{iy}+{dy}'
