@@ -13,31 +13,49 @@ var time_left := Tuning.ROUND_TIME
 var msg: Label3D
 var msg_t := 0.0
 var ready_to_play := false
+var loading: LoadingScreen
 var result := ""
 var shadow: Array[MeshInstance3D] = []
 var _hold := 0.0
 var _voice_noise := 0.0
 
 func _ready() -> void:
+	player = Player.new()
+	rig = InputRig.new(); add_child(rig)
+	_start_xr()
+	rig.setup(player)
+	loading = LoadingScreen.new(); rig.camera.add_child(loading)
+	await _stage(0.1, "BUILDING THE FACTORY")
 	audio = AudioManager.new(); add_child(audio)
 	voice = VoiceSystem.new(); add_child(voice)
 	factory = Factory.new(); add_child(factory)
-	player = Player.new(); add_child(player); player.setup(self)
-	rig = InputRig.new(); add_child(rig)
-	_start_xr()
-	rig.setup(player); player.rig = rig
-	monster = Monster.new(); add_child(monster); monster.setup(self)
+	await _stage(0.4, "SEWING YOUR ARMS ON")
+	add_child(player); player.setup(self); player.rig = rig
 	for i in 2: shadow.append(_blob(0.45 if i == 0 else 1.15))
 	msg = Label3D.new(); msg.font_size = 64; msg.pixel_size = 0.0011; msg.outline_size = 18; msg.no_depth_test = true; msg.render_priority = 10
-	msg.modulate = Color(1, 0.86, 0.45); msg.width = 900; msg.autowrap_mode = TextServer.AUTOWRAP_WORD; add_child(msg)
+	msg.modulate = Color(1, 0.86, 0.45); msg.width = 900; msg.autowrap_mode = TextServer.AUTOWRAP_WORD; msg.visible = false; add_child(msg)
+	await _stage(0.6, "WAKING HIM UP")
+	monster = Monster.new(); add_child(monster); monster.setup(self)
 	debug = DebugOverlay.new(); add_child(debug); debug.setup(self)
+	for i in 3: await get_tree().physics_frame
+	monster.build_nav()
+	await _stage(0.8, "TURNING THE LIGHTS ON")
 	audio.ambience()
 	audio.loop3d("belt", factory, Vector3(0, 0.8, 0), -7.0, 14.0); audio.loop3d("buzz", factory, Vector3(3.6, 5, -3.2), -9.0, 9.0)
 	voice.start()
-	for i in 3: await get_tree().physics_frame
-	monster.build_nav()
 	new_round()
+	for i in 12: await get_tree().process_frame # the world draws behind the loading screen, so shaders compile now and not mid-chase
+	loading.step(1.0, "PUSH THE FLOOR TO MOVE. GRIP TO GRAB.")
+	while loading.time < 3.0 or (rig.vr and not rig.tracking()):
+		if rig.vr and not rig.tracking(): loading.status.text = "PUT THE HEADSET ON"
+		await get_tree().process_frame
+	new_round()
+	loading.fade_out()
 	ready_to_play = true
+
+func _stage(p: float, text: String) -> void:
+	loading.step(p, text)
+	for i in 2: await get_tree().process_frame
 
 func _start_xr() -> void:
 	var xr := XRServer.find_interface("OpenXR")

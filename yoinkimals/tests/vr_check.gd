@@ -10,7 +10,9 @@ func _ready() -> void:
 		if Time.get_ticks_msec() - t0 > 3000:
 			lo = minf(lo, g.player.global_position.y); hi = maxf(hi, g.player.global_position.y)
 			gap = maxf(gap, (g.rig.global_transform * g.rig.camera.position).distance_to(g.player.global_position))
-	print("VR  ", "PASS" if g.rig.vr and g.rig._was_tracked and gap < 0.02 and lo > 0.6 and hi < 0.95 and (g.player.global_position - start).length() < 0.6 else "FAIL")
+	var seen := XRServer.world_origin * g.rig.camera.position # where the headset picture is really drawn from
+	print("VR  drawn from ", seen, "  body at ", g.player.global_position)
+	print("VR  ", "PASS" if seen.distance_to(g.player.global_position) < 0.05 and g.rig.vr and g.rig._was_tracked and gap < 0.02 and lo > 0.6 and hi < 0.95 and (g.player.global_position - start).length() < 0.6 else "FAIL")
 	print("VR  running=", g.rig.vr, " headset tracked=", g.rig._was_tracked, " stereo views=", XRServer.primary_interface.get_view_count(), " eye target=", XRServer.primary_interface.get_render_target_size())
 	print("VR  eye height ", lo, "..", hi, "  moved ", (g.player.global_position - start).length(), "  camera vs body gap ", gap)
 	for i in 2: print("VR  hand ", i, " tracked=", g.rig.ctl[i].get_has_tracking_data(), " raw=", g.rig.ctl[i].transform, " world=", g.player.hand_pos[i], " touching=", g.player.touching[i], " fingers=", -g.player.hand_basis[i].z, " palm=", -g.player.hand_basis[i].y)

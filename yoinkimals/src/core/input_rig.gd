@@ -1,4 +1,4 @@
-class_name InputRig extends Node3D
+class_name InputRig extends XROrigin3D
 ## Gives the player one head pose, two hand poses and buttons, from a headset OR from mouse + keyboard.
 ## The desktop mode only fakes where the controllers are: the same movement, grabbing and yoinking code runs on top.
 var vr := false
@@ -56,10 +56,13 @@ func tick(dt: float) -> void:
 	if vr: _vr()
 	else: _desktop(dt)
 
-func _vr() -> void:
+func tracking() -> bool:
 	var tr := XRServer.get_tracker("head") as XRPositionalTracker
 	var tp: XRPose = tr.get_pose("default") if tr else null
-	var tracked := tp != null and tp.has_tracking_data
+	return tp != null and tp.has_tracking_data
+
+func _vr() -> void:
+	var tracked := tracking()
 	if not tracked: _was_tracked = false; hop = false; restart = false; grip = [false, false]; return
 	var jumped := head.origin.distance_to(camera.position) > 0.5 # recentred, or the headset just woke up
 	head = camera.transform

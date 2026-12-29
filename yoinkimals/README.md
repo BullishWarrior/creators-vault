@@ -1,4 +1,4 @@
-# YOINKIMALS (prototype 0.1)
+# YOINKIMALS (prototype 0.1.1)
 
 VR horror-comedy. You are a stitched toy sloth with pull-off arms, locked in a toy factory with HIM.
 He yoinks your arms and wears them. Yoink them all back, then rip out his heart. You have 5 minutes.
