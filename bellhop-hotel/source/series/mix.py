@@ -13,8 +13,8 @@ def fx(n,af='anull'):
 def put(B,x,t,v=1):
     a=int(round(t*SR)); s=max(0,-a); a=max(a,0); n=min(len(x)-s,N-a)
     if n>0: B[a:a+n]+=x[s:s+n]*v
-def ir(sec): t=np.arange(int(sec*SR))/SR; h=rng.standard_normal((len(t),2))*np.exp(-6.5*t/sec)[:,None]; h[:int(.012*SR)]=0; return h/np.sqrt((h**2).sum(0))
-IR={'hotel':(ir(.75),.16),'hall':(ir(1.5),.26)}
+def ir(sec): t=np.arange(int(sec*SR))/SR; h=rng.standard_normal((len(t),2))*np.exp(-6.5*t/sec)[:,None]; h[:int(.012*SR)]=0; F=np.fft.rfft(h,axis=0); q=np.fft.rfftfreq(len(h),1/SR); F*=(1/(1+(q/2600)**4)*(q**2/(q**2+250**2)))[:,None]; h=np.fft.irfft(F,len(h),axis=0); return h/np.sqrt((h**2).sum(0)) # soft room, no hiss
+IR={'hotel':(ir(.55),.09),'hall':(ir(1.1),.15)}
 def wet(x,k):
     h,w=IR[k]; n=len(x)+len(h); m=1<<int(np.ceil(np.log2(n))); return np.pad(x,((0,len(h)),(0,0)))+w*np.fft.irfft(np.fft.rfft(x,m,0)*np.fft.rfft(h,m,0),m,0)[:n].astype(np.float32)
 talk=np.zeros(N,np.float32)
@@ -49,13 +49,20 @@ for e in TL:
     else: y=np.zeros((n,2),np.float32); s=x[int(pos*SR):int(pos*SR)+n]; y[:len(s)]=s
     put(MUS,edge(y,.02,.05 if 'musicend' in e['shot']['fx'] or n_=='dance' else .25),e['t0'],v*VOL[n_])
 k=int(.12*SR); c=np.cumsum(np.concatenate([np.zeros(k),talk,np.zeros(k)])); duck=(c[2*k:]-c[:-2*k])/(2*k); duck=np.clip(duck[:N]*1.4,0,1)[:,None]
-MUS*=1-.55*duck; SFX*=1-.35*duck; A=VO+SFX+AMB*(1-.3*duck)+MUS
+MUS*=1-.68*duck; SFX*=1-.45*duck; A=VO+SFX+AMB*(1-.3*duck)+MUS
 for e in TL: # a hard cut to black takes the room tone with it
     if e['shot']['fx'].get('black') and e['shot']['name']=='p3_end': pass
-A=edge(np.tanh(A*1.05),0,.25); (A.astype(np.float32)).tofile(f'{TMP}/a.f32'); raw=['-f','f32le','-ar',SR,'-ac',2,'-i',f'{TMP}/a.f32']
-r=subprocess.run(['ffmpeg','-hide_banner',*map(str,raw),'-af','loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True).stderr; J=json.loads(r[r.rindex('{'):r.rindex('}')+1])
-ff(*raw,'-af',f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={J['input_i']}:measured_TP={J['input_tp']}:measured_LRA={J['input_lra']}:measured_thresh={J['input_thresh']}:offset={J['target_offset']}:linear=true",'-ar',SR,f'{TMP}/a.wav')
+A=edge(A,0,.25)
+def master(x,o,I=-14.5): # one steady volume change for the whole part, then a limiter that only touches stray peaks
+    x.astype(np.float32).tofile(f'{TMP}/a.f32'); raw=['-f','f32le','-ar',SR,'-ac',2,'-i',f'{TMP}/a.f32']; g=0
+    def lufs(af): t=subprocess.run(['ffmpeg','-hide_banner',*map(str,raw),'-af',af+'loudnorm=print_format=json','-f','null','-'],capture_output=True,text=True).stderr; return json.loads(t[t.rindex('{'):t.rindex('}')+1])
+    lim=lambda g:f'volume={g:.2f}dB,aresample=192000,alimiter=limit=0.80:attack=4:release=60:level=disabled,aresample={SR},'
+    J=lufs(''); g=I-float(J['input_i']); K=lufs(lim(g)); g+=I-float(K['input_i']); K=lufs(lim(g)); ff(*raw,'-af',lim(g)[:-1],'-ar',SR,'-c:a','pcm_s24le',o); y=abs(x).max(1)*10**(g/20)
+    print('gain',round(g,1),'dB; final',K['input_i'],'LUFS, peak',K['input_tp'],'dB; limiter works on',round(100*(y>.8).mean(),3),'% of the time, up to',round(20*np.log10(max(y.max()/.8,1)),1),'dB'); return J
+J=master(A,f'{TMP}/a.wav')
+if 'audio' in sys.argv: shutil.copy(f'{TMP}/a.wav',OUT); master(VO,OUT.replace('.wav','_voices.wav'),-16)
 rm=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1); print('levels dB voice',rm(VO[talk>0]),'music',rm(MUS[abs(MUS).sum(1)>0]) if abs(MUS).max()>0 else '-','sfx',rm(SFX),'amb',rm(AMB),'in',J['input_i'],'LUFS')
+if 'audio' in sys.argv: shutil.rmtree(TMP); sys.exit()
 # ---------------------------------------------------------------- captions
 COL=dict(milo='23B3F0',poppy='8A7BFF',dad='7DDC8C',mom='D8E04A',theo='FFB45C',vesper='E88AD0'); ts=lambda t:'%d:%02d:%05.2f'%(t//3600,t//60%60,t%60) # BGR
 ev=[]
@@ -111,12 +118,12 @@ def clip(q):
                 if x<=t<y: p=f'{FR}/{c}/{min(int((t-x)*s["fps"]),round((y-x)*s["fps"])-1):04d}.png'
             if not os.path.exists(p): raise SystemExit('missing '+p)
             os.symlink(p,f'{d}/{i:04d}.png')
-        src=['-framerate',24,'-i',f'{d}/%04d.png']; pre=f'scale={W}:{H}:flags=lanczos,unsharp=5:5:.55,'
+        src=['-framerate',24,'-i',f'{d}/%04d.png']; pre=f'scale={W}:{H}:flags=lanczos,unsharp=3:3:.35,'
         if s['name']=='p2_story':
             x,y=f['cuts'][0][1:]; pre+=f"colorchannelmixer=.45:.5:.2:0:.36:.45:.17:0:.25:.32:.14:enable='between(t,{x},{y-.02})',"
     sh=f.get('shake',0)*9*W/1080; u=f'(on/{max(n-1,1)})'; z=f'({a}+({b-a:.4f})*{u})'+(f'*{1+.02*max(f.get("shake",0),0):.3f}' if sh else ''); dx=f'{sh:.2f}*(sin(on*2.3)+.6*sin(on*3.7+1))*(1-.6*{u})' if sh else '0'; dy=f'{sh:.2f}*(sin(on*2.9+2)+.6*sin(on*4.3))*(1-.6*{u})' if sh else '0'
     ix=f'(W/2*(1-1/({z})))'; iy=f'(H/2*(1-1/({z})))'; X0,X1,Y0,Y1=f'{ix}+{dx}',f'W-{ix}+{dx}',f'{iy}+{dy}',f'H-{iy}+{dy}'
-    vf=pre+f"format=yuv444p,perspective=x0='{X0}':y0='{Y0}':x1='{X1}':y1='{Y0}':x2='{X0}':y2='{Y1}':x3='{X1}':y3='{Y1}':sense=source:interpolation=cubic:eval=frame"+(',eq=gamma=1.16:saturation=1.10:contrast=1.03,vignette=PI/9,noise=alls=4:allf=t' if cd is None else f',scale={W}:{H}')
+    vf=pre+f"format=yuv444p,perspective=x0='{X0}':y0='{Y0}':x1='{X1}':y1='{Y0}':x2='{X0}':y2='{Y1}':x3='{X1}':y3='{Y1}':sense=source:interpolation=cubic:eval=frame"+(',eq=gamma=1.16:saturation=1.10:contrast=1.03,vignette=PI/11' if cd is None else f',scale={W}:{H}')
     if f.get('black'): vf+=f",drawbox=c=black:t=fill:enable='gte(t,{f['black']})'"
     ff(*src,'-frames:v',n,'-vf',vf+',setsar=1','-c:v','libx264','-preset','veryfast','-crf',14,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
 with ThreadPoolExecutor(3) as p: cl=list(p.map(clip,enumerate(TL)))
@@ -127,4 +134,4 @@ for e in TL:
     elif f.get('rec'): t=e['t0']; z=t+e['len']; im=f'{CARDS}/rec.png'; fade=''
     else: continue
     inp+=['-loop',1,'-framerate',24,'-t',f'{TOT:.3f}','-i',im]; fc+=f"[{ix}:v]scale={W}:{H},format=rgba,{fade}null[o{ix}];[{last}][o{ix}]overlay=enable='between(t,{t:.3f},{z-.02:.3f})':eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1
-ff(*inp,'-filter_complex',fc+f"[{last}]ass={TMP}/c.ass[v]",'-map','[v]','-map','1:a','-c:v','libx264','-preset','veryfast' if DRAFT else 'medium','-crf',24 if DRAFT else 18,'-maxrate','14M','-bufsize','20M','-pix_fmt','yuv420p','-r',24,'-c:a','aac','-b:a','192k','-t',f'{TOT:.3f}','-movflags','+faststart',OUT); shutil.rmtree(TMP); print('wrote',OUT,round(TOT,1),'s')
+ff(*inp,'-filter_complex',fc+f"[{last}]ass={TMP}/c.ass[v]",'-map','[v]','-map','1:a','-c:v','libx264','-preset','veryfast' if DRAFT else 'medium','-crf',24 if DRAFT else 15,'-maxrate','24M','-bufsize','48M','-pix_fmt','yuv420p','-r',24,'-c:a','aac','-b:a','192k','-t',f'{TOT:.3f}','-movflags','+faststart',OUT); shutil.rmtree(TMP); print('wrote',OUT,round(TOT,1),'s')
