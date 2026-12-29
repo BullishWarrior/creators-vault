@@ -2,7 +2,7 @@
 python series.py SHOT OUTDIR FACEDIR VOICEDIR W H SAMPLES [still SECONDS | first last]"""
 import sys,os,math; HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(HERE); sys.path[:0]=[SRC,HERE]
 import re,numpy as np,shots
-SHOT,OUT,FDIR,VDIR=sys.argv[1:5]; W,H,SPP=map(int,sys.argv[5:8]); SPP=max(SPP,{'p2_run':2}.get(SHOT,1)); REST=sys.argv[8:]
+SHOT,OUT,FDIR,VDIR=sys.argv[1:5]; W,H,SPP=map(int,sys.argv[5:8]); SPP=max(SPP,{'p2_run':2,'p3_all':2}.get(SHOT,1)); REST=sys.argv[8:]
 E=None
 for p in shots.PARTS:
     for e in shots.timeline(p):
