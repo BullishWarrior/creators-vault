@@ -1,0 +1,55 @@
+class_name ArmVisual extends Node3D
+## Upper arm + forearm + hand, posed with two-bone IK. Used by players, the monster's stolen arms and loose arms.
+const L1 := 0.3
+const L2 := 0.3
+var arm: Arm
+var side := 0          ## 0 left, 1 right (decides which way the thumb points)
+var mat: ShaderMaterial
+var upper: MeshInstance3D
+var fore: MeshInstance3D
+var hand: MeshInstance3D
+var closed := false
+var shoulder_w := Vector3.ZERO
+var wrist_w := Vector3.ZERO
+
+func setup(a: Arm, s: int) -> ArmVisual:
+	arm = a; side = s
+	mat = Assets.material("character")
+	upper = Assets.part(self, "arm_upper", mat)
+	fore = Assets.part(self, "arm_fore", mat)
+	hand = Assets.part(self, "hand_open_r", mat)
+	for m in [upper, fore, hand]: m.top_level = true
+	refresh()
+	return self
+
+func refresh() -> void:
+	mat.set_shader_parameter("tint", Vector3(arm.tint.r, arm.tint.g, arm.tint.b))
+	hand.mesh = Assets.mesh(("hand_rot_" if arm.rotten else ("hand_grab_" if closed else "hand_open_")) + ("r" if side == 1 else "l"))
+
+func set_closed(c: bool) -> void:
+	if c != closed: closed = c; refresh()
+
+static func aim(from: Vector3, to: Vector3, up: Vector3) -> Basis:
+	var d := to - from
+	if d.length_squared() < 1e-8: return Basis()
+	d = d.normalized()
+	if absf(d.dot(up)) > 0.98: up = Vector3.FORWARD if absf(d.z) < 0.9 else Vector3.RIGHT
+	return Basis.looking_at(d, up)
+
+func pose(shoulder: Vector3, h: Transform3D, pole: Vector3) -> void:
+	var wrist := h.origin
+	shoulder_w = shoulder; wrist_w = wrist
+	var d := maxf(shoulder.distance_to(wrist), 0.05)
+	var k := maxf(1.0, d / ((L1 + L2) * 0.985)) # stretch like rubber past full length
+	var a := L1 * k; var b := L2 * k
+	var dir := (wrist - shoulder) / d
+	var x := clampf((a * a - b * b + d * d) / (2.0 * d), -a, a)
+	var hgt := sqrt(maxf(0.0, a * a - x * x))
+	var p := (pole - dir * pole.dot(dir))
+	p = p.normalized() if p.length() > 0.01 else Vector3.UP
+	var elbow := shoulder + dir * x + p * hgt
+	upper.global_transform = Transform3D(aim(shoulder, elbow, -p) * Basis.from_scale(Vector3(1, 1, k)), shoulder)
+	fore.global_transform = Transform3D(aim(elbow, wrist, -p) * Basis.from_scale(Vector3(1, 1, k)), elbow)
+	hand.global_transform = Transform3D(h.basis.orthonormalized(), wrist)
+
+func light(game: Node) -> void: mat.set_shader_parameter("probe", game.factory.probe(wrist_w))
