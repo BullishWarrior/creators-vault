@@ -57,7 +57,7 @@ def p3_yeah(): # he already knows he is not coming
     return up
 @shot
 def p3_bell():
-    d,m,k,p,P,z0=round_bell(); H_=.50; r1=lamp((0,-10,12),0,(1,.07,.04),r=1); r2=lamp((-2,-31,10),0,(1,.12,.06),r=1); W3=[wave((0,-22,z0+1.0),H_,.10,17,.7),wave((0,-22,z0+.2),H_+.10,.05,20,.6)]; S_=sparks((0,-22,z0+2.3),H_,26,v=8); core=lamp((0,-23.4,z0+2.6),0,(1,.72,.30),r=.3)
+    d,m,k,p,P,z0=round_bell(); H_=.50; r1=lamp((0,-10,12),0,(1,.07,.04),r=1); r2=lamp((-2,-31,10),0,(1,.12,.06),r=1); W3=[wave((0,-22,z0+1.0),H_,.05,13,.36),wave((0,-22,z0+.2),H_+.10,.03,14,.32)]; S_=sparks((0,-22,z0+2.3),H_,26,v=8); core=lamp((0,-23.4,z0+2.6),0,(1,.72,.30),r=.3)
     def up(t):
         u=ramp(t,.02,.32); hit=ramp(t,H_-.12,H_); q=max(t-H_,0); d.at(t,mood='t' if t>H_ else 's',arms=((1.75+1.2*u-1.55*hit,-.55+.3*u-.3*hit),(.3+.5*hit,.1)),lean=-.08*u+.24*hit*math.exp(-q*3),head=(-.1*u+.25*hit*math.exp(-q*3),0,0),z=-.12*hit*math.exp(-q*5)+.10*u*(1-hit))
         for a,s in((m,1),(k,.8),(p,.7)): a.at(t,mood='s' if t<H_ else 't',head=(-.1+.25*ramp(t,H_+.05,H_+.2)*(1-ramp(t,H_+.5,H_+.9)),0,.2*s),arms=((.2+1.7*ramp(t,H_+.05,H_+.25)*(1-ramp(t,1.2,1.5)),.5),(.2+1.7*ramp(t,H_+.05,H_+.25)*(1-ramp(t,1.2,1.5)),.5)),lean=-.12*ramp(t,H_+.05,H_+.2)*(1-ramp(t,1.1,1.5)))
@@ -68,16 +68,16 @@ def p3_bell():
 def p3_come(): # he comes, and the lights die behind him
     lights(lambda e:20<e['y']<100 and -8<e['x']<8); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith(('LuggageCart','WetFloor'))]; EX[0]=.85; g=Guy(0,90,0); r=lamp((0,0,0),900,(1,.12,.06),r=.8); f=spec((0,0,0),520,(1,.62,.36),r=.5)
     def up(t):
-        y=88-22.5*t; g.pose(bellhop.chase((t*2.1)%1),x=.5*S1(t*.9),y=y); zone(lambda l:1 if l.y<y+1.5 else 0); r.location=(0,y+7,8); f.location=(.8,y-6,4.2); r.data.energy=900; f.data.energy=520; k=ramp(t,.8,1.9)
+        y=88-22.5*t; g.pose(bellhop.chase((t*2.1)%1),x=.5*S1(t*.9),y=y); zone(lambda l:1 if l.y<y+1.5 else 0); r.location=(0,y+7,8); f.location=(.8,y-6,4.2); r.data.energy=900; k=ramp(t,.8,1.9); f.data.energy=520*(1-.80*ramp(t,1.1,1.8)); r.data.energy=900*(1-.45*k)
         fly(t,[(0,(.5,39.6,2.6),(0,80,5.8),34,(0,70,6),.7),(1.9,(.2,37.6,2.2),(0,48,6.2),25,(0,46,6),.7)],.03,.03+.09*k)
     return up
 @shot
 def p3_chase():
-    lobby(.8); red(); noparts(); drop('BellPedestal',0,-22); drop('Column',-15,-38); lamp((-9,-46,8),160,(1,.70,.45),r=1); f=lamp((0,0,0),190,(1,.72,.48),r=.8); g=Guy(0,0,0); gl=spec((0,0,0),900,(1,.40,.22),r=.6); rr=lamp((0,0,0),500,(1,.12,.06),r=1); A=[Act('milo',-9.2,-19.6,0,'t'),Act('mom',-11.6,-17.4,0,'t'),Act('poppy',-12.2,-20.4,0,'t',arms=((.1,.1),(1.0,-.05))),Act('dad',-6.9,-17.8,0,'t')]
+    lobby(.8); red(); noparts(); drop('BellPedestal',0,-22); drop('Column',-15,-38); lamp((-9,-46,8),160,(1,.70,.45),r=1); f=lamp((0,0,0),190,(1,.72,.48),r=.8); g=Guy(0,0,0); gl=spec((0,0,0),900,(1,.40,.22),r=.6); rr=lamp((0,0,0),500,(1,.12,.06),r=1); A=[Act('milo',-9.0,-20.6,0,'t'),Act('mom',-10.6,-17.8,0,'t'),Act('poppy',-11.4,-21.0,0,'t',arms=((.1,.1),(1.0,-.05))),Act('dad',-7.4,-17.4,0,'t')]
     def up(t):
         for i,a in enumerate(A): y=a.B['y']-7.3*t; a.run(t+i*.17,2.8+.22*i,1.0,x=a.B['x']-.7*t,y=y,yaw=-.10,mood='t',head=(-.05,0,(.0,.35,.0,.95*ramp(t,.5,.8)*(1-ramp(t,1.5,1.8)))[i]),lean=.18)
-        y=-4.6-8.0*t; x=1.0-1.55*t; g.pose(bellhop.chase((t*1.85)%1),x=x,y=y,yaw=-.15); gl.location=(x+1.5,y-6,6); rr.location=(x,y+6,9); L_=-18-7.3*t; f.location=(-6-.8*t,L_-8,6.5)
-        fly(t,[(0,(-9.4,-31.5,2.5),(-7.0,-16,4.9),22,(-7.4,-18,4),.8),(LEN,(-11.2,-48.0,2.7),(-8.8,-32,4.9),22,(-9.2,-35,4),.8)],.03,.05)
+        y=-11.4-7.7*t; x=-5.2-.75*t; g.pose(bellhop.chase((t*1.85)%1),x=x,y=y,yaw=-.15); gl.location=(x+1.5,y-6,6); rr.location=(x+2,y+5,9); L_=-18-7.3*t; f.location=(-6-.8*t,L_-8,6.5)
+        fly(t,[(0,(-9.9,-31.6,2.3),(-8.0,-16,4.9),29,(-8.4,-17,4),1.1),(LEN,(-11.5,-48.9,2.4),(-9.7,-33,4.9),29,(-10.1,-34,4),1.1)],.03,.06)
     return up
 def lift(ex=.8): # the lobby end with the elevator
     lobby(ex); red(); drop('Sconce',0,-49)
@@ -93,15 +93,16 @@ def p3_dial(): # the brass floor dial crawls
     lobby(.8); red(); Z=10.4; y=-48.02; c=emp(None,(-11,y,Z)); cyl(c,(0,0,0),1.55,.25,mat('b98a3c',.35,0,.9),(PI/2,0,0)); cyl(c,(0,.15,0),1.32,.08,mat('e8dcc3',.6),(PI/2,0,0))
     for i in range(9): a=PI*(-.42+.84*i/8); box(c,(math.sin(a)*1.08,.21,math.cos(a)*1.08),(.07 if i%4 else .13,.04,.26 if i%4 else .36),mat('2b1c12'),(0,a,0),.01)
     n=emp(c,(0,.27,0)); box(n,(0,0,.46),(.10,.05,1.05),mat('c01818',.4),bev=.01); cyl(c,(0,.28,0),.17,.14,mat('b98a3c',.3,0,.9),(PI/2,0,0)); spec((-9.0,-41.5,12.5),150,(1,.80,.55),r=.6); lamp((-14,-43,8),90,(1,.25,.15),r=.6)
-    def up(t): k=math.floor(t*4)/4; u=k+.25*obk(t-k,0,.10); n.rotation_euler=(0,.95-.34*u+.02*S1(t*11)*math.exp(-(t-k)*14),0); fly(t,[(0,(-12.6,-42.0,8.6),(-11.1,-49,10.3),40,(-11,-48,10.4),.35),(1.2,(-12.2,-42.9,8.9),(-11.05,-49,10.35),42,(-11,-48,10.4),.35)],.02,.012)
+    def up(t): k=math.floor(t*4)/4; u=k+.25*obk(t-k,0,.10); n.rotation_euler=(0,.95-.34*u+.02*S1(t*11)*math.exp(-(t-k)*14),0); fly(t,[(0,(-12.6,-42.0,8.6),(-10.6,-49,10.3),40,(-11,-48,10.4),.35),(1.2,(-12.2,-42.9,8.9),(-10.65,-49,10.35),42,(-11,-48,10.4),.35)],.02,.012)
     return up
 @shot
-def p3_wont(): # his shadow dances on the wall while Dad makes up his mind
-    lift(); d=Act('dad',-7.6,-41.0,PI-.05,'s'); lamp((-10.5,-34.5,7.5),260,(1,.74,.50),r=.8); lamp((-4.0,-45.5,8),220,(1,.20,.10),r=.7); drop('Column',-15,-38); L_=spec((-14.6,-32.6,3.0),5200,(1,.52,.26),r=.05); g=Guy(-12.7,-46.2,0); a=WT('16_3',8)
+def p3_wont(): # his shadow dances on the wallpaper while Dad makes up his mind
+    lobby(1.0); noparts(); [drop(n,-5,-44,7) for n in('Armchair','Sofa','Plant','CoffeeTable','SideTable','TableLamp','FloorLamp','BellPedestal')]; L_=spot((-6.0,-32.0,1.6),(-5.0,-46,5.4),9000,(1,.58,.27),.86); L_.data.shadow_soft_size=.04; L_.data.spot_blend=.35; SPEC.append(L_); g=Guy(-4.7,-43.2,0); d=Act('dad',.4,-40.6,PI-.05,'s'); k1=spot((4.6,-33.0,8.5),(.4,-40.6,4.0),1300,(1,.80,.58),.42); SPEC.append(k1); rm=lamp((4.0,-45.0,8),130,(1,.16,.08),r=.7); a=WT('16_3',8)
     for o in g.kids: o.visible_camera=False; o.visible_glossy=False
     def up(t):
+        power(.07); glow(.3); L_.data.energy=9000; k1.data.energy=1500; rm.data.energy=130
         u=ramp(t,a-.25,a+.35); d.at(t,mood='s' if t<a else 'n',head=(.18*(1-u)-.05*u,0,.55*(1-u)),arms=((.2+.75*u-.5*ramp(t,a+.7,a+1.1),.1+.3*u),(.2+.75*u-.5*ramp(t,a+.7,a+1.1),.1+.3*u)),sway=.6,lean=-.05*u,gz=1 if t<a-.3 else 0,shut=a-.30<t<a-.08,z=.04*u); g.dance(BEAT(t),'swat')
-        fly(t,[(0,(-5.4,-30.8,5.0),(-9.4,-43,5.4),31,(-7.6,-40.6,4.7),.9),(4.3,(-6.6,-33.2,4.7),(-8.8,-43,5.1),34,(-7.6,-40.6,4.7),.9)],.02)
+        fly(t,[(0,(1.2,-29.0,4.9),(-1.9,-43,5.6),31,(.4,-40.2,4.7),1.4),(4.3,(.6,-31.0,4.7),(-1.5,-43,5.3),33,(.4,-40.2,4.7),1.4)],.02)
     return up
 @shot
 def p3_what():
@@ -114,11 +115,11 @@ def stage(ex=.85): # the dance-off: two coloured beams from above
     lift(ex); drop('Column',-15,-38); noparts(); drop('BellPedestal',0,-22); a=spot((-12.5,-33.0,13.2),(-9.2,-37.6,2),5200,(1,.80,.50),.62); b=spot((1.5,-34.0,13.2),(-3.0,-37.6,3),6200,(1,.22,.14),.70); SPEC.extend([a,b]); lamp((-6,-30,8),330,(1,.72,.46),r=1); lamp((-6,-46,9),200,(.40,.58,1),r=1); return a,b
 @shot
 def p3_go():
-    a,b=stage(); room('Elevator'); drop('ElevatorDoors',-11,-50.3); lamp((-11,-54,10),120,(1,.85,.62),r=.6); d=Act('dad',-9.1,-37.4,W_-.35,'n'); g=Guy(-2.9,-37.8,B+.35); F_=[Act('mom',-12.6,-43.5,0,'s'),Act('poppy',-14.4,-44.6,0,'s',arms=((.1,.1),(1.0,-.05))),Act('milo',-10.8,-44.8,0,'s')]; k=E['lines'][0]; go=WT('16_4',7)
+    a,b=stage(); room('Elevator'); drop('ElevatorDoors',-11,-50.3); lamp((-11,-54,10),120,(1,.85,.62),r=.6); d=Act('dad',-8.6,-37.4,W_+.55,'n'); g=Guy(-3.4,-37.8,B-.45); F_=[Act('mom',-12.6,-43.5,0,'s'),Act('poppy',-14.4,-44.6,0,'s',arms=((.1,.1),(1.0,-.05))),Act('milo',-10.8,-44.8,0,'s')]; k=E['lines'][0]; go=WT('16_4',7)
     def up(t):
-        v=k[1]+.75<t<k[2]+.1; q=BEAT(t); d.boogie(t,q,yaw=W_-.45,hz=-.9*ramp(t,.75,1.0)*(1-ramp(t,2.35,2.7)),mood='n'); g.dance(q,'swat')
+        v=k[1]+.75<t<k[2]+.1; q=BEAT(t); d.boogie(t,q,yaw=W_+.55,hz=-.9*ramp(t,.75,1.0)*(1-ramp(t,2.35,2.7)),mood='n'); g.dance(q,'swat')
         for i,f in enumerate(F_): u=max(t-go-.12*i,0); (f.run if u>0 else f.at)(*((t+i*.2,2.8,min(u*3,1)) if u>0 else (t,)),x=f.B['x']+(-11-f.B['x'])*ramp(u,0,1.0)*(.8 if i!=2 else .2),y=f.B['y']-6.6*min(u,1.45),yaw=PI*(1-ramp(u,0,.2)),mood='s')
-        th=-.42+.80*ramp(t,0,LEN); r=15.0-2.0*ramp(t,0,LEN); fly(t,[(0,(-6+r*math.sin(th),-37.6+r*math.cos(th),4.3+.5*S1(t*.12)),(-6.1,-38,4.7),24.5,(-6,-37.4,5),.8)],.03)
+        th=-.42+.80*ramp(t,0,LEN); r=15.0-2.0*ramp(t,0,LEN); fly(t,[(0,(-6+r*math.sin(th),-37.6+r*math.cos(th),4.3+.5*S1(t*.12)),(-6.0,-38,4.9),28.5,(-6,-37.4,5),.8)],.03)
         c=.55+.45*max(S1(q/2),0); a.data.energy=5200*(1.35-c*.5); b.data.energy=6200*(.6+c*.6)
     return up
 @shot
@@ -188,18 +189,18 @@ def dad2(**k): d=Act('dad',0,14.0,0,'c',arms=((.1,.05),(.1,.05)),**k); hat(d); r
 def three(): return Act('poppy',.7,8.3,PI,'s',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.9,5.4,PI-.3,'s'),Act('mom',3.4,4.9,PI+.35,'s')
 @shot
 def p3_street():
-    night(.75); p,k,m=Act('poppy',.2,-4.4,PI,'n',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.4,-5.2,PI,'n'),Act('mom',2.6,-5.6,PI,'n'); lamp((-3,-13,9),230,(.50,.62,1),r=1.5)
+    night(.75); p,k,m=Act('poppy',-2.2,-4.4,PI,'n',arms=((.1,.1),(1.0,-.05))),Act('milo',-4.7,-5.2,PI,'n'),Act('mom',-.2,-5.6,PI,'n'); lamp((-3,-13,9),230,(.50,.62,1),r=1.5)
     def up(t):
         for i,a in enumerate((p,k,m)): a.walk(t+i*.23,y=a.B['y']+1.7*t,head=((-.1,.05,0)[i],0,(.0,-.2,.25)[i]))
-        fly(t,[(0,(6.5,-22.5,13.5),(1.0,10,5.2),25,(0,2,4),1.4),(2.4,(1.8,-15.5,4.6),(.8,14,5.0),27,(0,2,4),1.2)],.03)
+        fly(t,[(0,(4.5,-22.5,13.5),(.2,10,5.2),25,(0,2,4),1.4),(2.4,(-2.6,-16.0,4.4),(.0,14,5.0),27,(0,2,4),1.2)],.03)
     return up
 @shot
 def p3_home():
-    LB,hm=night(.8); p,k,m=Act('poppy',.4,1.8,PI,'n',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.4,1.2,PI,'n'),Act('mom',2.9,.8,PI,'n'); lamp((2.4,10.5,6.5),330,(1,.70,.40),r=.8); lamp((-6,7,7),170,(.50,.64,1),r=1); lamp((0,-7,9),260,(.45,.58,1),r=1); a,b=WT('14_1',2),WT('17_2',0)
+    LB,hm=night(.8); p,k,m=Act('poppy',.4,1.8,PI,'n',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.0,1.2,PI,'n'),Act('mom',2.7,.8,PI,'n'); lamp((2.4,10.5,6.5),430,(1,.70,.40),r=.8); lamp((-6,7,7),170,(.50,.64,1),r=1); lamp((0,-7,9),260,(.45,.58,1),r=1); a,b=WT('14_1',2),WT('17_2',0)
     def up(t):
         w=1-ramp(t,b-.5,b-.1); s=t>b-.1
         for i,c in enumerate((p,k,m)): y=c.B['y']+1.25*min(t,b-.2); hd=(0,0,(-.25,-.35,.12)[i]) if s else ((0,-.02,0)[i],0,(.1,.35*ramp(t,a-.2,a+.2)*(1-ramp(t,b-.7,b-.3)),-.25*ramp(t,.6,1.2)*(1-ramp(t,b-.7,b-.3)))[i]); (c.walk if w>.3 else c.at)(t+i*.23,y=y,mood='s' if s and (i==2 or t>b+.8) else 'n',head=hd,**({} if w>.3 else dict(gz=0,arms=(((.1,.1),(1.0,-.05)) if i==0 else ((.2,.1),(1.35*ramp(t,b+.4,b+.7),.1)) if i==2 else ((.1,.1),(.1,.1))))))
-        fly(t,[(0,(.4,12.4,3.7),(.2,1,3.15),29,(.2,2.2,3.5),.5),(b-.2,(.5,13.8,3.7),(.2,4,3.15),30,(.2,5,3.5),.5),(LEN,(1.0,12.6,3.8),(.9,4,3.4),32,(1.5,4.6,3.6),.5)],.03)
+        fly(t,[(0,(.4,12.4,3.7),(.2,1,3.15),29,(.2,2.2,3.5),.5),(b-.2,(.5,13.8,3.7),(.2,4,3.15),30,(.2,5,3.5),.5),(b+.5,(1.5,13.0,3.9),(1.9,4,3.6),32,(2.6,4.2,4.0),.5),(LEN,(1.8,12.2,4.0),(2.0,4,3.7),33,(2.6,4.2,4.0),.5)],.03)
     return up
 @shot
 def p3_window(): # somebody small-hatted sways behind the curtain
@@ -212,10 +213,10 @@ def p3_window(): # somebody small-hatted sways behind the curtain
     return up
 @shot
 def p3_door():
-    night(.7); P_=porch(); d=dad2(); p,k,m=three(); lamp((-5,-1,7),200,(.48,.62,1),r=1); a=WT('18_1',0)
+    night(.7); P_=porch(); d=dad2(); p,k,m=three(); p.B['x']=1.9; lamp((-5,-1,7),200,(.48,.62,1),r=1); a=WT('18_1',0)
     def up(t):
         P_(ramp(t,.05,.85)); d.hide(t<.04); d.at(t,sway=.2); r=ramp(t,a-.1,a+.15); p.run(t,2.6,.75*r+.001,y=6.9+3.0*ramp(t,a,a+1.3),arms=((.2+2.1*r,.35),(1.0+1.1*r,.3)),lean=.06*r,mood='n' if t>a-.2 else 's'); k.at(t,arms=((.2,.1),(.3+1.0*ramp(t,a+.5,a+.8),.1)),head=(0,0,-.2)); m.at(t,arms=((.3,.2),(1.7*ramp(t,a+.45,a+.75),.1)),lean=.08*ramp(t,a+.45,a+.75))
-        fly(t,[(0,(-1.6,-3.6,2.9),(.1,14,4.0),31,(0,13.8,4),.9),(LEN,(-.7,-1.0,3.1),(.1,14,4.1),34,(0,13.8,4),.9)],.03)
+        fly(t,[(0,(-.4,-4.6,3.2),(.1,14,4.0),32,(0,13.8,4),1.1),(LEN,(-.5,-1.6,3.5),(.2,14,4.2),36,(0,13.8,4),1.1)],.03)
     return up
 @shot
 def p3_bags():
