@@ -22,9 +22,9 @@ def edge(x,a,b):
     if a: x[:a]*=np.linspace(0,1,a)[:len(x[:a]),None]
     if b: x[-b:]*=np.linspace(1,0,b)[-len(x[-b:]):,None]
     return x
-talk=np.zeros(N,np.float32); WETFX={'heavystep','rattle','jaw','lunge','drop','sprint','walk','crack','scream2'}
+talk=np.zeros(N,np.float32); WETFX={'heavystep','rattle','jaw','lunge','drop','sprint','walk','crack','scream2','slam','shock','clunk','mash','tap','bite'}
 for e in TL:
-    n=e['shot']['name']; hall=n in('p2_theo','p2_selfie','p2_run','p2_kind','p2_face','p2_stop','p2_eat','p2_vote')
+    n=e['shot']['name']; hall=n in('p2_theo','p2_selfie','p2_run','p2_kind','p2_face','p2_stop','p2_eat','p2_vote','p3_come')
     for i,a,b in e['lines']:
         x=np.fromfile(f'{VD}/{i}.f32',np.float32); x=np.stack([x,x],1); narr=i in('00_0','06_1','06_2','12_0','12_3','12_5','14_0','14_3')
         if not narr and e['shot']['amb']=='hotel': x=wet(x,'hall' if hall else 'hotel')
@@ -115,8 +115,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # ---------------------------------------------------------------- picture, shot by shot
 def clip(q):
     k,e=q; s=e['shot']; f=s['fx']; n=round(e['len']*24); o=f'{TMP}/{k:02d}.mp4'; cd=f.get('card'); d=f'{TMP}/{k:02d}'; os.makedirs(d)
-    if cd is not None and HQ and cd[0]:
-        for i in range(n): os.symlink(f'{UI}/{s["name"]}/{min(i,len(os.listdir(UI+"/"+s["name"]))-1):04d}.png',f'{d}/{i:04d}.png')
+    cn='card%d'%cd[0] if cd else ''
+    if cd is not None and HQ and os.path.isdir(f'{UI}/{cn}'):
+        for i in range(n): os.symlink(f'{UI}/{cn}/{min(i,len(os.listdir(UI+"/"+cn))-1):04d}.png',f'{d}/{i:04d}.png')
         ff('-framerate',24,'-i',f'{d}/%04d.png','-frames:v',n,'-vf',f'scale={W}:{H},setsar=1','-c:v','libx264','-preset','veryfast','-crf',12,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
     if cd is not None: a,b=1.0,1.06; src=['-loop',1,'-framerate',24,'-i',f'{CARDS}/{s["name"] if cd[0] else "endcard"}.png']; pre=''
     else:

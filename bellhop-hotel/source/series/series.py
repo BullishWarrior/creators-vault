@@ -9,7 +9,7 @@ for p in shots.PARTS:
         if e['shot']['name']==SHOT: E=e
         for c,a,b in e['shot']['fx'].get('cuts',()):
             if c==SHOT: E=dict(shot=dict(name=c,fps=e['shot']['fps'],fx={}),t0=e['t0']+a,len=b-a,lines=[],fx=[],beat=0)
-FPS=E['shot']['fps']; LEN=E['len']; NF=round(LEN*FPS); TOWN=SHOT in('p1_town','p1_where','p1_afford','p1_leave','p1_car','p3_home','p3_door','p3_bags','p3_stop','p3_vote','p3_end'); NIGHT=SHOT.startswith('p3') or SHOT=='p1_car'
+FPS=E['shot']['fps']; LEN=E['len']; NF=round(LEN*FPS); TOWN=SHOT in('p1_town','p1_where','p1_afford','p1_leave','p1_car','p3_street','p3_window','p3_home','p3_door','p3_bags','p3_stop','p3_vote','p3_end'); NIGHT=SHOT.startswith('p3') or SHOT=='p1_car'
 KEEP=(OUT,W,H,SPP); HQ=not SHOT.startswith('p1') # Part 1 keeps its first look, later parts use the sharper one
 # ---------------- borrow the cast, the town and the lamps from characters.py
 mode='town' if TOWN else 'hotel'; sys.argv=['x',mode,'x','1','1','1',FDIR]; src=open(SRC+'/characters.py').read(); __file__=SRC+'/characters.py'
@@ -281,116 +281,12 @@ def p1_painting():
         for o in ls: o.hide_render=not(1.0<t<1.18 or k+.35<t<k+.62)
     return up
 exec(compile(open(HERE+'/part2.py').read(),'part2','exec'))
+exec(compile(open(HERE+'/part3.py').read(),'part3','exec'))
 # ================================================================ PART 3
 def stack(P,t,times,z0=3.25,sc_=1.25):
     for i,(o,k) in enumerate(zip(P,times)): u=min(max((t-k+.28)/.28,0),1); o.hide_render=t<k-.28; o.location=(0,-22,z0+(1-u*u)*4.5); o.scale=(sc_,)*3; o.rotation_euler=(0,0,(1-u)*3)
 def bell_():
     [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part') and o.name[4:5].isdigit()]; return [prop(n,0,-22,3.25,0,1.25) for n in pieces()]
-@shot
-def p3_hook():
-    lobby(.7); P=bell_(); lamp((2,-28,9),230,(1,.8,.5),r=.6); cam((.0,-31.5,6.4),(0,-22,3.3),36); T=[.9,1.9,2.9,3.9,4.9]
-    def up(t): stack(P,t,T); z=.12*max([math.exp(-(t-k)*16)*S1((t-k)*9) for k in T if t>=k] or [0]); cam((.9*S1(t*.05),-31.5,6.4+z),(0,-22,3.3+z),36); power(.8)
-    return up
-def around(mood='s',ex=.75):
-    lobby(ex); P=bell_(); d=Act('dad',3.75,-22.3,-.45,mood); m=Act('mom',-3.6,-17.6,.35,mood); k=Act('milo',.7,-16.6,.1,mood); p=Act('poppy',-3.7,-21.6,.3,mood,arms=((.1,.1),(1.0,-.05)),head=(-.2,0,0)); lamp((0,-29,9),260,(1,.8,.6),r=1); return d,m,k,p,P
-@shot
-def p3_ring():
-    d,m,k,p,P=around(); cam((1.5,-33.6,7.6),(1.4,-21,4.1),31)
-    def up(t): d.at(t,arms=((1.75+.1*S1(t*.5),-.55),(.3,.1)),head=(.05,0,-.2+.45*S1(t*.2))); m.at(t,head=(0,0,.5)); k.at(t,head=(0,0,.4)); p.at(t,head=(-.2,0,.4))
-    return up
-@shot
-def p3_all():
-    d,m,k,p,P=around(); cam((-2.6,-25.6,5.6),(-3.6,-17.6,4.1),34)
-    def up(t): m.at(t,yaw=.35,head=(0,0,.45),arms=((.5,.2),(1.4*ramp(t,1.9,2.3),.1))); d.at(t,head=(0,0,-.5)); k.at(t); p.at(t)
-    return up
-@shot
-def p3_yeah():
-    d,m,k,p,P=around(); cam((2.2,-29.3,5.0),(3.6,-22.3,4.5),37)
-    def up(t): d.at(t,head=(.05+.22*ramp(t,.9,1.6),0,-.45*(1-ramp(t,.9,1.6))),shut=1.15<t<1.45,sway=.4); m.at(t); k.at(t); p.at(t)
-    return up
-@shot
-def p3_bell():
-    d,m,k,p,P=around(); L0=[o for o in bpy.data.objects if o.type=='LIGHT']; rd=lamp((0,-10,13),1,(1,.07,.04),r=1); r2=lamp((0,-32,11),1,(1,.1,.05),r=1); g=Guy(0,16,0); cam((1.6,-35.2,7.4),(1.7,-14,4.5),27)
-    def up(t):
-        u=ramp(t,.05,.35); hit=ramp(t,.40,.52); d.at(t,arms=((1.75+1.1*u-1.5*hit,-.55+.3*u-.3*hit),(.3,.1)),lean=.12*hit,head=(.15*hit,0,0)); [a.at(t,head=(-.1,0,.0)) for a in(m,k,p)]
-        off=t>1.5; power((flick(t,(.62,1.5)) if t>.62 else 1) if not off else .05,L0); power(1100 if off else .1,[rd,r2]); g.hide(t<1.5); x=max(t-1.6,0); g.pose(bellhop.chase((x*1.7)%1),y=10-11.5*x)
-    return up
-def red():
-    L0=[o for o in bpy.data.objects if o.type=='LIGHT']; [setattr(o.data,'energy',o.data.energy*.34) for o in L0]; lamp((0,-12,14),700,(1,.10,.05),r=1); lamp((-8,-40,12),330,(1,.35,.18),r=1); EX[0]=.8
-@shot
-def p3_chase():
-    lobby(); red(); drop('BellPedestal',0,-22); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part')]; lamp((-9,-45,8),130,(1,.75,.5),r=1); g=Guy(0,0,0); lamp((-3,-30,10),260,(1,.6,.4),r=.8); A=[Act('dad',-6,-24,-.2,'s'),Act('mom',-10,-26,-.1,'s'),Act('milo',-7.8,-29,-.1,'s'),Act('poppy',-11.6,-29.5,0,'s')]; cam((-10,-49.0,4.4),(-6.5,-24,4.6),25); V=[8.3,8.0,7.4,7.0]
-    def up(t):
-        for i,a in enumerate(A): a.run(t+i*.17,2.7+.25*i,1.0,x=a.B['x']-(.9 if i<1 else .4)*t,y=a.B['y']+3-V[i]*t,yaw=-.15,mood='s')
-        g.pose(bellhop.chase((t*1.75)%1),x=1.4-2.3*t,y=-9-10.0*t,yaw=-.2)
-    return up
-@shot
-def p3_slow():
-    lobby(); red(); g=Guy(-6.2,-33.5,0); lamp((-7.5,-39,9),300,(1,.65,.4),r=.8); m=Act('milo',-11.9,-44.6,0,'s'); mo=Act('mom',-14.6,-43.6,.2,'s'); p=Act('poppy',-14.0,-46.2,.2,'s'); lamp((-10,-49,8),130,(1,.75,.5),r=1); drop('Sconce',0,-49); cam((-12.4,-50.0+.5,4.5),(-10.5,-40,4.3),25); b=E['lines'][0][1]
-    def up(t): m.at(t,head=(-.05,0,.15+.9*ramp(t,1.5,1.75)*(1-ramp(t,2.3,2.6))),arms=((2.2+.3*S1(t*2.1),.4),(.7+.5*ramp(t,1.4,1.7),.3)),lean=.05); mo.at(t,head=(0,0,.7)); p.at(t,head=(-.15,0,.6)); g.dance(2*t+4,'swat')
-    return up
-@shot
-def p3_wont():
-    lobby(); red(); d=Act('dad',-7.4,-42,PI,'s'); lamp((-6,-35,8),150,(1,.7,.45),r=1); cam((-6.6,-34.2,4.9),(-7.6,-42,4.6),36)
-    def up(t): u=ramp(t,2.3,2.8); d.at(t,mood='s' if t<2.5 else 'n',head=(.16*(1-u),0,.4*(1-u)),arms=((.2+.6*u,.1+.3*u),(.2+.6*u,.1+.3*u)),sway=.6)
-    return up
-@shot
-def p3_what():
-    lobby(); red(); m=Act('mom',-11.0,-46,PI-.2,'s'); p=Act('poppy',-13.6,-46.6,PI-.3,'s'); lamp((-9,-38,8),150,(1,.7,.45),r=1); cam((-9.4,-38.6,4.8),(-11.2,-46,4.2),35)
-    def up(t): m.at(t,arms=((1.7+.3*S1(t*2),.3),(1.7-.3*S1(t*2),.3)),lean=.1,head=(0,0,-.25)); p.at(t)
-    return up
-@shot
-def p3_go():
-    lobby(); red(); drop('BellPedestal',0,-22); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part')]; d=Act('dad',-8.9,-37,W_-.35,'n'); g=Guy(-2.9,-37.6,B+.35); lamp((-6,-28,9),900,(1,.72,.45),r=1); cam((-5.9,-25.4,5.2),(-5.9,-38,4.6),27); k=E['lines'][0]
-    def up(t): v=k[1]<t<k[2]; d.boogie(t,BEAT(t),yaw=W_-.5+PI*0-(.0 if not v else 0),hz=(1.2 if v else 0),mood='n'); g.dance(BEAT(t),'swat')
-    return up
-@shot
-def p3_lift():
-    lobby(); red(); room('Elevator'); lamp((-6,-30,11),420,(1,.72,.45),r=1); LB=[o for o in bpy.data.objects if o.type=='LIGHT']; drop('ElevatorDoors',-11,-50.3); drop('BellPedestal',0,-22); IN=lamp((-11,-56,11),70,(1,.85,.65),r=.6); br=mat('b98a3c',.35,0,.9); ob=mat('6b4a1c',.5,0,.8); D=[]
-    for s_ in(-1,1):
-        q=emp(None,(0,0,0)); box(q,(0,0,4.95),(2.98,.3,9.8),br,bev=.04); [box(q,(0,-.17,z+1.3),(2.2,.1,2.6),ob,bev=.03) for z in(.6,3.7,6.8)]; D.append(q)
-    d=Act('dad',-13.6,-38.6,W_,'n'); g=Guy(-8.0,-38.8,B); mo=Act('mom',-13.6,-53.6,PI-.15,'s'); mi=Act('milo',-8.5,-53.8,PI+.15,'s'); p=Act('poppy',-11.0,-54.6,PI,'s',arms=((.1,.1),(1.0,-.05))); cam((-11.0,-58.7,5.2),(-11.0,-45,4.3),20); k=E['lines'][0]
-    def up(t):
-        u=ramp(t,1.0,3.9); [setattr(q,'location',(-11+s_*(1.5+2.9*(1-u)),-50.5,0)) for q,s_ in zip(D,(-1,1))]; d.boogie(t,BEAT(t),yaw=W_-.4); g.dance(BEAT(t),'swat'); p.at(t,head=(-.1,0,1.25*ramp(t,.5,.9)*(1-ramp(t,k[2],k[2]+.5)))); mo.at(t,head=(.25*ramp(t,3.4,4.4),0,-.3)); mi.at(t,head=(.2*ramp(t,3.8,4.6),0,.2)); hide=t>4.0; d.hide(hide); g.hide(hide); power(.25+.75*(1-ramp(t,3.7,4.2)) if t<4.15 or t>4.35 else .05,[IN])
-    return up
-def door():
-    [bpy.data.objects.remove(o) for o in list(C.objects) if o.type=='MESH' and abs(o.location.x)<1.2 and 14.5<o.location.y<16.8 and 1<o.location.z<3]; box(None,(0,15.92,2.6),(2.6,.05,5),mat('140c0a',.9),bev=.01); box(None,(-2.2,15.2,2.6),(.15,2.2,4.9),mat('2f7a5a',.5),bev=.03); return lamp((0,12.6,8.2),120,(1,.55,.25),r=.3),lamp((0,10.6,1.0),95,(1,.30,.16),r=.4)
-def doordad(**k): d=Act('dad',0,14.1,0,'c',arms=((.1,.05),(.1,.05)),**k); hat(d); return d
-def trio(): return Act('poppy',.6,8.6,PI,'s',arms=((.1,.1),(1.0,-.05))),Act('milo',-3.4,6.6,PI-.3,'s'),Act('mom',3.9,6.2,PI+.35,'s')
-@shot
-def p3_home():
-    town(.7); p,k,m=Act('poppy',.4,3.2,PI,'n',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.4,2.6,PI,'n'),Act('mom',2.9,2.2,PI,'n'); lamp((0,10.5,8),300,(1,.75,.45),r=.8); cam((.2,14.0,4.4),(.25,2.5,2.9),31); b=E['lines'][1][1]
-    def up(t):
-        w=1-ramp(t,.9,1.3)
-        for i,a in enumerate((p,k,m)): (a.walk if w>.3 else a.at)(t+i*.1,y=a.B['y']-2.4*(1-ramp(t,-.5,1.3)),mood='s' if t>b else 'n',**({'head':(0,0,(-.25,-.35,.1)[i])} if w<=.3 else {}))
-    return up
-@shot
-def p3_door():
-    town(.6); L_=door(); d=doordad(); p,k,m=trio(); p.B['x']=1.5; cam((-.9,-3.5,4.4),(.1,14,4.3),36); op=box(None,(0,15.0,2.55),(2.5,.14,4.95),mat('2f7a5a',.5),bev=.03)
-    def up(t): u=ramp(t,.05,.7); op.location=(-1.25+1.25*math.cos(1.6*u),14.3-1.25*math.sin(1.6*u)*.0,2.55); op.hide_render=u>.02 and True; d.hide(t<.1); d.at(t); p.run(t,2.4,.6*ramp(t,.9,1.1)+.001,y=6.2+2.8*ramp(t,.9,2.1),arms=((2.2*ramp(t,.8,1.1),.3),(1.6,.1)),lean=.05); k.at(t); m.at(t,arms=((.3,.2),(1.7*ramp(t,1.6,2.0),.1))); power(ramp(t,.02,.35)+.05,list(L_))
-    return up
-@shot
-def p3_bags():
-    town(.45); L_=door(); d=doordad(); cam((-.2,7.2,4.3),(0,14.1,4.55),34); lamp((0,9.5,3.2),16,(1,.5,.3),r=.4)
-    def up(t): d.at(t,head=(.03,.34*ramp(t,.5,2.4),0),arms=((1.35*ramp(t,1.6,2.4),-.1),(1.35*ramp(t,1.6,2.4),-.1)),sway=.25)
-    return up
-@shot
-def p3_stop():
-    town(.7); k=Act('milo',-2.4,5.2,PI-.1,'s'); m=Act('mom',1.4,3.9,PI,'s'); lamp((0,11.5,7),260,(1,.7,.42),r=.8); cam((-1.6,12.4,4.3),(-2.2,5,3.8),35)
-    def up(t): k.at(t,head=(.04,0,.05-.7*ramp(t,1.7,2.1)*(1-ramp(t,2.9,3.2))),arms=((.7,.2),(.4,.1)),lean=-.03); m.at(t,head=(0,0,.3))
-    return up
-@shot
-def p3_vote():
-    town(.6); L_=door(); d=doordad(); p,k,m=trio(); cam((-.9,-3.5,4.4),(.1,14,4.3),36); 
-    def up(t):
-        b=BEAT(t); u=ramp(t,.6,2.0); q=S1(b/4); d.at(t,arms=((1.3+1.1*u*S1(b/2),-.5+.7*u),(1.6-1.1*u*S1(b/2),.5)),head=(0,.3+.15*u*q,0),z=.10*u*abs(S1(b/2)),yaw=.22*u*q,legs=(.25*u*max(S1(b/2),0),.25*u*max(-S1(b/2),0)))
-        p.at(t,y=8.2-.7*ramp(t,1,2)); k.at(t,head=(0,0,.4-.9*ramp(t,2.2,2.7)*(1-ramp(t,4,4.4)))); m.at(t,head=(0,0,-.5),arms=((.2,.2),(1.3,-.2)))
-    return up
-@shot
-def p3_end():
-    town(.65); L_=door(); d=doordad(); cam((0,8.6,4.7),(0,14.1,4.7),34); lamp((0,10,2.6),22,(1,.35,.2),r=.4)
-    def up(t): u=ramp(t,.1,1.15); d.at(t,face='dad.c.%d.0'%(0 if t<.7 else 2),head=(.05,2.5*u,0),sway=0); cam((0,8.6+1.1*u,4.7),(0,14.1,4.7),34); power(1-.3*u)
-    return up
 # ================================================================ draw
 UP=R[SHOT]()
 for o in bpy.data.objects:
