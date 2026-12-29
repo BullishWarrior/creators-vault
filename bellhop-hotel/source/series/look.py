@@ -62,9 +62,9 @@ def bake(UP,NF,FPS):
             for b in a.pose.bones: rec((a,b.name),(tuple(b.location),tuple(b.rotation_quaternion) if b.rotation_mode=='QUATERNION' else tuple(b.rotation_euler),tuple(b.scale)))
         d=cam.data; rec((d,None),(d.lens,d.dof.focus_distance,d.dof.aperture_fstop))
     n=0
-    def curve(id_,path,idx,vals):
+    def curve(id_,path,idx,vals,force=False):
         nonlocal n
-        if max(vals)-min(vals)<1e-6: return
+        if not force and max(vals)-min(vals)<1e-6: return
         c=id_.keyframe_insert(path,index=idx,frame=0); f=ad(id_,path,idx); f.keyframe_points.clear(); f.keyframe_points.add(len(vals)); f.keyframe_points.foreach_set('co',[v for i,x in enumerate(vals) for v in(i,x)]); f.keyframe_points.foreach_set('interpolation',[1]*len(vals)); f.update(); n+=1
     def ad(id_,path,idx):
         a=id_.animation_data
@@ -84,7 +84,8 @@ def bake(UP,NF,FPS):
                 if sum(x*y for x,y in zip(r[i],r[i-1]))<0: r[i]=[-x for x in r[i]]
             else: r[i]=list(near(r[i],r[i-1]))
         for c,(p,k) in enumerate((('location',3),(rp,len(r[0])),('scale',3))):
-            for j in range(k): curve(o,pre+p,j,[x[c][j] if c!=1 else y[j] for x,y in zip(v,r)])
+            mv=c==1 and any(max(y[j] for y in r)-min(y[j] for y in r)>=1e-6 for j in range(k)) # an angle is stored whole or not at all: half of it would mix two ways of writing it
+            for j in range(k): curve(o,pre+p,j,[x[c][j] if c!=1 else y[j] for x,y in zip(v,r)],mv)
     sc.frame_start=1; sc.frame_end=NF; return n
 def comp(haze=(.045,.036,.030),amount=.22,near=14,far=70,bloom=.35):
     sc=bpy.context.scene; vl=sc.view_layers[0]; vl.use_pass_mist=True; ms=sc.world.mist_settings; ms.start=near; ms.depth=far-near; ms.falloff='LINEAR'

@@ -2,7 +2,7 @@
 python series.py SHOT OUTDIR FACEDIR VOICEDIR W H SAMPLES [still SECONDS | first last]"""
 import sys,os,math; HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(HERE); sys.path[:0]=[SRC,HERE]
 import re,numpy as np,shots
-SHOT,OUT,FDIR,VDIR=sys.argv[1:5]; W,H,SPP=map(int,sys.argv[5:8]); REST=sys.argv[8:]
+SHOT,OUT,FDIR,VDIR=sys.argv[1:5]; W,H,SPP=map(int,sys.argv[5:8]); SPP=max(SPP,{'p2_run':2}.get(SHOT,1)); REST=sys.argv[8:]
 E=None
 for p in shots.PARTS:
     for e in shots.timeline(p):
@@ -397,8 +397,22 @@ for o in bpy.data.objects:
     if o.type=='LIGHT': o.visible_camera=False; o.visible_glossy=(o.name in ROOML or o in SPEC) if HQ else SHOT not in('p1_hook','p1_mirror')
 cycles(SPP,(W,H),EX[0]+(0 if TOWN else .45)); r_=sc.render; cy=sc.cycles; cy.max_bounces=3 if HQ else 2; cy.diffuse_bounces=int(os.environ.get('DB',1)); cy.glossy_bounces=2; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=False; cy.denoising_quality='FAST'; cy.denoising_prefilter='FAST'; r_.use_persistent_data=True; r_.threads_mode='FIXED'; r_.threads=int(os.environ.get('THREADS','2')); sc.render.image_settings.file_format='PNG'; os.makedirs(OUT,exist_ok=True)
 import time
+def snap(baked=False): # every world matrix of the shot, as acted (before the bake) or as it will be rendered (after it)
+    R=[]
+    for i in range(0,NF,3):
+        if baked: sc.frame_set(i+1); UP(i/FPS); sc.frame_set(i+1); bpy.context.view_layer.update()
+        else: UP(i/FPS); bpy.context.view_layer.update()
+        R.append({(o.name,b.name if b else ''):(o.matrix_world@b.matrix if b else o.matrix_world).copy() for o in bpy.data.objects if o.type in('CAMERA','MESH','ARMATURE','LIGHT') for b in ([None]+(list(o.pose.bones) if o.type=='ARMATURE' else []))})
+    return R
 if HQ:
-    import look; look.room_materials(); look.cast_materials(MT); look.comp(**LK); UP(0); d_=sc.camera.data.dof; d_.use_dof=FOC[0] is not None; r_.use_motion_blur=not os.environ.get('NOMB'); r_.motion_blur_shutter=.35; sc.render.fps=FPS; t0=time.time(); print('BAKED',look.bake(UP,NF,FPS),'curves',round(time.time()-t0,1),'s')
+    import look; look.room_materials(); look.cast_materials(MT); look.comp(**LK); UP(0); d_=sc.camera.data.dof; d_.use_dof=FOC[0] is not None; r_.use_motion_blur=not os.environ.get('NOMB'); r_.motion_blur_shutter=.35; sc.render.fps=FPS; t0=time.time(); CHK=snap() if os.environ.get('CHECK') else None; print('BAKED',look.bake(UP,NF,FPS),'curves',round(time.time()-t0,1),'s')
+if HQ and CHK: # CHECK=1: compare the two and stop
+    bad={}
+    for i,(x,y) in enumerate(zip(CHK,snap(True))):
+        for k in x:
+            d=max(abs(p-q) for u,v in zip(x[k],y[k]) for p,q in zip(u,v))
+            if d>.02: bad.setdefault(k,[0,0,i*3]); bad[k][0]+=1; bad[k][1]=max(bad[k][1],round(d,2))
+    print('CHECK',SHOT,'OK' if not bad else f'{len(bad)} WRONG '+str(sorted(bad.items(),key=lambda e:-e[1][1])[:6])); sys.exit()
 def draw(t,f):
     if HQ: sc.frame_set(int(round(t*FPS))+1)
     UP(t); bpy.context.view_layer.update(); r_.filepath=f; bpy.ops.render.render(write_still=True)
