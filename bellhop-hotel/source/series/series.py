@@ -1,7 +1,7 @@
 """Animated 3-part series. Draws one shot per process.
 python series.py SHOT OUTDIR FACEDIR VOICEDIR W H SAMPLES [still SECONDS | first last]"""
 import sys,os,math; HERE=os.path.dirname(os.path.abspath(__file__)); SRC=os.path.dirname(HERE); sys.path[:0]=[SRC,HERE]
-import numpy as np,shots
+import re,numpy as np,shots
 SHOT,OUT,FDIR,VDIR=sys.argv[1:5]; W,H,SPP=map(int,sys.argv[5:8]); REST=sys.argv[8:]
 E=None
 for p in shots.PARTS:
@@ -10,7 +10,7 @@ for p in shots.PARTS:
         for c,a,b in e['shot']['fx'].get('cuts',()):
             if c==SHOT: E=dict(shot=dict(name=c,fps=e['shot']['fps'],fx={}),t0=e['t0']+a,len=b-a,lines=[],fx=[],beat=0)
 FPS=E['shot']['fps']; LEN=E['len']; NF=round(LEN*FPS); TOWN=SHOT in('p1_town','p1_where','p1_afford','p1_leave','p1_car','p3_home','p3_door','p3_bags','p3_stop','p3_vote','p3_end'); NIGHT=SHOT.startswith('p3') or SHOT=='p1_car'
-KEEP=(OUT,W,H,SPP)
+KEEP=(OUT,W,H,SPP); HQ=not SHOT.startswith('p1') # Part 1 keeps its first look, later parts use the sharper one
 # ---------------- borrow the cast, the town and the lamps from characters.py
 mode='town' if TOWN else 'hotel'; sys.argv=['x',mode,'x','1','1','1',FDIR]; src=open(SRC+'/characters.py').read(); __file__=SRC+'/characters.py'
 cut=lambda a,b: src[src.index(a):src.index(b)]
@@ -30,15 +30,38 @@ def loud(n,t):
         if 0<=k<len(e): return float(e[k])
     return 0.
 def talking(n,t): return max([ramp(t,a-.15,a+.1)*(1-ramp(t,b-.1,b+.25)) for a,b,_ in SAY.get(n,())] or [0])
+def _vis(w): # rough mouth shape for every letter group
+    o=[]; w=re.sub(r"[^a-z]","",w.lower())
+    for g in re.findall(r'th|sh|ch|oo|ou|ow|ee|ea|ay|ai|ie|[a-z]',w): v={'th':4,'sh':3,'ch':3,'oo':3,'ou':2,'ow':2,'ee':4,'ea':4,'ay':4,'ai':2,'ie':4}.get(g) or dict(m=0,b=0,p=0,f=5,v=5,o=3,u=3,w=3,q=3,a=2,e=4,i=4,y=4,h=2).get(g,1); o.append(v)
+    return o or [1]
+VIS={}; ACC={}
+for i,a,b in E['lines']:
+    n=shots.LINES[i]['who']
+    if n not in SAY: continue
+    k=0
+    for w,x,y in shots.LINES[i]['words']:
+        o=_vis(w); d=max(y-x,.05)/len(o); VIS.setdefault(n,[]).extend((a+x+j*d,a+x+(j+1)*d,v) for j,v in enumerate(o))
+        if len(re.sub('[^A-Za-z]','',w))>3 or w.isupper() and len(w)>1: ACC.setdefault(n,[]).append((a+x,1.7 if w.isupper() else .8,k%2)); k+=1
+def viseme(n,t):
+    for x,y,v in VIS.get(n,()):
+        if x-.03<=t<y-.03: return v
+    return 0
+def accent(n,t): # (how hard he stresses a word now, which arm)
+    p=0; s=0
+    for a,w,k in ACC.get(n,()):
+        u=t-a+.10
+        if 0<u<.9: v=w*sm(u/.14)*(1-sm((u-.14)/.6)); p,s=max((p,s),(v,k))
+    return p,s
 # ---------------- actors
-SC=dict(milo=.88,poppy=.66,dad=1.0,mom=.96,theo=.88,vesper=1.12); IMG={}; ACT=[]
+SC=dict(gent=1.0,lady=.96,boy=.7,milo=.88,poppy=.66,dad=1.0,mom=.96,theo=.88,vesper=1.12); IMG={}; ACT=[]
 class Act:
     def __init__(s,n,x,y,yaw,mood='n',arms=((.05,.1),(.05,.1)),legs=(0,0),head=(0,0,0),lean=0,z=0,sway=1):
-        s.n=n; FACE[n]=f'{n}.{mood}.0.0'; old=set(C.objects); s.r,s.H=globals()[n](arms=arms,legs=legs,head=head,lean=lean); new=[o for o in C.objects if o not in old]
+        s.n=n; s.fn=dict(gent='dad',lady='mom',boy='milo').get(n,n); FACE[n]=f'{s.fn}.{mood}.0.0'+('.0' if HQ else ''); old=set(C.objects); s.r,s.H=globals()[n](arms=arms,legs=legs,head=head,lean=lean); new=[o for o in C.objects if o not in old]
         em=[o for o in new if o.type=='EMPTY' and 'limb' in o]; f=lambda l,k=0:[o for o in em if o['limb']==l][k]
         s.up=f('Torso',1) if f('Torso',0)==s.r else f('Torso',0); s.hd=f('Head'); s.a=[f('RightArm'),f('LeftArm')]; s.l=[f('RightLeg'),f('LeftLeg')]; s.objs=new
-        s.im=[n_ for o in new if o.type=='MESH' for m in o.data.materials for n_ in m.node_tree.nodes if n_.type=='TEX_IMAGE'][0]; s.B=dict(x=x,y=y,z=z,yaw=yaw,mood=mood,arms=arms,legs=legs,head=head,lean=lean,face=None,shut=0,sway=sway,lie=None); s.seed=sum(map(ord,n)); ACT.append(s)
+        s.im=[n_ for o in new if o.type=='MESH' for m in o.data.materials for n_ in m.node_tree.nodes if n_.type=='TEX_IMAGE'][0]; s.B=dict(x=x,y=y,z=z,yaw=yaw,mood=mood,arms=arms,legs=legs,head=head,lean=lean,face=None,shut=0,sway=sway,lie=None); s.seed=sum(map(ord,n)); ACT.append(s); s.bun=next((c for c in s.H[1].children if c.type=='EMPTY'),None) if n=='poppy' else None; s.b0=tuple(s.bun.rotation_euler) if s.bun else None
     def at(s,t,**k):
+        if HQ: return s.act(t,**k)
         q={**s.B,**k}; T=talking(s.n,t); e=loud(s.n,t); sw=q['sway']; ph=s.seed*.37; br=S1(t*.33+ph)
         s.r.scale=(SC[s.n],)*3
         if q['lie']: s.r.matrix_world=q['lie']@Matrix.Scale(SC[s.n],4)
@@ -47,6 +70,25 @@ class Act:
         for i,g in enumerate((-1,1)):
             a=q['arms'][i]; f=T*sw*(.16+.10*g)*(1+S1(t*(.95+.1*i)+ph+.3*i)); s.a[i].rotation_euler=(-(a[0]+f+.02*br*sw),-g*(a[1]+.4*f)*.45,0); s.l[i].rotation_euler=(-q['legs'][i],0,0)
         m=0 if e<.22 else 1 if e<.62 else 2; bl=1 if q['shut'] or ((t*1.0+s.seed*.71)%2.9<.125 and not q['mood']=='c' and not(SHOT=='p1_dancing' and t>1.6)) else 0; k=q['face'] or f"{s.n}.{q['mood']}.{m}.{bl}"
+        if k not in IMG: IMG[k]=bpy.data.images.load(f'{FDIR}/{k}.png'); IMG[k].alpha_mode='STRAIGHT'
+        s.im.image=IMG[k]
+    def act(s,t,**k): # the smoother acting: weight shifts, gestures on the stressed words, mouth shapes from the spelling, blinks and eye darts
+        q={**s.B,**k}; T=talking(s.n,t); e=loud(s.n,t); sw=q['sway']; ph=s.seed*.37; br=S1(t*.33+ph); P,side=accent(s.n,t); tr=q.get('shiver',0)*(.012*S1(t*9.3+ph)+.008*S1(t*13.1))
+        sq=q.get('sq',0); z=SC[s.n]; s.r.scale=(z*(1-.5*sq),z*(1-.5*sq),z*(1+sq))
+        if q['lie']: s.r.matrix_world=q['lie']@Matrix.Scale(z,4)
+        else: s.r.location=(q['x']+tr,q['y'],q['z']); s.r.rotation_euler=(q.get('pitch',0),q.get('roll',0)+.010*S1(t*.19+ph)*sw,q['yaw'])
+        h=q['head']; s.hd.rotation_euler=(h[0]+(.02*br-.10*P+.05*T*S1(t*.7+ph))*sw,h[1]+(.035*S1(t*.21+ph)+T*.05*S1(t*.55+ph))*sw+tr*2,h[2]+(.05*S1(t*.17+ph)+T*.07*S1(t*.43+ph))*sw+tr); s.hd.scale=(1-.02*e*T,1-.02*e*T,1+.035*e*T)
+        s.up.rotation_euler=(q['lean']+(.014*br+.045*P)*sw,q.get('tilt',0)+.018*S1(t*.23+ph)*sw,q.get('twist',0)+T*.05*S1(t*.5+ph)*sw); s.up.location.z=2+.025*br*sw
+        for i,g in enumerate((-1,1)):
+            a=q['arms'][i]; f=T*sw*(.10+.08*S1(t*(.6+.13*i)+ph+.3*i))+(.55 if side==i else .16)*P*sw; s.a[i].rotation_euler=(-(a[0]+f+.03*S1(t*.33+ph-.12)*sw+3*tr),-g*(a[1]+.05*S1(t*.33+ph-.2)*sw+.25*f)*.45,0); s.l[i].rotation_euler=(-q['legs'][i]-g*.02*S1(t*.19+ph)*sw,0,0)
+        if s.bun: s.bun.rotation_euler=(s.b0[0]+.16*S1(t*.9)*sw+.5*P*sw,s.b0[1]+.10*S1(t*.7+.2)*sw,s.b0[2]+.12*S1(t*.55)*sw)
+        md=q['mood']; m=viseme(s.n,t) if T>0 and e>.12 else 0
+        if m==2 and e<.38: m=1
+        c=(t+s.seed*.71)%3.1; b=0 if md=='t' and not q.get('blink') else 1 if q['shut'] or .042<=c<.125 else 2 if c<.167 else 0; gz=q.get('gz'); 
+        if gz is None: u=t/1.25+s.seed*.13; n=int(u); r=(n*7919+s.seed*31)%100; gz=0 if T>.5 and r<78 or r<52 else 1+r%4
+        if b==1: gz=0
+        if md=='c': b=gz=0
+        k=q['face'] or f'{s.fn}.{md}.{m}.{b}.{gz}'
         if k not in IMG: IMG[k]=bpy.data.images.load(f'{FDIR}/{k}.png'); IMG[k].alpha_mode='STRAIGHT'
         s.im.image=IMG[k]
     def run(s,t,rate=2.6,am=.95,**k): # legs and arms swing, body bounces
@@ -75,6 +117,8 @@ def routine(b):
     if b<7.6: return dances.swat_c(b/2)
     X=dances.swat_c(b/2); Y=dances.low_c(max(b-8,0)); u=sm((b-7.6)/.8); return {k:tuple(x+(y-x)*u for x,y in zip(X[k],Y[k])) for k in X}
 BEAT=lambda t:E.get('beat',0)+2*t
+_lights=lights; ROOML=set()
+def lights(f): old=set(bpy.data.objects); _lights(f); ROOML.update(o.name for o in bpy.data.objects if o not in old)
 room=lambda *n:lights(lambda e:e['room'] in n)
 def prop(n,x,y,z=0,yaw=0,s=1): o=bpy.data.objects.new(n,bpy.data.meshes[n]); C.objects.link(o); o.location=(x,y,z); o.rotation_euler=(0,0,yaw); o.scale=(s,)*3; return o
 def drop(n,x,y,r=3): # take a prop of the hotel out of the way
@@ -91,11 +135,29 @@ def flick(t,*ts): # 0 = dark
     for a,b in ts:
         if a<=t<b: return .04 if int((t-a)*14)%2==0 else .55
     return 1
-CAM=[None]
-def cam(p,t,lens): 
+CAM=[None]; FOC=[None]
+def cam(p,t,lens,focus=None,f=.35): # focus = a point that stays sharp, f = how strong the blur is (smaller = more)
     if CAM[0] is None: CAM[0]=camera(p,t,lens)
     c=CAM[0]; c.location=p; c.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); c.data.lens=lens
-EX=[.85]; R={}
+    if focus is not None: FOC[0]=focus; c.data.dof.focus_distance=(Vector(focus)-Vector(p)).length; c.data.dof.aperture_fstop=f
+def fly(t,keys,hand=.03,shake=0): # keys = (time, place, look at, lens, focus point, blur); eased moves with a little hand-held life
+    i=max([j for j,k in enumerate(keys) if k[0]<=t] or [0]); a=keys[i]; b=keys[min(i+1,len(keys)-1)]; u=sm((t-a[0])/(b[0]-a[0])) if b[0]>a[0] else 0; L=lambda x,y:tuple(p+(q-p)*u for p,q in zip(x,y)); fa,fb=a[4] or a[2],b[4] or b[2]
+    h=[hand*(S1(t*f+p)+.5*S1(t*f*2.3+p*3)) for f,p in((.23,.1),(.19,.5),(.31,.8))]; k=[shake*(S1(t*f+p)+.6*S1(t*f*1.7+p*2)) for f,p in((6.1,.2),(7.3,.6),(8.7,.4))]; p=[x+y+z for x,y,z in zip(L(a[1],b[1]),h,k)]; q=[x+y*.4-z*1.5 for x,y,z in zip(L(a[2],b[2]),h,k)]
+    cam(p,q,a[3]+(b[3]-a[3])*u,L(fa,fb),a[5]+(b[5]-a[5])*u)
+def obk(t,a,b,s=1.4): u=min(max((t-a)/(b-a),0),1)-1; return u*u*((s+1)*u+s)+1 # overshoots a little, then settles
+def ztop(x,y,z=9): h=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((x,y,z)),Vector((0,0,-1))); return h[1].z if h[0] else 0
+FIX=[]
+def fixtures(): # every lamp mesh gets its own glow, so a dead light is really dark
+    if FIX: return FIX
+    L=[o for o in bpy.data.objects if o.type=='LIGHT' and o.name in ROOML]
+    for o in bpy.data.objects:
+        if o.type=='MESH' and re.match(r'(CeilingLight|WallLamp|WallSconce|Sconce|Chandelier|FloorLamp|TableLamp|ExitSign|Lamp)',o.name) and o.material_slots:
+            m=o.material_slots[0].material.copy(); o.material_slots[0].link='OBJECT'; o.material_slots[0].material=m; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength']; FIX.append((o,b,b.default_value,[l for l in L if (l.location.xy-o.location.xy).length<2.2]))
+    return FIX
+def glow(f,sel=lambda o:True):
+    for o,b,v,L in fixtures():
+        if sel(o): b.default_value=v*f
+EX=[.85]; R={}; LK={}; SPEC=[]
 def shot(f): R[f.__name__]=f; return f
 # ================================================================ PART 1
 def bath(): room('Bath_101'); lamp((-66,30,12),260,(.75,1,.9),r=.5); EX[0]=.9
@@ -218,113 +280,7 @@ def p1_painting():
         p.at(t,mood='s' if t>k-.4 else 'n',arms=((2.35*ramp(t,.6,1.0),-.5),(1.0,-.05)),yaw=B-.5+PI*.0,head=(-.1,0,0))
         for o in ls: o.hide_render=not(1.0<t<1.18 or k+.35<t<k+.62)
     return up
-# ================================================================ PART 2
-def meeting(guyat=None,mood='n',ex=.75,**k):
-    lobby(ex); lamp((-3,-42,8),650,(1,.82,.62),r=1.5); A=dict(milo=Act('milo',-7.2,-30.6,.25,mood),mom=Act('mom',-.8,-30.4,-.2,mood,arms=((.1,.1),(1.1,-.4))),theo=Act('theo',-10.4,-30.8,.3,mood),dad=Act('dad',2.8,-30.0,-.3,mood),poppy=Act('poppy',-4.2,-37.0,PI,mood,arms=((.1,.1),(1.0,-.05)),head=(-.2,0,0)))
-    A['g']=Guy(*guyat,0) if guyat else None; return A
-@shot
-def p2_hook():
-    A=meeting((-4.6,-16.5),ex=.7); drop('BellPedestal',0,-22); cam((-8.6,-9.2,8.6),(-1.9,-31,3.9),25); lamp((-7,-10,10),60,(.6,.7,1),r=1)
-    def up(t): [A[n].at(t) for n in('milo','mom','theo','dad','poppy')]; g=A['g']; g.pose(bellhop.idle(t*.12+.1)); g.neck(.35*ramp(t,.8,2.6),ax='Y')
-    return up
-def pop(line_scared):
-    A=meeting(); [A[n].hide(True) for n in('mom','milo','theo','dad')]; cam((-3.6,-29.6,4.0),(-4.25,-37,3.15),33); lamp((-4,-31,8),120,(1,.85,.7),r=1); return A['poppy']
-@shot
-def p2_dream():
-    p=pop(0)
-    return lambda t:p.at(t,mood='s',head=(-.2,.06,0),arms=((.4+1.9*ramp(t,2.0,2.5)*(1-ramp(t,3.6,4.2)),.3),(1.0,-.05)))
-@shot
-def p2_red():
-    p=pop(0); k=[w for w in shots.LINES['10_3']['words']]; t0=E['lines'][0][1]; tl=t0+k[-1][1]
-    return lambda t:p.at(t,mood='s',head=(-.2-.12*ramp(t,tl-.8,tl-.3),0,0),arms=((1.75*ramp(t,tl-.45,tl),-.1),(1.0,-.05)),sway=1-.8*ramp(t,tl-.8,tl))
-def one(n,look,lens=33,mood='n',guyat=None,**k):
-    A=meeting(guyat); a=A[n]; x,y=a.B['x'],a.B['y']; h=4.62*SC[n]; cam((x+.8,y-7.4,h+.15),(x,y,h-.35),lens)
-    def up(t):
-        for m in('milo','mom','theo','dad'): A[m].at(t,mood=mood)
-        a.at(t,mood=mood,head=look,**k); A['poppy'].hide(True)
-        if A['g']: A['g'].pose(bellhop.idle(.3+t*.08))
-    return up
-@shot
-def p2_good(): return one('theo',(.1,.08,.15),arms=((.3,.3),(.3,.3)))
-@shot
-def p2_wearing(): return one('milo',(.12,0,.25),lens=31,mood='s',guyat=(-5.2,5.5))
-@shot
-def p2_behind():
-    A=meeting((-4.0,-25.5),'s'); lamp((-4,-29,12),260,(1,.7,.45),r=.6); cam((-4.6,-46,4.6),(-3.9,-28,4.7),34); A['poppy'].hide(True)
-    def up(t):
-        A['milo'].at(t,sway=.2,head=(0,0,-.6+.25*ramp(t,.1,.8))); A['mom'].at(t,sway=.25,head=(0,0,.35),arms=((.5,.9),(.9,.6))); A['theo'].at(t,sway=.2,head=(0,0,-.5)); A['dad'].at(t,sway=.2,head=(0,0,.4)); g=A['g']; g.pose(bellhop.idle(.3)); g.neck(.55*S1(max(t-.8,0)*.16),ax='Y')
-    return up
-@shot
-def p2_locked():
-    lobby(.85); d=Act('dad',-27.4,-9.0,B,'s'); cam((-22.6,-18.8,5.2),(-27.8,-9,4.7),31); lamp((-23,-15,8),480,(1,.8,.6),r=1)
-    def up(t): s=S1(t*4.2)*(1-.5*talking('dad',t)); d.at(t,arms=((1.5+.12*s,-.1),(1.5+.12*s,-.1)),lean=-.10+.13*s,head=(0,0,1.0*ramp(t,.35,.7)),yaw=B+.12+.45*ramp(t,.35,.7))
-    return up
-def witch(cx,cz,lens,dim=.6,dy=0):
-    lobby(.7); v=Act('vesper',-24.2,-27,W_,arms=((1.15,-.2),(.9,-.45))); L_=lamp((-20.9,-28.8,6.6),130,(1,.62,.34),r=.35); cam((cx,-27.3+dy,cz),(-24.2,-27,4.55),lens); return v,L_,dim
-def wup(v,L_,dim,f): 
-    def up(t): power(dim); power(1+.12*S1(t*3.1)+.08*S1(t*7.3),[L_]); f(t)
-    return up
-@shot
-def p2_vesper(): v,*r=witch(-14.6,5.8,39,.7); return wup(v,*r,lambda t:v.at(t,head=(.1,0,.05),lean=.06+.1*ramp(t,.5,3)))
-@shot
-def p2_story(): v,*r=witch(-16.9,5.8,38,.6,1.0); return wup(v,*r,lambda t:v.at(t,head=(.08,.06*S1(t*.1),-.1),lean=.12,arms=((1.15+.7*ramp(t,6,6.6)*(1-ramp(t,9,9.6)),-.2),(.9,-.45))))
-@shot
-def p2_past():
-    lobby(1.0); lamp((-8,-40,10),330,(1,.85,.65),r=1.2); g=Guy(-11,-45.2,PI); drop('BellPedestal',0,-22); cam((-7.4,-31.5,5.6),(-11,-46,5.0),30); bags((-14.4,-44,(1.7,.6,1.25),'8c4a2a',.3))
-    return lambda t:g.pose(bellhop.bow(min(max((t-.1)/1.7,0),1))) if t<1.8 else g.dance(2*t+1,'swat')
-@shot
-def p2_ifhe():
-    lobby(.8); f=family('s',True); lamp((-22,-28,9),160,(1,.7,.45),r=1); cam((-20.4,-30.9,6.4),(-14.8,-30.3,3.0),33)
-    def up(t): f[2].at(t,head=(-.1,0,.1)); [f[i].at(t) for i in(0,1,3,4)]
-    return up
-@shot
-def p2_dinner(): v,*r=witch(-18.6,5.8,36,.45); return wup(v,*r,lambda t:v.at(t,head=(.14,.14*ramp(t,.2,1),0),lean=.12+.12*ramp(t,.1,2.5),arms=((1.0,-.2),(1.5,-.3))))
-PARTN=['Part1_Base','Part2_Dome','Part3_Clapper','Part4_Spring','Part5_Button']
-def pieces():
-    ns=sorted(n.name for n in bpy.data.meshes if n.name.startswith('Part') and n.name[4:5].isdigit())[:5]; return ns
-@shot
-def p2_pieces():
-    lobby(.6); [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('Part') and o.name[4:5].isdigit()]; P=[prop(n,0,0,0,0,1.5) for n in pieces()]; lamp((1.5,-28,8.5),260,(1,.8,.5),r=.6); cam((0,-32.5,8.2),(0,-22,4.4),35)
-    a0=E['lines'][0][1]+.6
-    def up(t):
-        power(.7)
-        for i,o in enumerate(P): a=i*2*PI/5+t*.35; u=ramp(t,a0+i*.22,a0+i*.22+.35); o.location=(1.95*math.cos(a),-22+1.95*math.sin(a),4.1+.18*S1(t*.4+i*.2)); o.rotation_euler=(.25,0,t*1.2+i); o.scale=(max(u,.001)*1.15,)*3
-    return up
-def hall(ex=.75): [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('LuggageCart')]; lights(lambda e:30<e['y']<80 and -8<e['x']<8); lamp((0,48,11),420,(1,.7,.42),r=.8); EX[0]=ex
-@shot
-def p2_theo():
-    hall(.8); a=Act('theo',.4,50,0); m=Act('milo',-2.6,53,0,'s'); torch(a.H[0],1); lamp((0,40,9),130,(1,.8,.6),r=1); so=lamp((0,0,0),60,(1,.95,.8)); cam((.2,34,4.6),(0,50,4.0),31)
-    def up(t): y=51.5-1.9*t; a.walk(t,y=y,arms=((1.35,.0),(.4*S1(t*1.5),.12)),head=(0,.06*S1(t*.5),.35*S1(t*.25))); m.walk(t+.2,y=y+3.2,head=(0,0,.5*S1(t*.3)),mood='s'); so.location=(.0,y-3,4.4); cam((.2,y-12.5,4.6),(0,y,3.9),31)
-    return up
-@shot
-def p2_selfie():
-    hall(.8); a=Act('theo',1.15,44.5,0); g=Guy(-1.75,54,0); lk=lamp((.4,39.5,5.8),75,(.85,.92,1),r=.5); cam((.3,38,5.3),(.2,44.5,4.5),24)
-    def up(t): a.at(t,arms=((1.72,-.12),(2.2+.3*S1(t*1.5),.5)),head=(-.05,.12*S1(t*.7),.08)); g.dance(BEAT(t),'mix'); s=(.09*S1(t*.7),.0,.07*S1(t*.9+.2)); cam((.3+s[0],39.9,4.9+s[2]),(-.25+s[0]*.4,44.5,4.35),21)
-    return up
-@shot
-def p2_run():
-    lights(lambda e:30<e['y']<80 and -8<e['x']<8); EX[0]=.85; m=Act('milo',0,36,PI,'s'); lamp((1,42,8),170,(1,.75,.5),r=.8); cam((.5,43.4,4.4),(0,36,3.8),33)
-    return lambda t:m.at(t,arms=((2.6+.35*S1(t*2.4),.6),(2.6-.35*S1(t*2.4),.6)),head=(-.08,.06*S1(t*3),0),lean=.12,z=.12*abs(S1(t*1.2)))
-@shot
-def p2_kind():
-    hall(); a=Act('theo',2.6,44.5,PI+.25,arms=((.1,.1),(1.5,-.1))); g=Guy(-.9,54,0); cam((1.0,36.5,5.2),(.3,54,4.9),30)
-    def up(t): a.at(t,yaw=PI+.25,head=(0,.12*S1(BEAT(t)/2),1.15*ramp(t,.2,.55)*(1-ramp(t,2.0,2.4))),z=.06*abs(S1(BEAT(t)/2))); g.dance(BEAT(t),'mix')
-    return up
-@shot
-def p2_stop():
-    hall(.75); g=Guy(0,52,0); lamp((1.5,46.5,5),70,(1,.6,.35),r=.4); cam((.3,43.6,5.0),(0,52,6.4),30); b0=round(BEAT(0)*24)/24
-    def up(t): g.dance(b0+2*min(t,.17),'mix') if t<.2 else g.pose(bellhop.add(bellhop.idle(.1),Jaw=(.55*ramp(t,.6,1.3),0,0),Head=(.05*S1(t*9)*(t>.6),0,0))); g.neck(.5*(1-ramp(t,.25,.6)),ax='Y'); power(1-.45*ramp(t,.2,.9))
-    return up
-@shot
-def p2_eat():
-    hall(.75); g=Guy(0,52,0); lamp((.8,43,4),60,(1,.5,.3),r=.4); cam((0,41.5,5.3),(0,52,6.0),24)
-    def up(t): u=min(t/.55,1)**2; g.pose(bellhop.catch(min(t/.55,1)),y=52-8.1*u); cam((0,41.5,5.3+.15*S1(t*7)),(0,52,6.0+.35*u),24); power(.8)
-    return up
-@shot
-def p2_vote():
-    lights(lambda e:58<e['y']<100 and -8<e['x']<8); [setattr(o.data,'energy',o.data.energy*.35) for o in bpy.data.objects if o.type=='LIGHT']; EX[0]=1.0; [setattr(o,'hide_render',True) for o in bpy.data.objects if o.name.startswith('LuggageCart')]; c=emp(None,(-.75,41.2,.62),(0,.42,.55)); box(c,(0,0,0),(1.5,.7,1.02),mat('1f2127',.4),bev=.1); cyl(c,(-.1,-.5,0),.36,.4,mat('3a3d46',.3),(PI/2,0,0)); cyl(c,(-.1,-.72,0),.25,.03,mat('5fb4ff',.1,.8),(PI/2,0,0)); box(c,(.35,0,.6),(.5,.4,.25),mat('3a3d46',.4),bev=.05); ring(None,(.75,41.0,.08),.62,.045,mat('1a1a1e'),(0,0,.4),(1.2,.8,1)); L_=lamp((-.3,40.1,1.5),12,(1,.08,.05),r=.1); lamp((-1.5,38.6,4),45,(1,.75,.5),r=.5); m=Act('milo',3.4,49.5,.12,'s'); lamp((1.4,44.5,6),190,(.6,.72,1),r=.8); cam((.2,36.6,1.7),(.35,48,3.0),26); r_=ball(c,(-.55,-.38,.33),(.17,.1,.17),mat('ff2015',.4,14)); a=E['lines'][1][1]
-    def up(t): m.at(t,x=5.0-2.7*ramp(t,0,.8),head=(.05,0,-.35*ramp(t,.9,1.3)*(1-ramp(t,2.2,2.6))),arms=((.3,.1),(.9,.1))); on=(t%1)<.55; r_.hide_render=not on; power(1 if on else .02,[L_])
-    return up
+exec(compile(open(HERE+'/part2.py').read(),'part2','exec'))
 # ================================================================ PART 3
 def stack(P,t,times,z0=3.25,sc_=1.25):
     for i,(o,k) in enumerate(zip(P,times)): u=min(max((t-k+.28)/.28,0),1); o.hide_render=t<k-.28; o.location=(0,-22,z0+(1-u*u)*4.5); o.scale=(sc_,)*3; o.rotation_euler=(0,0,(1-u)*3)
@@ -438,12 +394,16 @@ def p3_end():
 # ================================================================ draw
 UP=R[SHOT]()
 for o in bpy.data.objects:
-    if o.type=='LIGHT': o.visible_camera=False; o.visible_glossy=SHOT not in('p1_hook','p1_mirror','p2_vesper','p2_story','p2_dinner')
-cycles(SPP,(W,H),EX[0]+(0 if TOWN else .45)); r_=sc.render; cy=sc.cycles; cy.max_bounces=2; cy.diffuse_bounces=1; cy.glossy_bounces=2; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=False; cy.denoising_quality='FAST'; cy.denoising_prefilter='FAST'; r_.use_persistent_data=True; r_.threads_mode='FIXED'; r_.threads=int(os.environ.get('THREADS','2')); sc.render.image_settings.file_format='PNG'; os.makedirs(OUT,exist_ok=True)
+    if o.type=='LIGHT': o.visible_camera=False; o.visible_glossy=(o.name in ROOML or o in SPEC) if HQ else SHOT not in('p1_hook','p1_mirror')
+cycles(SPP,(W,H),EX[0]+(0 if TOWN else .45)); r_=sc.render; cy=sc.cycles; cy.max_bounces=3 if HQ else 2; cy.diffuse_bounces=int(os.environ.get('DB',1)); cy.glossy_bounces=2; cy.caustics_reflective=cy.caustics_refractive=False; cy.use_light_tree=False; cy.denoising_quality='FAST'; cy.denoising_prefilter='FAST'; r_.use_persistent_data=True; r_.threads_mode='FIXED'; r_.threads=int(os.environ.get('THREADS','2')); sc.render.image_settings.file_format='PNG'; os.makedirs(OUT,exist_ok=True)
 import time
-def draw(t,f): UP(t); bpy.context.view_layer.update(); r_.filepath=f; bpy.ops.render.render(write_still=True)
+if HQ:
+    import look; look.room_materials(); look.cast_materials(MT); look.comp(**LK); UP(0); d_=sc.camera.data.dof; d_.use_dof=FOC[0] is not None; r_.use_motion_blur=not os.environ.get('NOMB'); r_.motion_blur_shutter=.5; sc.render.fps=FPS; t0=time.time(); print('BAKED',look.bake(UP,NF,FPS),'curves',round(time.time()-t0,1),'s')
+def draw(t,f):
+    if HQ: sc.frame_set(int(round(t*FPS))+1)
+    UP(t); bpy.context.view_layer.update(); r_.filepath=f; bpy.ops.render.render(write_still=True)
 if REST and REST[0]=='still':
-    for i,t in enumerate(float(v) for v in REST[1].split(',')): draw(min(max(t if t>=0 else LEN+t,0),LEN-.01),f'{OUT}/{SHOT}_{i}.png')
+    for i,t in enumerate(float(v) for v in REST[1].split(',')): draw(int(min(max(t if t>=0 else LEN+t,0),LEN-.01)*FPS)/FPS,f'{OUT}/{SHOT}_{i}.png')
 else:
     a,b=(int(v) for v in REST[:2]) if REST else (0,NF); t0=time.time(); n=0; skip=[(x,y) for _,x,y in E['shot']['fx'].get('cuts',())]
     for i in range(a,min(b,NF)):

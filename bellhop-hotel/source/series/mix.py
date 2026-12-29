@@ -1,8 +1,8 @@
 """Cut the drawn shots together with voices, sounds, music, captions and cards.
-python mix.py PART FRAMES CARDS FXDIR VOICEDIR OUT.mp4 [draft]"""
+python mix.py PART FRAMES CARDS FXDIR VOICEDIR OUT.mp4 [draft]      Parts 2 and 3 also use the moving graphics of ui.js, in CARDS/../ui"""
 import sys,os,subprocess,json,re,tempfile,shutil; import numpy as np; from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import shots
-P=int(sys.argv[1]); FR,CARDS,FX,VD,OUT=map(os.path.abspath,sys.argv[2:7]); DRAFT='draft' in sys.argv; TL=shots.timeline(P); TOT=TL[-1]['t0']+TL[-1]['len']; SR=48000; N=int(TOT*SR); TMP=tempfile.mkdtemp(); W,H=(540,960) if DRAFT else (1080,1920)
+P=int(sys.argv[1]); FR,CARDS,FX,VD,OUT=map(os.path.abspath,sys.argv[2:7]); DRAFT='draft' in sys.argv; TL=shots.timeline(P); TOT=TL[-1]['t0']+TL[-1]['len']; SR=48000; N=int(TOT*SR); TMP=tempfile.mkdtemp(); W,H=(540,960) if DRAFT else (1080,1920); HQ=P>1; UI=os.path.join(os.path.dirname(CARDS),'ui')
 def ff(*a): subprocess.run(['ffmpeg','-y','-v','error',*map(str,a)],check=True)
 def dec(p,af='anull'): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-af',af,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
 # ---------------------------------------------------------------- sound
@@ -17,14 +17,24 @@ def ir(sec): t=np.arange(int(sec*SR))/SR; h=rng.standard_normal((len(t),2))*np.e
 IR={'hotel':(ir(.55),.09),'hall':(ir(1.1),.15)}
 def wet(x,k):
     h,w=IR[k]; n=len(x)+len(h); m=1<<int(np.ceil(np.log2(n))); return np.pad(x,((0,len(h)),(0,0)))+w*np.fft.irfft(np.fft.rfft(x,m,0)*np.fft.rfft(h,m,0),m,0)[:n].astype(np.float32)
-talk=np.zeros(N,np.float32)
+def edge(x,a,b):
+    n=len(x); a,b=int(a*SR),int(b*SR); x=x.copy()
+    if a: x[:a]*=np.linspace(0,1,a)[:len(x[:a]),None]
+    if b: x[-b:]*=np.linspace(1,0,b)[-len(x[-b:]):,None]
+    return x
+talk=np.zeros(N,np.float32); WETFX={'heavystep','rattle','jaw','lunge','drop','sprint','walk','crack','scream2'}
 for e in TL:
-    n=e['shot']['name']; hall=n in('p2_theo','p2_selfie','p2_run','p2_kind','p2_vote')
+    n=e['shot']['name']; hall=n in('p2_theo','p2_selfie','p2_run','p2_kind','p2_face','p2_stop','p2_eat','p2_vote')
     for i,a,b in e['lines']:
         x=np.fromfile(f'{VD}/{i}.f32',np.float32); x=np.stack([x,x],1); narr=i in('00_0','06_1','06_2','12_0','12_3','12_5','14_0','14_3')
         if not narr and e['shot']['amb']=='hotel': x=wet(x,'hall' if hall else 'hotel')
         put(VO,x,e['t0']+a); talk[int((e['t0']+a)*SR):int((e['t0']+b)*SR)]=1
-    for f,t,v,k in e['fx']: put(SFX,fx(f),e['t0']+t,min(v,1.4))
+    for f,t,v,k in e['fx']: # s = where to start inside the sound, d = how long, fi/fo = fades, pan = -1 left .. 1 right
+        x=fx(f)
+        if k:
+            x=x[int(k.get('s',0)*SR):]; x=x[:int(k['d']*SR)] if 'd' in k else x; x=edge(x,min(k.get('fi',.004),len(x)/SR/2),min(k.get('fo',.12),len(x)/SR/2)); x=x*np.array([1-max(k.get('pan',0),0),1+min(k.get('pan',0),0)],np.float32)
+        if f=='dance': x=x*1.0
+        put(SFX,wet(x,'hall' if hall else 'hotel') if HQ and f in WETFX else x,e['t0']+t,min(v,1.4))
 def loop(x,pos,n): i=(np.arange(n)+int(pos*SR))%len(x); return x[i]
 def runs(key):
     out=[]
@@ -33,11 +43,6 @@ def runs(key):
         if out and out[-1][0]==k: out[-1][2]=e['t0']+e['len']
         else: out.append([k,e['t0'],e['t0']+e['len']])
     return out
-def edge(x,a,b):
-    n=len(x); a,b=int(a*SR),int(b*SR); x=x.copy()
-    if a: x[:a]*=np.linspace(0,1,a)[:len(x[:a]),None]
-    if b: x[-b:]*=np.linspace(1,0,b)[-len(x[-b:]):,None]
-    return x
 for k,a,b in runs(lambda e:e['shot']['amb']):
     if k: x=fx(k); x=x*(.017/np.sqrt((x**2).mean())); put(AMB,edge(loop(x,a*.7,int((b-a)*SR)),.4,.3),a)
 VOL={'dance':.95,'chase':.75,'piano':1.0}
@@ -68,6 +73,7 @@ COL=dict(milo='23B3F0',poppy='8A7BFF',dad='7DDC8C',mom='D8E04A',theo='FFB45C',ve
 ev=[]
 def say(style,a,b,t): ev.append(f'Dialogue: 0,{ts(a)},{ts(b)},{style},,0,0,0,,{t}')
 esc=lambda s:s.replace('{','').replace('}','')
+def big(t,w,now): return '{\\fscx126\\fscy126}'+t+'{\\fscx100\\fscy100}' if HQ and len(re.sub('[^A-Za-z]','',w))>1 and w.upper()==w else t
 for e in TL:
     v=e['shot']['fx'].get('vote')
     for i,a,b in e['lines']:
@@ -85,7 +91,7 @@ for e in TL:
                 s=w[1] if j else max(w[1]-.05,0); z=min(c[j+1][1],endg) if j+1<len(c) else endg
                 if z-s<.02: continue
                 pop='\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100)' if j==0 else ''
-                say('Cap',T0+s,T0+z,'{'+pop+'}'+' '.join(('{\\c&H%s&}%s{\\c&HFFFFFF&}'%(COL[L['who']],esc(x[0])) if x is w else esc(x[0])) for x in c))
+                say('Cap',T0+s,T0+z,'{'+pop+'}'+' '.join(big(('{\\c&H%s&}%s{\\c&HFFFFFF&}'%(COL[L['who']],esc(x[0])) if x is w else esc(x[0])),x[0],x is w) for x in c))
     n=e['shot']['fx'].get('nights')
     if n:
         k=[*n,None]; w=[x for x in shots.LINES['06_1']['words']]; t4=e['lines'][0][1]+w[-1][1]; k[3]=t4
@@ -109,6 +115,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 # ---------------------------------------------------------------- picture, shot by shot
 def clip(q):
     k,e=q; s=e['shot']; f=s['fx']; n=round(e['len']*24); o=f'{TMP}/{k:02d}.mp4'; cd=f.get('card'); d=f'{TMP}/{k:02d}'; os.makedirs(d)
+    if cd is not None and HQ and cd[0]:
+        for i in range(n): os.symlink(f'{UI}/{s["name"]}/{min(i,len(os.listdir(UI+"/"+s["name"]))-1):04d}.png',f'{d}/{i:04d}.png')
+        ff('-framerate',24,'-i',f'{d}/%04d.png','-frames:v',n,'-vf',f'scale={W}:{H},setsar=1','-c:v','libx264','-preset','veryfast','-crf',12,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
     if cd is not None: a,b=1.0,1.06; src=['-loop',1,'-framerate',24,'-i',f'{CARDS}/{s["name"] if cd[0] else "endcard"}.png']; pre=''
     else:
         a,b=f.get('push',(1,1.03)); m=round(e['len']*s['fps'])
@@ -119,8 +128,11 @@ def clip(q):
             if not os.path.exists(p): raise SystemExit('missing '+p)
             os.symlink(p,f'{d}/{i:04d}.png')
         src=['-framerate',24,'-i',f'{d}/%04d.png']; pre=f'scale={W}:{H}:flags=lanczos,unsharp=3:3:.35,'
-        if s['name']=='p2_story':
-            x,y=f['cuts'][0][1:]; pre+=f"colorchannelmixer=.45:.5:.2:0:.36:.45:.17:0:.25:.32:.14:enable='between(t,{x},{y-.02})',"
+        if HQ: # the camera really moves in these, so no zooming of the finished picture: it stays razor sharp
+            pre=f'scale={W}:{H}:flags=lanczos,unsharp=3:3:.25,'
+            for c,x,y in f.get('cuts',()):
+                if c=='p2_past': pre+=f"colorchannelmixer=.62:.36:.12:0:.30:.55:.12:0:.20:.30:.26:enable='between(t,{x-.01},{y-.02})',noise=alls=14:allf=t:enable='between(t,{x-.01},{y-.02})',vignette=PI/4.2:enable='between(t,{x-.01},{y-.02})',"
+            vf=pre+'eq=gamma=1.12:saturation=1.06:contrast=1.02'+(f",drawbox=c=black:t=fill:enable='gte(t,{f['black']})'" if f.get('black') else '')+',setsar=1'; ff(*src,'-frames:v',n,'-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',12,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
     sh=f.get('shake',0)*9*W/1080; u=f'(on/{max(n-1,1)})'; z=f'({a}+({b-a:.4f})*{u})'+(f'*{1+.02*max(f.get("shake",0),0):.3f}' if sh else ''); dx=f'{sh:.2f}*(sin(on*2.3)+.6*sin(on*3.7+1))*(1-.6*{u})' if sh else '0'; dy=f'{sh:.2f}*(sin(on*2.9+2)+.6*sin(on*4.3))*(1-.6*{u})' if sh else '0'
     ix=f'(W/2*(1-1/({z})))'; iy=f'(H/2*(1-1/({z})))'; X0,X1,Y0,Y1=f'{ix}+{dx}',f'W-{ix}+{dx}',f'{iy}+{dy}',f'H-{iy}+{dy}'
     vf=pre+f"format=yuv444p,perspective=x0='{X0}':y0='{Y0}':x1='{X1}':y1='{Y0}':x2='{X0}':y2='{Y1}':x3='{X1}':y3='{Y1}':sense=source:interpolation=cubic:eval=frame"+(',eq=gamma=1.16:saturation=1.10:contrast=1.03,vignette=PI/11' if cd is None else f',scale={W}:{H}')
@@ -128,10 +140,17 @@ def clip(q):
     ff(*src,'-frames:v',n,'-vf',vf+',setsar=1','-c:v','libx264','-preset','veryfast','-crf',14,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
 with ThreadPoolExecutor(3) as p: cl=list(p.map(clip,enumerate(TL)))
 open(f'{TMP}/l.txt','w').write(''.join(f"file '{c}'\n" for c in cl)); inp=['-f','concat','-safe',0,'-i',f'{TMP}/l.txt','-i',f'{TMP}/a.wav']; g=f"[0:v]"; fc=''; ix=2; last='0:v'
+def seq(name,t): # a moving graphic from ui.js that starts at t
+    global fc,ix,last,inp
+    n=len(os.listdir(f'{UI}/{name}')); inp+=['-framerate',24,'-i',f'{UI}/{name}/%04d.png']; fc+=f"[{ix}:v]scale={W}:{H},format=rgba,setpts=PTS+{t:.4f}/TB[o{ix}];[{last}][o{ix}]overlay=enable='between(t,{t-.01:.3f},{t+n/24-.02:.3f})':eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1
+fr=lambda t:round(t*24)/24
 for e in TL:
     f=e['shot']['fx']
+    if HQ and f.get('live'): seq(f"live{f['live']}",fr(e['t0']))
+    if HQ and f.get('ended'): seq('ended',fr(e['t0']+f['ended']))
     if f.get('vote'): t=e['t0']+[a for i,a,_ in e['lines'] if i==f['vote'][1]][0]+shots.LINES[f['vote'][1]]['words'][f['vote'][2]][1]-.1; z=e['t0']+e['len']; im=f'{CARDS}/vote{P}.png'; fade=f'fade=in:st={t:.2f}:d=0.35:alpha=1,'
     elif f.get('rec'): t=e['t0']; z=t+e['len']; im=f'{CARDS}/rec.png'; fade=''
     else: continue
+    if HQ and f.get('vote') and os.path.isdir(f'{UI}/vote{P}'): seq(f'vote{P}',fr(t)); continue
     inp+=['-loop',1,'-framerate',24,'-t',f'{TOT:.3f}','-i',im]; fc+=f"[{ix}:v]scale={W}:{H},format=rgba,{fade}null[o{ix}];[{last}][o{ix}]overlay=enable='between(t,{t:.3f},{z-.02:.3f})':eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1
 ff(*inp,'-filter_complex',fc+f"[{last}]ass={TMP}/c.ass[v]",'-map','[v]','-map','1:a','-c:v','libx264','-preset','veryfast' if DRAFT else 'medium','-crf',24 if DRAFT else 15,'-maxrate','24M','-bufsize','48M','-pix_fmt','yuv420p','-r',24,'-c:a','aac','-b:a','192k','-t',f'{TOT:.3f}','-movflags','+faststart',OUT); shutil.rmtree(TMP); print('wrote',OUT,round(TOT,1),'s')
