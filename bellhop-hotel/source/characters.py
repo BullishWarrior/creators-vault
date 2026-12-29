@@ -1,9 +1,10 @@
 """Story cast, Roblox R6 proportions (2 arm studs, 5 studs tall at scale 1), facing -Y.
-python characters.py cast|town|hotel OUT.png W H SAMPLES FACEDIR"""
+python characters.py cast|town|hotel|mirror|neck|behind|theo|home OUT.png W H SAMPLES FACEDIR
+python characters.py export - 0 0 0 FACEDIR   writes export/Cast.glb and roblox/story/CastLayout.lua"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,math,json,bmesh; from mathutils import Vector; from lib import *; import bellhop,hotel
 mode,OUT,W,H,SPP,FD=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:6]),sys.argv[6]
-if mode=='hotel': bpy.ops.wm.open_mainfile(filepath=ROOT+'/source/hotel.blend')
+if mode in('hotel','mirror','neck','behind','theo'): bpy.ops.wm.open_mainfile(filepath=ROOT+'/source/hotel.blend')
 else:
     bpy.ops.wm.open_mainfile(filepath=ROOT+'/source/bellhop.blend')
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -58,14 +59,15 @@ def hair(hd,m,line,back=-.45,side=-.1,tufts=(),r=.70):
     o=obj(lathe(r,1.42,.36,64,9,lambda a,z,x:z>(line+.05*math.sin(x*14) if a<1.0 else side if a<1.75 else back)),m,hd,(0,.03,.04)); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=.09; s.offset=-.3
     for x,z,l,w,t in tufts: # locks over the forehead
         cyl(hd,(x,-math.sqrt(max(.03,.70**2-x*x))-.0,z-l/2),.03,l,m,(-.10,t,0),w,.02,12).scale=(1,.55,1)
+FACE={}
 def person(name,skin,shirt,pants,shoe,sleeve=1.35,arms=((0,0),(0,0)),legs=(0,0),head=(0,0,0),lean=0,skirt=None):
     """arms = (swing forward, lift sideways) for his right arm (-x) and left arm (+x)"""
-    root=emp(None); sk=mat(skin); up=emp(root,(0,0,2),(lean,0,0)); box(up,(0,0,1),(1.96,.98,2),mat(shirt),bev=.12)
-    hd=emp(up,(0,0,2.62),head); obj(lathe(.625,1.25,.27),facemat(skin,name),hd); cyl(up,(0,0,2.02),.3,.2,sk); H=[]
+    root=emp(None); sk=mat(skin); up=emp(root,(0,0,2),(lean,0,0)); up['limb']='Torso'; root['limb']='Torso'; box(up,(0,0,1),(1.96,.98,2),mat(shirt),bev=.12)
+    hd=emp(up,(0,0,2.62),head); hd['limb']='Head'; obj(lathe(.625,1.25,.27),facemat(skin,FACE.get(name,name)),hd); cyl(up,(0,0,2.02),.3,.2,sk); H=[]
     for i,g in enumerate((-1,1)):
-        s,l=arms[i]; a=emp(up,(g*1.0,0,1.72),(-s,-g*l*.45,0)); x=g*.5
+        s,l=arms[i]; a=emp(up,(g*1.0,0,1.72),(-s,-g*l*.45,0)); a['limb']=('Right','Left')[i]+'Arm'; x=g*.5
         box(a,(x,0,-.72),(.92,.92,2),sk,bev=.13); box(a,(x,0,.30-sleeve/2),(.98,.98,sleeve),mat(shirt),bev=.12); H.append(emp(a,(x,0,-1.62)))
-        g2=emp(root,(g*.5,0,2),(-legs[i],0,0)); box(g2,(0,0,-.86),(.96,.96,1.75),mat(pants),bev=.1); box(g2,(0,-.07,-1.79),(1.0,1.14,.42),mat(shoe),bev=.12); box(g2,(0,-.07,-1.95),(1.03,1.18,.12),mat('efe9dc'),bev=.04)
+        g2=emp(root,(g*.5,0,2),(-legs[i],0,0)); g2['limb']=('Right','Left')[i]+'Leg'; box(g2,(0,0,-.86),(.96,.96,1.75),mat(pants),bev=.1); box(g2,(0,-.07,-1.79),(1.0,1.14,.42),mat(shoe),bev=.12); box(g2,(0,-.07,-1.95),(1.03,1.18,.12),mat('efe9dc'),bev=.04)
     return root,up,hd,H
 def case(par,loc,size,c,rot=(0,0,0)):
     e=emp(par,loc,rot); w,d,h=size; box(e,(0,0,-h/2-.12),size,mat(c,.5),bev=.1); st=mat('3b2415',.5); g=mat('c9973a',.3,0,.9)
@@ -123,7 +125,7 @@ if mode=='cast':
     d=put(dad(arms=((0,.12),(.1,.10)),legs=(-.05,.05)),-.95,.2,.04,1.0); carry(d,0,(1.7,.6,1.25),'8c4a2a'); put(mom(arms=((.1,.12),(1.1,-.45)),head=(0,.08,.1)),2.25,.1,-.02,.96)
     torch(put(theo(arms=((1.25,.05),(.1,.12)),legs=(.1,-.12),head=(0,-.07,0)),5.2,-.2,-.08,.88)[1][0],1); put(vesper(arms=((1.15,-.2),(.9,-.45)),head=(0,.05,.12)),8.9,.5,-.16,1.12)
     lamp((-9,-14,13),2600,(1,.88,.74),r=3); lamp((13,-12,8),1300,(.72,.82,1),r=4); lamp((0,7,12),900,(1,.8,.6),r=3); camera((1.1,-27,4.2),(1.1,0,2.95),46); ex=.95
-if mode=='town':
+if mode in('town','home'):
     w=world((1,.55,.32),.55); t=w.node_tree; N,L=t.nodes,t.links; tc=N.new('ShaderNodeTexCoord'); s=N.new('ShaderNodeSeparateXYZ'); r=N.new('ShaderNodeValToRGB'); L.new(tc.outputs['Generated'],s.inputs[0]); L.new(s.outputs[2],r.inputs[0]); L.new(r.outputs[0],N['Background'].inputs[0]); e=r.color_ramp.elements; e[0].position=.0; e[0].color=(1,.42,.14,1); e[1].position=.45; e[1].color=(.12,.25,.62,1); q=e.new(.16); q.color=(.95,.42,.36,1); N['Background'].inputs[1].default_value=.75
     box(None,(0,60,-.6),(400,260,1),mat('5c9a48',.95),bev=.01); box(None,(0,-6,-.1),(400,15,.12),mat('4a4d55',.9),bev=.01); [box(None,(x,-10,-.03),(3,.35,.05),mat('f3e9c8'),bev=.01) for x in range(-60,60,7)]; box(None,(0,4.4,-.02),(400,5.6,.3),mat('c9c0b0',.9),bev=.05)
     def house(x,y,w,h,c,rf,dr):
@@ -141,10 +143,16 @@ if mode=='town':
     box(k,(0,-2.33,1.75),(10.2,.08,.18),mat('f3ead9',.3),bev=.02); [box(k,(-5.2,y,1.9),(.15,.9,.5),mat('fff0c0',.2,2),bev=.05) for y in(-1.5,1.5)]; box(k,(.45,-2.36,2.25),(.6,.1,.14),mat('c9ccd2',.25,0,.9),bev=.03)
     for x,y,s,c in((-1.2,0,(2.2,3,1.5),'8c5a30'),(1.2,-.3,(2.2,2.4,1.1),'2e8f86'),(3,0,(1.2,2.8,1.7),'c79a5c'),(1.1,-.2,(1.7,2,.8),'d9a63a')): box(k,(x,y,4.4+s[2]/2+(1.1 if c=='d9a63a' else 0)),s,mat(c,.7),bev=.1)
     for x in(-1.2,1.2,3): box(k,(x,0,4.95),(.12,3.6,1.55),mat('2b1c12'),bev=.02)
-    d=put(dad(arms=((0,.12),(1.9,.55)),legs=(.1,-.1),head=(0,0,-.35)),-1.0,-5.6,.25,1.0); carry(d,0,(1.7,.6,1.25),'8c4a2a'); put(mom(arms=((.2,.1),(1.15,-.3)),head=(0,.08,-.3)),-4.0,-4.4,.15,.96)
-    m=put(milo(arms=((-.25,.1),(.35,.1)),legs=(.4,-.4),head=(.02,0,-.25)),-6.6,-6.2,.35,.88); carry(m,0,(1.4,.55,1.05),'3f62c4'); put(poppy(arms=((2.7,.3),(1.0,-.05)),legs=(.1,-.1),head=(-.05,.1,0)),-2.55,-7.6,.1,.66)
-    put(theo(arms=((2.8,.25),(.1,.1)),head=(0,.1,.3)),-10.6,-3.6,.45,.88)
-    sun((math.radians(58),0,math.radians(-48)),3.6,(1,.72,.46)); camera((-2.8,-25,3.9),(-1.2,0,4.6),32); ex=.0
+    if mode=='home':
+        FACE.update(dad='dad_creepy',poppy='poppy_scared',milo='milo_scared',mom='mom_scared'); [bpy.data.objects.remove(o) for o in list(C.objects) if o.type=='MESH' and abs(o.location.x)<1.2 and 14.5<o.location.y<16.8 and o.location.z<3 and o.location.z>1]; box(None,(0,15.92,2.6),(2.6,.05,5),mat('140c0a',.9),bev=.01); box(None,(-2.2,15.2,2.6),(.15,2.2,4.9),mat('2f7a5a',.5),bev=.03)
+        dd=dad(arms=((1.2,-.5),(1.6,.5)),head=(0,.3,0)); put(dd,0,14.1,0,1.0); hd=[o for o in C.objects if o.get('limb')=='Head'][-1]; rr=mat('9c1a22'); cyl(hd,(0,0,.98),.52,.62,rr,r2=.47); cyl(hd,(0,0,.74),.535,.12,mat('d9a63a',.3,0,.9)); ball(hd,(0,0,1.32),(.18,.18,.18),mat('d9a63a',.3,0,.9))
+        put(poppy(arms=((1.3,.1),(1.0,-.05))),.6,8.6,math.pi,.66); put(milo(head=(0,0,.4)),-3.4,6.6,math.pi-.3,.88); put(mom(arms=((.2,.2),(1.3,-.2)),head=(0,0,-.5)),3.9,6.2,math.pi+.35,.96)
+        lamp((0,12.2,8.5),240,(1,.62,.3),r=.3); lamp((0,10,1.2),60,(1,.35,.2),r=.4); w.node_tree.nodes['Background'].inputs[1].default_value=.16; e[0].color=(.35,.12,.18,1); q.color=(.12,.10,.26,1); e[1].color=(.02,.03,.10,1)
+    if mode=='town': d=put(dad(arms=((0,.12),(1.9,.55)),legs=(.1,-.1),head=(0,0,-.35)),-1.0,-5.6,.25,1.0); carry(d,0,(1.7,.6,1.25),'8c4a2a'); put(mom(arms=((.2,.1),(1.15,-.3)),head=(0,.08,-.3)),-4.0,-4.4,.15,.96)
+    if mode=='town': m=put(milo(arms=((-.25,.1),(.35,.1)),legs=(.4,-.4),head=(.02,0,-.25)),-6.6,-6.2,.35,.88); carry(m,0,(1.4,.55,1.05),'3f62c4'); put(poppy(arms=((2.7,.3),(1.0,-.05)),legs=(.1,-.1),head=(-.05,.1,0)),-2.55,-7.6,.1,.66)
+    if mode=='town': put(theo(arms=((2.8,.25),(.1,.1)),head=(0,.1,.3)),-10.6,-3.6,.45,.88)
+    if mode=='town': sun((math.radians(58),0,math.radians(-48)),3.6,(1,.72,.46)); camera((-2.8,-25,3.9),(-1.2,0,4.6),32); ex=.0
+    else: sun((math.radians(50),0,math.radians(30)),.5,(.5,.6,1)); camera((-.9,-3.5,4.4),(.1,14,4.3),36); ex=.6
 if mode=='hotel':
     for e in json.load(open(ROOT+'/export/layout.json'))['layout']:
         if 'light' in e and -1<e['y']<13 and e['x']<34:
@@ -153,4 +161,66 @@ if mode=='hotel':
     d=put(dad(arms=((0,.10),(.2,.1)),legs=(.35,-.35),head=(0,0,.35)),-45.6,8.15,B,1.0); carry(d,0,(1.7,.6,1.25),'8c4a2a'); put(mom(arms=((.1,.1),(1.1,-.4)),legs=(-.25,.25),head=(0,0,-.35)),-46.2,2.6,B,.96)
     m=put(milo(arms=((-.3,.1),(.35,.1)),legs=(-.4,.4),head=(0,0,.15)),-49.6,6.35,B,.88); put(poppy(arms=((.1,.2),(1.0,-.05)),legs=(.3,-.3),head=(-.1,0,-.4)),-50.6,4.3,B,.66); put(vesper(arms=((1.15,-.2),(.9,-.45)),head=(0,.0,.1)),-43.6,10.0,B+.15,1.12); torch(put(theo(arms=((1.35,0),(.1,.12)),legs=(.35,-.35),head=(0,.0,-.3)),-50.2,9.3,B,.88)[1][0],1)
     guy(-38.5,4.9,B,bellhop.idle(.0) if hasattr(bellhop,'idle') else bellhop.chase(0)); lamp((-57,5,9),420,(1,.82,.62),r=1.5); lamp((-42.5,4.9,10.5),260,(1,.6,.35),r=.6); camera((-61.5,6.0,5.0),(-46,6.05,4.25),29); ex=.7
+def lights(room):
+    for e in json.load(open(ROOT+'/export/layout.json'))['layout']:
+        if 'light' in e and room(e):
+            p,c,o=hotel.LC[e['light']]; q=e['yaw']; lamp((e['x']+o[0]*math.cos(q)-o[1]*math.sin(q),e['y']+o[0]*math.sin(q)+o[1]*math.cos(q),e['z']+o[2]),p*1.25,c)
+    world((1,.55,.32),.05)
+W_=math.pi/2 # yaw that faces +x; -W_ faces -x
+if mode in('mirror','neck'):
+    lights(lambda e:e['room'] in('Bath_101',)); import dances; lamp((-66,30,12),160,(.75,1,.9),r=.5)
+    if mode=='mirror':
+        FACE['poppy']='poppy_scared'; box(None,(-70.86,31.2,6.1),(.02,2.2,3),mat('f4f8f6',.02,0,1),bev=.001); put(poppy(arms=((.1,.1),(1.0,-.05)),head=(-.15,0,0)),-68.6,30.7,-W_,.66); guy(-62.6,31.9,-W_,dances.swat(.12,bellhop.BB)); camera((-64.4,30.9,5.6),(-71,31.25,5.2),30); ex=.9
+    else:
+        FACE['poppy']='poppy_scared'; put(poppy(arms=((.1,.1),(1.0,-.05)),head=(-.2,0,0)),-68.0,32.6,W_,.66); p=bellhop.idle(.1); a=guy(-62.4,32.4,W_,p); pb=a.pose.bones['Head']; from mathutils import Matrix; M=pb.matrix.copy(); t=Matrix.Translation(M.translation); pb.matrix=t@Matrix.Rotation(math.radians(155),4,'Z')@t.inverted()@M; camera((-69.9,30.9,3.4),(-62.6,32.3,6.3),24); ex=.9
+if mode=='behind':
+    lights(lambda e:e['room'] in('Lobby',)); lamp((-3,-42,9),500,(1,.82,.62),r=1.5); FACE.update(milo='milo_scared',mom='mom_scared'); Y=math.pi*0
+    put(poppy(arms=((1.5,.1),(1.0,-.05)),head=(0,0,.0)),-4,-31.5,0,.66); put(milo(head=(0,0,-.5)),-7.2,-30.6,.25,.88); put(mom(arms=((.1,.1),(1.1,-.4)),head=(0,0,.5)),-.8,-30.4,-.2,.96); put(theo(arms=((.1,.1),(.1,.1)),head=(0,0,.15)),-10.4,-30.8,.3,.88); d=put(dad(head=(0,0,.2)),2.6,-30.0,-.3,1.0)
+    guy(-4.0,-25.5,0,bellhop.idle(.3)); lamp((-4,-29,12),260,(1,.7,.45),r=.6); camera((-4.6,-46,4.6),(-3.9,-28,4.7),34); ex=.75
+if mode=='theo':
+    lights(lambda e:30<e['y']<80 and -8<e['x']<8); import dances; put(theo(arms=((.1,.1),(1.5,-.1)),head=(0,0,0)),2.7,44.5,math.pi+.25,.88); guy(-.9,55,0,dances.swat(.12,bellhop.BB)); FACE['milo']='milo_scared'; lamp((0,48,11),420,(1,.7,.42),r=.8); camera((1.0,36.5,5.2),(.3,54,4.9),30); ex=.75
+if mode=='export':
+    import numpy as np; root_=ROOT+'/export/Cast.glb'; out=[]; L={}; X=0
+    def to_mesh(o):
+        dg=bpy.context.evaluated_depsgraph_get(); n=bpy.data.objects.new('x',bpy.data.meshes.new_from_object(o.evaluated_get(dg),depsgraph=dg)); C.objects.link(n); n.matrix_world=o.matrix_world.copy(); return n
+    def limb(o):
+        while o: 
+            if 'limb' in o: return o['limb'],o
+            o=o.parent
+    for name,fn,sc_ in(('Milo',milo,.88),('Poppy',poppy,.66),('Dad',dad,1.0),('Mom',mom,.96),('Theo',theo,.88),('Vesper',vesper,1.12)):
+        k=name.lower(); A=np.zeros((1024,1024,4),np.float32); A[...,3]=1; sw={}; J={}; G={}
+        for var in('',) if name=='Vesper' else('','_scared'):
+            FACE[k]=k+var; before=set(C.objects); r,H=fn(); r.scale=(sc_,)*3; bpy.context.view_layer.update(); new=[o for o in C.objects if o not in before]
+            for o in new:
+                if o.type!='MESH': continue
+                l,e=limb(o)
+                if var: 
+                    if l!='Head': continue
+                    l='HeadScared'
+                J[l]=e.matrix_world.translation.copy(); n=to_mesh(o); me=n.data; m=o.data.materials[0]; col=tuple(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value)[:3]; isface=any(x.type=='TEX_IMAGE' for x in m.node_tree.nodes)
+                if len(me.polygons)>500 and not isface: d=n.modifiers.new('d','DECIMATE'); d.ratio=max(.3,300/len(me.polygons)); n2=to_mesh(n); bpy.data.objects.remove(n); n=n2; me=n.data
+                i=sw.setdefault(col,len(sw)); u0,v0=(i%16+.5)/16,1-(i//16+.5)/16
+                while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+                uv=me.uv_layers.new(name='UVMap').data; q=(0 if not var else .5)
+                for p in me.polygons:
+                    f=isface and all(me.vertices[v].co.y<-.02 for v in p.vertices) and abs(p.normal.z)<.9
+                    for li in p.loop_indices:
+                        c=me.vertices[me.loops[li].vertex_index].co; uv[li].uv=(q+.5*min(max(c.x/1.5+.5,.01),.99),.5*min(max(c.z/1.5+.47,.01),.99)) if f else (u0,v0)
+                if isface: # face picture over skin, bottom half of the sheet
+                    im=bpy.data.images.load(f'{FD}/{k}{var}.png',check_existing=False); im.scale(512,512); B=np.array(im.pixels[:],np.float32).reshape(512,512,4); sk=np.array([12.92*c if c<=.0031308 else 1.055*c**(1/2.4)-.055 for c in col]); x0=0 if not var else 512; A[0:512,x0:x0+512,:3]=B[...,:3]*B[...,3:]+sk*(1-B[...,3:])
+                G.setdefault(l,[]).append(n)
+            for o in new: bpy.data.objects.remove(o)
+        assert len(sw)<=128
+        for col,i in sw.items(): x,y=i%16*64,1024-(i//16+1)*64; A[y:y+64,x:x+64,:3]=[12.92*c if c<=.0031308 else 1.055*c**(1/2.4)-.055 for c in col]
+        im=bpy.data.images.new(name+'_sheet',1024,1024); im.pixels=A.ravel(); im.pack(); m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im; b=m.node_tree.nodes['Principled BSDF']; m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.75; D={}; tot=0
+        for l,obs in G.items():
+            bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in obs]; bpy.context.view_layer.objects.active=obs[0]
+            if len(obs)>1: bpy.ops.object.join()
+            o=bpy.context.object; me=o.data; me.transform(o.matrix_world); o.matrix_world.identity(); me.materials.clear(); me.materials.append(m); [setattr(p,'material_index',0) for p in me.polygons]
+            lo,hi=[[f(v.co[i] for v in me.vertices) for i in range(3)] for f in(min,max)]; ce=[(a+b)/2 for a,b in zip(lo,hi)]; me.transform(__import__('mathutils').Matrix.Translation([-c for c in ce])); o.location=(X,0,0); X+=5; o.name=me.name=f'{name}_{l}'; out.append(o); j=J[l]; tr=sum(len(p.vertices)-2 for p in me.polygons); tot+=tr; assert tr<20000,(l,tr)
+            D[l]=[round(v,3) for v in(ce[0],ce[2],-ce[1],j[0],j[2],-j[1])]
+        L[name]=(sc_,D); print('CAST',name,sorted(D),'tris',tot,'colours',len(sw))
+    for n,x in(('Marker_A',0),('Marker_B',40)): o=box(None,(x,0,-10.5),(1,1,1),mat('ff0000'),bev=0); o.name=o.data.name=n; out.append(o)
+    bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in out]; bpy.ops.export_scene.gltf(filepath=root_,export_format='GLB',use_selection=True,export_yup=True,export_animations=False,export_apply=True)
+    open(ROOT+'/roblox/story/CastLayout.lua','w').write('-- Generated by source/characters.py export. Per limb: centre x,y,z then joint x,y,z in studs from the feet, facing +Z.\nreturn {\n'+''.join('\t%s = { scale = %g, limbs = {%s } },\n'%(n,s_,','.join(' %s = {%s}'%(l,','.join('%g'%v for v in d)) for l,d in D.items())) for n,(s_,D) in L.items())+'}\n'); sys.exit()
 cycles(SPP,(W,H),ex); sc.render.filepath=OUT; bpy.ops.render.render(write_still=True)
