@@ -54,7 +54,7 @@ PARTS={
    S('p3_all',24,[L('17_0',.05),F('rustle',2.75,.3)],.25),
    S('p3_yeah',24,[L('16_2',.35),F('heart',.9,.7,d=1.9,fi=.3)],.75,music=('piano',.7,None)),
    S('p3_bell',24,[F('whoosh',.02,.5),F('bigbell',.50,1.35),F('slam',.49,.8),F('shock',.54,1),F('gasp',.62,.45),F('flicker',.7,.6,d=.9),F('clunk',1.44,1)],-2.2),
-   S('p3_come',24,[F('heavyrun',0,1.35,s=.4),F('lunge',.1,.8,d=1.8),F('clunk',.2,.6),F('clunk',.62,.7),F('clunk',1.05,.8),F('clunk',1.45,.9)],-1.9,music=('chase',.8,None)),
+   S('p3_come',24,[F('heavyrun',0,1.0,s=.4),F('lunge',.1,.6,d=1.8),F('clunk',.2,.6),F('clunk',.62,.7),F('clunk',1.05,.8),F('clunk',1.45,.9)],-1.9,music=('chase',.8,None)),
    S('p3_chase',24,[F('heavyrun',0,1.3),F('sprint',0,.55),F('kidrun',.1,.6),F('breath',0,.35),F('growl',.9,1)],-2.4,music=('chase',.85,None)),
    S('p3_slow',24,[L('13_1',.05),F('mash',-.7,.8),F('mash',.15,.7,s=.6),F('dial',.95,.6),F('heavystep',2.9,.35)],.15,music=('chase',.5,None),cuts=[('p3_dial',.98,1.90)]),
    S('p3_wont',24,[L('16_3',.15),F('heart',.2,.6,d=3.6,fi=.4),F('heavystep',1.0,.3),F('heavystep',2.0,.3),F('swell',2.2,.55,fi=.5,d=2.1)],.25,music=('dance',.4,900),off=10),
@@ -67,7 +67,7 @@ PARTS={
    S('p3_home',24,[L('14_1',.2),F('stonewalk',0,.7,s=2.2,d=1.8,fo=.4),L('17_2',.45),F('dread',3.6,.7,s=6,d=2.9,fi=.8,fo=.4),F('musicbox',4.3,.35,d=1.5,fo=.3)],.45,'night',music=('piano',.45,None),cuts=[('p3_window',4.42,5.50)]),
    S('p3_door',24,[F('doorcreak',-.1,1.1),F('swell',.1,.35,d=1.6,fi=.4),L('18_1',.95),F('kidrun',1.05,.6,d=1.2,fo=.3)],.45,'night'),
    S('p3_bags',24,[L('16_5',.35),F('dread',0,.5,s=4,d=4.4,fi=.8),F('neck',.4,.5,d=1.6,fo=.4),F('crack',3.10,.9),F('bell',3.52,.9)],1.0,'night'),
-   S('p3_stop',24,[L('14_2',.2),F('heart',0,.6,d=4,fi=.4),F('clunk',2.93,.6),F('clunk',3.06,.6),F('clunk',3.19,.75),F('clunk',3.32,.85)],.5,'night'),
+   S('p3_stop',24,[L('14_2',.2),F('heart',0,.34,d=4,fi=.4),F('clunk',2.93,.4),F('clunk',3.06,.4),F('clunk',3.19,.6),F('clunk',3.42,.85)],.5,'night'),
    S('p3_vote',24,[L('14_3',.3),F('tap',.4,.35,d=4.6),F('tick',3.95,.45,d=3.3,fo=.2)],2.2,'night',music=('dance',.30,800),vote=(3,'14_3',0)),
    S('p3_end',24,[F('stopm',-.02,.6),F('crack',.36,.9),F('crack',.71,1),F('crack',1.01,1.1),F('flicker',.95,.5,d=.4),F('clunk',1.29,1),F('chuckle',1.42,.9),F('sting',2.30,.7),F('bigbell',2.32,1.2)],-2.75,'night',black=2.34),
    S('endcard',0,[F('boom',0,.8)],-2.4,None,card=(0,'TO BE CONTINUED'))]}

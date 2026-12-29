@@ -34,7 +34,7 @@ for e in TL:
         if k:
             x=x[int(k.get('s',0)*SR):]; x=x[:int(k['d']*SR)] if 'd' in k else x; x=edge(x,min(k.get('fi',.004),len(x)/SR/2),min(k.get('fo',.12),len(x)/SR/2)); x=x*np.array([1-max(k.get('pan',0),0),1+min(k.get('pan',0),0)],np.float32)
         if f=='dance': x=x*1.0
-        put(SFX,wet(x,'hall' if hall else 'hotel') if HQ and f in WETFX else x,e['t0']+t,min(v,1.4))
+        put(SFX,wet(x,'hall' if hall else 'hotel') if HQ and f in WETFX and e['shot']['amb']=='hotel' else x,e['t0']+t,min(v,1.4))
 def loop(x,pos,n): i=(np.arange(n)+int(pos*SR))%len(x); return x[i]
 def runs(key):
     out=[]
