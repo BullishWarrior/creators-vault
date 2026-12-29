@@ -1,0 +1,130 @@
+"""Cut the drawn shots together with voices, sounds, music, captions and cards.
+python mix.py PART FRAMES CARDS FXDIR VOICEDIR OUT.mp4 [draft]"""
+import sys,os,subprocess,json,re,tempfile,shutil; import numpy as np; from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import shots
+P=int(sys.argv[1]); FR,CARDS,FX,VD,OUT=map(os.path.abspath,sys.argv[2:7]); DRAFT='draft' in sys.argv; TL=shots.timeline(P); TOT=TL[-1]['t0']+TL[-1]['len']; SR=48000; N=int(TOT*SR); TMP=tempfile.mkdtemp(); W,H=(540,960) if DRAFT else (1080,1920)
+def ff(*a): subprocess.run(['ffmpeg','-y','-v','error',*map(str,a)],check=True)
+def dec(p,af='anull'): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-af',af,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
+# ---------------------------------------------------------------- sound
+rng=np.random.default_rng(3); VO=np.zeros((N,2),np.float32); SFX=VO.copy(); AMB=VO.copy(); MUS=VO.copy(); cache={}
+def fx(n,af='anull'):
+    if (n,af) not in cache: x=dec(f'{FX}/{n}.mp3',af); cache[n,af]=x*(.6/max(abs(x).max(),1e-6)) if n not in('hotel','night','town','dance','chase') else x
+    return cache[n,af]
+def put(B,x,t,v=1):
+    a=int(round(t*SR)); s=max(0,-a); a=max(a,0); n=min(len(x)-s,N-a)
+    if n>0: B[a:a+n]+=x[s:s+n]*v
+def ir(sec): t=np.arange(int(sec*SR))/SR; h=rng.standard_normal((len(t),2))*np.exp(-6.5*t/sec)[:,None]; h[:int(.012*SR)]=0; return h/np.sqrt((h**2).sum(0))
+IR={'hotel':(ir(.75),.16),'hall':(ir(1.5),.26)}
+def wet(x,k):
+    h,w=IR[k]; n=len(x)+len(h); m=1<<int(np.ceil(np.log2(n))); return np.pad(x,((0,len(h)),(0,0)))+w*np.fft.irfft(np.fft.rfft(x,m,0)*np.fft.rfft(h,m,0),m,0)[:n].astype(np.float32)
+talk=np.zeros(N,np.float32)
+for e in TL:
+    n=e['shot']['name']; hall=n in('p2_theo','p2_selfie','p2_run','p2_kind','p2_vote')
+    for i,a,b in e['lines']:
+        x=np.fromfile(f'{VD}/{i}.f32',np.float32); x=np.stack([x,x],1); narr=i in('00_0','06_1','06_2','12_0','12_3','12_5','14_0','14_3')
+        if not narr and e['shot']['amb']=='hotel': x=wet(x,'hall' if hall else 'hotel')
+        put(VO,x,e['t0']+a); talk[int((e['t0']+a)*SR):int((e['t0']+b)*SR)]=1
+    for f,t,v,k in e['fx']: put(SFX,fx(f),e['t0']+t,min(v,1.4))
+def loop(x,pos,n): i=(np.arange(n)+int(pos*SR))%len(x); return x[i]
+def runs(key):
+    out=[]
+    for e in TL:
+        k=key(e)
+        if out and out[-1][0]==k: out[-1][2]=e['t0']+e['len']
+        else: out.append([k,e['t0'],e['t0']+e['len']])
+    return out
+def edge(x,a,b):
+    n=len(x); a,b=int(a*SR),int(b*SR); x=x.copy()
+    if a: x[:a]*=np.linspace(0,1,a)[:len(x[:a]),None]
+    if b: x[-b:]*=np.linspace(1,0,b)[-len(x[-b:]):,None]
+    return x
+for k,a,b in runs(lambda e:e['shot']['amb']):
+    if k: x=fx(k); x=x*(.017/np.sqrt((x**2).mean())); put(AMB,edge(loop(x,a*.7,int((b-a)*SR)),.4,.3),a)
+VOL={'dance':.95,'chase':.75,'piano':1.0}
+for e in TL:
+    m=e['shot']['music']
+    if not m: continue
+    n_,v,lp=m; d=e['shot']['fx'].get('musicend',e['len']); af=f'lowpass=f={lp},lowpass=f={lp},volume=1.6' if lp else 'anull'; x=fx(n_,af); pos=e['mpos']+(.45 if n_=='dance' else 0); n=int(d*SR)
+    if n_=='dance': y=loop(x,pos,n)
+    else: y=np.zeros((n,2),np.float32); s=x[int(pos*SR):int(pos*SR)+n]; y[:len(s)]=s
+    put(MUS,edge(y,.02,.05 if 'musicend' in e['shot']['fx'] or n_=='dance' else .25),e['t0'],v*VOL[n_])
+k=int(.12*SR); c=np.cumsum(np.concatenate([np.zeros(k),talk,np.zeros(k)])); duck=(c[2*k:]-c[:-2*k])/(2*k); duck=np.clip(duck[:N]*1.4,0,1)[:,None]
+MUS*=1-.55*duck; SFX*=1-.35*duck; A=VO+SFX+AMB*(1-.3*duck)+MUS
+for e in TL: # a hard cut to black takes the room tone with it
+    if e['shot']['fx'].get('black') and e['shot']['name']=='p3_end': pass
+A=edge(np.tanh(A*1.05),0,.25); (A.astype(np.float32)).tofile(f'{TMP}/a.f32'); raw=['-f','f32le','-ar',SR,'-ac',2,'-i',f'{TMP}/a.f32']
+r=subprocess.run(['ffmpeg','-hide_banner',*map(str,raw),'-af','loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True).stderr; J=json.loads(r[r.rindex('{'):r.rindex('}')+1])
+ff(*raw,'-af',f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={J['input_i']}:measured_TP={J['input_tp']}:measured_LRA={J['input_lra']}:measured_thresh={J['input_thresh']}:offset={J['target_offset']}:linear=true",'-ar',SR,f'{TMP}/a.wav')
+rm=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1); print('levels dB voice',rm(VO[talk>0]),'music',rm(MUS[abs(MUS).sum(1)>0]) if abs(MUS).max()>0 else '-','sfx',rm(SFX),'amb',rm(AMB),'in',J['input_i'],'LUFS')
+# ---------------------------------------------------------------- captions
+COL=dict(milo='23B3F0',poppy='8A7BFF',dad='7DDC8C',mom='D8E04A',theo='FFB45C',vesper='E88AD0'); ts=lambda t:'%d:%02d:%05.2f'%(t//3600,t//60%60,t%60) # BGR
+ev=[]
+def say(style,a,b,t): ev.append(f'Dialogue: 0,{ts(a)},{ts(b)},{style},,0,0,0,,{t}')
+esc=lambda s:s.replace('{','').replace('}','')
+for e in TL:
+    v=e['shot']['fx'].get('vote')
+    for i,a,b in e['lines']:
+        L=shots.LINES[i]; ws=L['words']
+        if v and v[1]==i: ws=ws[:v[2]]
+        g=[]; cur=[]
+        for w in ws:
+            cur.append(w)
+            if len(cur)>=4 or len(' '.join(x[0] for x in cur))>16 or re.search(r'[.!?]$',w[0]): g.append(cur); cur=[]
+        if cur: g.append(cur)
+        T0=e['t0']+a
+        for q,c in enumerate(g):
+            endg=min(c[-1][2]+.25,max(g[q+1][0][1]-.05,0) if q+1<len(g) else 9e9,e['t0']+e['len']-T0)
+            for j,w in enumerate(c):
+                s=w[1] if j else max(w[1]-.05,0); z=min(c[j+1][1],endg) if j+1<len(c) else endg
+                if z-s<.02: continue
+                pop='\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100)' if j==0 else ''
+                say('Cap',T0+s,T0+z,'{'+pop+'}'+' '.join(('{\\c&H%s&}%s{\\c&HFFFFFF&}'%(COL[L['who']],esc(x[0])) if x is w else esc(x[0])) for x in c))
+    n=e['shot']['fx'].get('nights')
+    if n:
+        k=[*n,None]; w=[x for x in shots.LINES['06_1']['words']]; t4=e['lines'][0][1]+w[-1][1]; k[3]=t4
+        for i,t in enumerate(k): say('Night',e['t0']+t,e['t0']+(k[i+1] if i<3 else e['len']),('{\\c&H3A3AFF&}' if i==3 else '')+'{\\fscx125\\fscy125\\t(0,140,\\fscx100\\fscy100)}'+f'NIGHT {i+1}')
+    if e['shot']['fx'].get('rec'):
+        m=int(e['len']*8)
+        for i in range(m): say('Views',e['t0']+i/8,e['t0']+(i+1)/8,f'{int(1204*(1+i/m*2)**3.4):,} watching')
+ass=f"""[Script Info]
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter Display ExtraBold,88,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,-1,0,1,8,3,2,90,90,500,1
+Style: Night,Inter Display Black,150,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,-2,0,1,9,4,8,60,60,300,1
+Style: Views,Inter ExtraBold,46,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,0,100,100,0,0,1,3,1,9,100,100,268,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""+'\n'.join(ev)+'\n'; open(f'{TMP}/c.ass','w').write(ass)
+# ---------------------------------------------------------------- picture, shot by shot
+def clip(q):
+    k,e=q; s=e['shot']; f=s['fx']; n=round(e['len']*24); o=f'{TMP}/{k:02d}.mp4'; cd=f.get('card'); d=f'{TMP}/{k:02d}'; os.makedirs(d)
+    if cd is not None: a,b=1.0,1.06; src=['-loop',1,'-framerate',24,'-i',f'{CARDS}/{s["name"] if cd[0] else "endcard"}.png']; pre=''
+    else:
+        a,b=f.get('push',(1,1.03)); m=round(e['len']*s['fps'])
+        for i in range(n):
+            t=i/24; j=min(int(t*s['fps']+1e-6),m-1); p=f'{FR}/{s["name"]}/{j:04d}.png'
+            for c,x,y in f.get('cuts',()):
+                if x<=t<y: p=f'{FR}/{c}/{min(int((t-x)*s["fps"]),round((y-x)*s["fps"])-1):04d}.png'
+            if not os.path.exists(p): raise SystemExit('missing '+p)
+            os.symlink(p,f'{d}/{i:04d}.png')
+        src=['-framerate',24,'-i',f'{d}/%04d.png']; pre=f'scale={W}:{H}:flags=lanczos,unsharp=5:5:.55,'
+        if s['name']=='p2_story':
+            x,y=f['cuts'][0][1:]; pre+=f"colorchannelmixer=.45:.5:.2:0:.36:.45:.17:0:.25:.32:.14:enable='between(t,{x},{y-.02})',"
+    sh=f.get('shake',0)*9*W/1080; u=f'(on/{max(n-1,1)})'; z=f'({a}+({b-a:.4f})*{u})'+(f'*{1+.02*max(f.get("shake",0),0):.3f}' if sh else ''); dx=f'{sh:.2f}*(sin(on*2.3)+.6*sin(on*3.7+1))*(1-.6*{u})' if sh else '0'; dy=f'{sh:.2f}*(sin(on*2.9+2)+.6*sin(on*4.3))*(1-.6*{u})' if sh else '0'
+    ix=f'(W/2*(1-1/({z})))'; iy=f'(H/2*(1-1/({z})))'; X0,X1,Y0,Y1=f'{ix}+{dx}',f'W-{ix}+{dx}',f'{iy}+{dy}',f'H-{iy}+{dy}'
+    vf=pre+f"format=yuv444p,perspective=x0='{X0}':y0='{Y0}':x1='{X1}':y1='{Y0}':x2='{X0}':y2='{Y1}':x3='{X1}':y3='{Y1}':sense=source:interpolation=cubic:eval=frame"+(',eq=gamma=1.16:saturation=1.10:contrast=1.03,vignette=PI/9,noise=alls=4:allf=t' if cd is None else f',scale={W}:{H}')
+    if f.get('black'): vf+=f",drawbox=c=black:t=fill:enable='gte(t,{f['black']})'"
+    ff(*src,'-frames:v',n,'-vf',vf+',setsar=1','-c:v','libx264','-preset','veryfast','-crf',14,'-pix_fmt','yuv420p','-r',24,'-threads',2,o); return o
+with ThreadPoolExecutor(3) as p: cl=list(p.map(clip,enumerate(TL)))
+open(f'{TMP}/l.txt','w').write(''.join(f"file '{c}'\n" for c in cl)); inp=['-f','concat','-safe',0,'-i',f'{TMP}/l.txt','-i',f'{TMP}/a.wav']; g=f"[0:v]"; fc=''; ix=2; last='0:v'
+for e in TL:
+    f=e['shot']['fx']
+    if f.get('vote'): t=e['t0']+[a for i,a,_ in e['lines'] if i==f['vote'][1]][0]+shots.LINES[f['vote'][1]]['words'][f['vote'][2]][1]-.1; z=e['t0']+e['len']; im=f'{CARDS}/vote{P}.png'; fade=f'fade=in:st={t:.2f}:d=0.35:alpha=1,'
+    elif f.get('rec'): t=e['t0']; z=t+e['len']; im=f'{CARDS}/rec.png'; fade=''
+    else: continue
+    inp+=['-loop',1,'-framerate',24,'-t',f'{TOT:.3f}','-i',im]; fc+=f"[{ix}:v]scale={W}:{H},format=rgba,{fade}null[o{ix}];[{last}][o{ix}]overlay=enable='between(t,{t:.3f},{z-.02:.3f})':eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1
+ff(*inp,'-filter_complex',fc+f"[{last}]ass={TMP}/c.ass[v]",'-map','[v]','-map','1:a','-c:v','libx264','-preset','veryfast' if DRAFT else 'medium','-crf',24 if DRAFT else 18,'-maxrate','14M','-bufsize','20M','-pix_fmt','yuv420p','-r',24,'-c:a','aac','-b:a','192k','-t',f'{TOT:.3f}','-movflags','+faststart',OUT); shutil.rmtree(TMP); print('wrote',OUT,round(TOT,1),'s')
