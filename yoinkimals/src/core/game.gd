@@ -1,6 +1,11 @@
 class_name GameManager extends Node3D
 ## Wires everything together and owns the round: timer, win, lose, messages.
+const SPAWN := Vector3(-9.3, 0.85, 14.2)
 var factory: Factory
+var room: SafeRoom
+var shop: Shop
+const DUCKS := [Vector3(-12.2, 1.15, -2.0), Vector3(-7.0, 0.5, -7.2), Vector3(4.9, 0.3, -8.35), Vector3(10.6, 3.05, 7.4), Vector3(5.5, 2.0, 7.9), Vector3(-5.0, 1.2, 0.0), Vector3(2.6, 1.2, 6.6)]
+const BIG_DUCKS := [Vector3(10.6, 0.4, -3.4), Vector3(9.0, 0.4, -7.4)]
 var player: Player
 var monster: Monster
 var rig: InputRig
@@ -15,6 +20,12 @@ var msg_t := 0.0
 var ready_to_play := false
 var loading: LoadingScreen
 var result := ""
+var started := false       ## false while you are getting ready in the safe room: door shut, no timer, he sleeps
+var inside_time := 0.0     ## seconds spent on the factory floor this round
+var shift := 1             ## goes up every win: more arms, faster him
+var best := 0.0            ## fastest win, seconds
+var step := 0              ## practice step on the safe room board
+var _rescue := 0.0
 var shadow: Array[MeshInstance3D] = []
 var _hold := 0.0
 var _voice_noise := 0.0
@@ -29,6 +40,10 @@ func _ready() -> void:
 	audio = AudioManager.new(); add_child(audio)
 	voice = VoiceSystem.new(); add_child(voice)
 	factory = Factory.new(); add_child(factory)
+	room = SafeRoom.new(); add_child(room); room.setup(self)
+	shop = Shop.new(); add_child(shop); shop.setup(self)
+	var c := ConfigFile.new()
+	if c.load("user://progress.cfg") == OK: shift = maxi(1, c.get_value("you", "shift", 1)); best = c.get_value("you", "best", 0.0); shop.coins = c.get_value("you", "coins", 0); player.tint = c.get_value("you", "color", "orange")
 	await _stage(0.4, "SEWING YOUR ARMS ON")
 	add_child(player); player.setup(self); player.rig = rig
 	for i in 2: shadow.append(_blob(0.45 if i == 0 else 1.15))
@@ -45,13 +60,14 @@ func _ready() -> void:
 	voice.start()
 	new_round()
 	for i in 12: await get_tree().process_frame # the world draws behind the loading screen, so shaders compile now and not mid-chase
-	loading.step(1.0, "PUSH THE FLOOR TO MOVE. GRIP TO GRAB.")
+	loading.step(1.0, "SLAP THE FLOOR TO MOVE. SQUEEZE TO GRAB.")
 	while loading.time < 3.0 or (rig.vr and not rig.tracking()):
 		if rig.vr and not rig.tracking(): loading.status.text = "PUT THE HEADSET ON"
 		await get_tree().process_frame
 	new_round()
 	loading.fade_out()
 	ready_to_play = true
+	get_tree().create_timer(0.8).timeout.connect(func(): if not started: _welcome())
 
 func _stage(p: float, text: String) -> void:
 	loading.step(p, text)
@@ -77,13 +93,35 @@ func _blob(r: float) -> MeshInstance3D: # soft fake shadow: far cheaper than rea
 func new_round() -> void:
 	for l in loose(): l.queue_free()
 	over = false; over_t = 0.0; result = ""; time_left = Tuning.ROUND_TIME
-	player.tint = "orange"
-	player.reset(Vector3(-10.2, 0.85, 6.1), PI / 2)   # face the mirror
+	for l in loot(): l.queue_free()
+	for d in DUCKS: Loot.new().setup(self, d, Tuning.DUCK_COINS)
+	for d in BIG_DUCKS: Loot.new().setup(self, d, Tuning.BIG_DUCK_COINS)
+	started = false; inside_time = 0.0; step = 0; room.reset()
+	player.reset(SPAWN, 0.0)
 	monster.reset(Vector3(10.0, 0, -4.6))
 	spawn_arm("yellow", Vector3(-2.6, 1.6, 3.2)); spawn_arm("blue", Vector3(10.6, 3.4, 7.2)) # spares
-	say("YOINK HIS STOLEN ARMS.\nTHEN RIP OUT HIS HEART.", 6.0)
+	spawn_arm("pink", Vector3(-6.6, 0.75, 13.4))
+	if ready_to_play: _welcome()
+
+func _welcome() -> void: say("SHIFT %d\nYOU'RE SAFE IN HERE.\nTAKE YOUR TIME." % shift, 5.0)
+
+func start_arms() -> int: return mini(1 + shift, 5)
+
+## The red handle was pulled: the door opens and the round really starts.
+func begin() -> void:
+	if started or over: return
+	started = true; time_left = Tuning.ROUND_TIME; step = 3; room.open()
+	audio.play("bang", Vector3(-11.1, 1.5, 9.5), 4.0); say("HE'S ASLEEP. SNEAK UP, YOINK HIS ARMS.\nGOLD DUCKS = COINS.", 5.0)
+
+func on_practice() -> void:
+	step = maxi(step, 2); say("YOINK! JUST LIKE THAT.", 2.5)
+
+func save() -> void:
+	if rig.scripted: return
+	var c := ConfigFile.new(); c.set_value("you", "shift", shift); c.set_value("you", "best", best); c.set_value("you", "coins", shop.coins); c.set_value("you", "color", player.tint); c.save("user://progress.cfg")
 
 func loose() -> Array: return get_children().filter(func(c): return c is LooseArm and not c.is_queued_for_deletion())
+func loot() -> Array: return get_children().filter(func(c): return c is Loot and not c.is_queued_for_deletion())
 func spawn_arm(c: String, at: Vector3, rotten := false, vel := Vector3.ZERO) -> LooseArm: return LooseArm.new().setup(self, Arm.new(c, rotten), at, vel)
 func say(s: String, sec := 2.0) -> void: msg.text = s; msg_t = sec
 func noise(at: Vector3, loud: float) -> void: if monster and not over: monster.hear(at, loud)
@@ -116,7 +154,10 @@ func win() -> void:
 	if over: return
 	over = true; result = "win"; monster.set_state(Monster.S.DEAD); audio.play("win", player.global_position, 4.0); audio.play("shriek", monster.global_position, 4.0, 0.6)
 	for i in monster.stolen.size(): monster._clear(i)
-	say("YOU GOT HIS HEART!\nYOU WIN", 999.0)
+	var used := Tuning.ROUND_TIME - time_left; var record := best <= 0.0 or used < best
+	if record: best = used
+	shift += 1; shop.coins += Tuning.HEART_COINS; save()
+	say("YOU GOT HIS HEART!\nTIME %d:%02d%s\n+%d COINS\nNEXT: SHIFT %d. HE GETS WORSE." % [int(used) / 60, int(used) % 60, "  NEW BEST" if record else "", Tuning.HEART_COINS, shift], 999.0)
 func lose(why: String) -> void:
 	if over: return
 	over = true; result = "lose"; audio.play("lose", player.global_position, 4.0); say(why + "\nYOU LOSE", 999.0)
@@ -132,14 +173,20 @@ func _process(dt: float) -> void:
 		var p := player.global_position if i == 0 else monster.global_position + Vector3.UP
 		var r := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, p + Vector3.DOWN * 4.0, 1))
 		shadow[i].visible = not r.is_empty()
-		if not r.is_empty(): shadow[i].global_position = r.position + Vector3.UP * 0.012
+		if not r.is_empty(): shadow[i].global_position = r.position + Vector3.UP * 0.03
 	if over:
 		over_t += dt
 		if over_t > 1.5 and msg.text.find("AGAIN") < 0: msg.text += "\n\n" + ("HOLD B + Y TO PLAY AGAIN" if rig.vr else "PRESS R TO PLAY AGAIN")
-	else:
+	elif started:
 		time_left -= dt
+		if player.global_position.z < Tuning.SAFE_Z: inside_time += dt
 		if time_left <= 0.0: lose("TIME'S UP. HE KEEPS THEM.")
-	factory.board.text = "%d:%02d   HIS ARMS: %d" % [int(maxf(time_left, 0)) / 60, int(maxf(time_left, 0)) % 60, monster.arm_total()]
+	elif step == 0 and player.global_position.distance_to(SPAWN) > 1.4: step = 1
+	# armless and hiding in the safe room: a spare arm drops in, so you are never stuck
+	_rescue = _rescue + dt if player.arm_count() == 0 and player.global_position.z > 9.5 and not over and loose().filter(func(l): return l.global_position.z > 9.5).is_empty() else 0.0
+	if _rescue > 2.0: _rescue = 0.0; spawn_arm("cyan", Vector3(-9.0, 2.2, 13.0))
+	room.show_step(step)
+	factory.board.text = "%d:%02d   ARMS LEFT: %d" % [int(maxf(time_left, 0)) / 60, int(maxf(time_left, 0)) % 60, monster.arm_total()]
 	_hold = _hold + dt if rig.restart else 0.0
 	if _hold > (0.8 if rig.vr else 0.0) and (over_t > 1.5 or not over): _hold = -99.0; new_round()
 	if _hold < -1.0 and not rig.restart: _hold = 0.0

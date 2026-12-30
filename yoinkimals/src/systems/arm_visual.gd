@@ -8,7 +8,8 @@ var mat: ShaderMaterial
 var upper: MeshInstance3D
 var fore: MeshInstance3D
 var hand: MeshInstance3D
-var closed := false
+var curl := Vector3.ZERO
+var size := 0.8         ## thickness and hand size. 0.62 on players so hands never fill your view, bigger on HIM
 var shoulder_w := Vector3.ZERO
 var wrist_w := Vector3.ZERO
 
@@ -24,10 +25,12 @@ func setup(a: Arm, s: int) -> ArmVisual:
 
 func refresh() -> void:
 	mat.set_shader_parameter("tint", Vector3(arm.tint.r, arm.tint.g, arm.tint.b))
-	hand.mesh = Assets.mesh(("hand_rot_" if arm.rotten else ("hand_grab_" if closed else "hand_open_")) + ("r" if side == 1 else "l"))
+	hand.mesh = Assets.mesh(("hand_rot_" if arm.rotten else "hand_open_") + ("r" if side == 1 else "l"))
+	mat.set_shader_parameter("side", 1.0 if side == 1 else -1.0)
 
-func set_closed(c: bool) -> void:
-	if c != closed: closed = c; refresh()
+## 0 straight .. 1 closed for (outer finger, inner finger, thumb)
+func set_curl(c: Vector3) -> void:
+	if c != curl: curl = c; mat.set_shader_parameter("curl", c)
 
 static func aim(from: Vector3, to: Vector3, up: Vector3) -> Basis:
 	var d := to - from
@@ -48,8 +51,8 @@ func pose(shoulder: Vector3, h: Transform3D, pole: Vector3) -> void:
 	var p := (pole - dir * pole.dot(dir))
 	p = p.normalized() if p.length() > 0.01 else Vector3.UP
 	var elbow := shoulder + dir * x + p * hgt
-	upper.global_transform = Transform3D(aim(shoulder, elbow, -p) * Basis.from_scale(Vector3(1, 1, k)), shoulder)
-	fore.global_transform = Transform3D(aim(elbow, wrist, -p) * Basis.from_scale(Vector3(1, 1, k)), elbow)
-	hand.global_transform = Transform3D(h.basis.orthonormalized(), wrist)
+	upper.global_transform = Transform3D(aim(shoulder, elbow, -p) * Basis.from_scale(Vector3(size, size, k)), shoulder)
+	fore.global_transform = Transform3D(aim(elbow, wrist, -p) * Basis.from_scale(Vector3(size, size, k)), elbow)
+	hand.global_transform = Transform3D(h.basis.orthonormalized() * Basis.from_scale(Vector3.ONE * size), wrist)
 
 func light(game: Node) -> void: mat.set_shader_parameter("probe", game.factory.probe(wrist_w))

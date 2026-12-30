@@ -12,7 +12,7 @@ var touching: Array[bool] = [false, false]
 var anchored: Array[bool] = [false, false]
 var anchor_vel: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var anchor_time: Array[float] = [0.0, 0.0]
-var held: Array = [null, null]                 ## LooseArm
+var held: Array = [null, null]                 ## LooseArm or Loot
 var pulling: Array = [null, null]              ## {what, slot / arm index}
 var was_grip: Array[bool] = [false, false]
 var no_grip := 0.0
@@ -37,6 +37,8 @@ var frozen := false
 var blink := 2.0
 var shape := SphereShape3D.new()
 var _was_touch := false
+var _off_floor := false
+var _good := Vector3(-9.3, 0.85, 14.2)
 var _ghost: Array[MeshInstance3D] = []
 
 func setup(g: Node) -> void:
@@ -57,7 +59,7 @@ func setup(g: Node) -> void:
 	lids = Assets.part(head_vis, "sloth_lids", lid_mat)
 	for i in 2:
 		var sp := Assets.part(body_vis, "spring", mat); sp.position = shoulder_local(i); sp.rotation.y = 0.0 if i == 1 else PI; spring.append(sp)
-	set_tint("orange")
+	set_tint(tint)
 
 func set_tint(n: String) -> void:
 	tint = n
@@ -93,6 +95,7 @@ func teleport(at: Vector3) -> void:
 	global_position = at; velocity = Vector3.ZERO
 	rig.global_position += at - rig.global_transform * rig.head.origin
 	for i in 2: hand_pos[i] = rig.global_transform * rig.hands[i].origin; anchored[i] = false
+	if legal(at): _good = at
 	reset_physics_interpolation()
 
 func set_arm(i: int, a: Arm) -> void:
@@ -100,8 +103,8 @@ func set_arm(i: int, a: Arm) -> void:
 	for l in [vis, twin]:
 		if l[i]: l[i].queue_free(); l[i] = null
 	if a:
-		vis[i] = ArmVisual.new(); game.add_child(vis[i]); vis[i].setup(a, i)
-		twin[i] = ArmVisual.new(); game.add_child(twin[i]); twin[i].setup(a, i)
+		vis[i] = ArmVisual.new(); game.add_child(vis[i]); vis[i].size = Tuning.HAND_SIZE; vis[i].setup(a, i)
+		twin[i] = ArmVisual.new(); game.add_child(twin[i]); twin[i].size = Tuning.HAND_SIZE; twin[i].setup(a, i)
 	spring[i].visible = a == null
 
 func attach(i: int, a: Arm) -> void:
@@ -129,22 +132,23 @@ func _check_turn() -> void:
 		turned = false; set_tint(tint); game.say("YOU'RE YOU AGAIN", 2.5)
 
 func drop_held(i: int, vel := Vector3.ZERO) -> void:
-	var l: LooseArm = held[i]
+	var l = held[i]
 	if l == null: return
 	held[i] = null; l.held_by = -1; l.freeze = false
 	l.linear_velocity = vel; l.angular_velocity = Vector3(vel.z, 0, -vel.x) * 1.6
 
 func throw_held(i: int, vel: Vector3) -> void:
+	if held[i] is Loot: held[i].thrown(vel)
 	drop_held(i, vel); no_grip = 0.15
 
-func hold(i: int, l: LooseArm) -> void:
+func hold(i: int, l: RigidBody3D) -> void:
 	if l.held_by >= 0 and held[l.held_by] == l: held[l.held_by] = null
 	held[i] = l; l.held_by = i; l.held_time = 0.0
 	l.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC; l.freeze = true
 	rig.rumble(i, 0.6, 0.08); game.audio.play("squeak", hand_pos[i], -8.0)
 
 func knock(v: Vector3, sec := 0.5) -> void:
-	velocity = v; no_grip = sec; hist.clear()
+	velocity = v; no_grip = sec; hist.clear(); _was_touch = false
 	for i in 2: anchored[i] = false; pulling[i] = null
 
 func _sweep(from: Vector3, motion: Vector3) -> Array: # [end point, hit?, normal, collider]
@@ -174,14 +178,35 @@ func _shift(d: Vector3) -> Vector3: # move the body with collision, sliding alon
 		d = c.get_remainder().slide(c.get_normal())
 	return global_position - a
 
+## True where a player can really be: factory floor, doorway or safe room, never inside a wall.
+static func legal(p: Vector3) -> bool:
+	if p.y < 0.2 or p.y > 6.95 or absf(p.x) > 12.9 or p.z < -8.9 or p.z > 15.9: return false
+	if p.z <= 8.9: return true
+	if p.z < 10.1: return p.x > -11.9 and p.x < -10.3 and p.y < 2.2
+	return p.x < -6.1 and p.y < 3.15
+
+## Physics can squeeze a fast body between a prop and a wall. If that happens, go back to the last good spot.
+func _stay_inside() -> void:
+	if legal(global_position): _good = global_position; return
+	var d := _good - global_position
+	global_position = _good; rig.global_position += d; velocity *= 0.3; hist.clear()
+	for i in 2: hand_pos[i] = rig.global_transform * rig.hands[i].origin; anchored[i] = false; settle[i] = 0.15
+
+func _mean(k: int) -> Vector3:
+	var s := Vector3.ZERO; k = mini(k, hist.size())
+	for i in k: s += hist[hist.size() - 1 - i]
+	return s / maxi(k, 1)
+
 func _physics_process(dt: float) -> void:
 	if rig == null or frozen: return
 	rig.tick(dt)
 	immune = maxf(0.0, immune - dt); no_grip = maxf(0.0, no_grip - dt); hop_cd = maxf(0.0, hop_cd - dt)
+	_stay_inside()
 	if rig.turn != 0.0:
 		var pv := global_position
 		rig.global_transform = Transform3D(Basis(), pv) * Transform3D(Basis(Vector3.UP, rig.turn), Vector3.ZERO) * Transform3D(Basis(), -pv) * rig.global_transform
 		body_yaw += rig.turn
+		for i in hist.size(): hist[i] = hist[i].rotated(Vector3.UP, rig.turn)
 		for i in 2: hand_pos[i] = pv + (hand_pos[i] - pv).rotated(Vector3.UP, rig.turn); anchored[i] = false
 	# 1. follow the real head, blocked by walls
 	var want := rig.global_transform * rig.head.origin
@@ -230,15 +255,16 @@ func _physics_process(dt: float) -> void:
 		rig.global_position += moved
 		hist.append(moved / dt)
 		velocity = Vector3.ZERO
+		_off_floor = push.y > 0.0
 	else:
 		if _was_touch and hist.size() > 0:
-			var avg := Vector3.ZERO
-			for h in hist: avg += h
-			avg /= hist.size()
+			# the speed you leave with: your recent speed, flight before the slap included, or the slap itself if that was faster
+			var avg := _mean(Tuning.MEMORY); var hit := _mean(4)
+			if hit.length() > avg.length(): avg = hit
 			if avg.length() > Tuning.MIN_LAUNCH:
 				var cap := Tuning.ONE_ARM_MAX if arm_count() == 1 else Tuning.MAX_LAUNCH * pow(Tuning.ROTTEN_BOOST, rotten_count())
 				velocity = (avg * Tuning.PUSH_BOOST * strength()).limit_length(cap)
-			hist.clear()
+				if _off_floor: velocity.y = maxf(velocity.y, Vector2(velocity.x, velocity.z).length() * Tuning.LIFT)
 		velocity.y -= Tuning.GRAVITY * dt
 		if is_on_floor():
 			var f := exp(-Tuning.FLOOR_FRICTION * (3.5 if Vector2(velocity.x, velocity.z).length() < 0.7 else 1.0) * dt); velocity.x *= f; velocity.z *= f
@@ -252,14 +278,16 @@ func _physics_process(dt: float) -> void:
 		for k in get_slide_collision_count():
 			var col := get_slide_collision(k).get_collider()
 			if col and col.has_meta("vel"): belt = col.get_meta("vel")
+		hist.append((global_position - p0) / dt)
 		if belt != Vector3.ZERO: _shift(belt * dt)
 		rig.global_position += global_position - p0
-	while hist.size() > 7: hist.pop_front()
+	while hist.size() > Tuning.MEMORY: hist.pop_front()
 	_was_touch = n > 0
-	if global_position.y < -3.0: teleport(Vector3(-9, 1.2, 5.5))
+	if global_position.y < -3.0: teleport(game.SPAWN)
 	# free hands follow the body move immediately, so they never lag behind
 	for i in 2:
 		if arms[i] and not touching[i]: hand_pos[i] = _sweep(hand_pos[i], global_position - a0)[0]
+	_stay_inside()
 	_grips(dt)
 	if turned:
 		turned_t -= dt
@@ -270,20 +298,21 @@ func _grips(dt: float) -> void:
 		var g: bool = rig.grip[i] and arms[i] != null and no_grip <= 0.0
 		if g and not was_grip[i]: _grab(i)
 		elif not g and was_grip[i]:
+			if held[i] is Loot: held[i].thrown(_throw_vel(i))
 			if held[i]: drop_held(i, _throw_vel(i))
 			pulling[i] = null
 		elif g and held[i] == null and pulling[i] == null and not anchored[i]: _grab(i, true)
 		was_grip[i] = g
-		if vis[i]: vis[i].set_closed(rig.grip[i])
-		if twin[i]: twin[i].set_closed(rig.grip[i])
+		if vis[i]: vis[i].set_curl(rig.curl[i])
+		if twin[i]: twin[i].set_curl(rig.curl[i])
 		hand_hist2(i, dt)
 		if held[i]:
-			var l: LooseArm = held[i]
+			var l = held[i]
 			l.global_transform = Transform3D(hand_basis[i] * Basis(Vector3.UP, PI * 0.5 * (1 if i == 1 else -1)), hand_pos[i] + hand_basis[i] * Vector3(0, -0.06, -0.12))
-			if l.held_time > 0.3:
+			if l is LooseArm and l.held_time > 0.3:
 				for k in 2:
 					if arms[k] == null and minf(l.socket_end().distance_to(shoulder(k)), hand_pos[i].distance_to(shoulder(k))) < Tuning.SNAP_RADIUS:
-						var a := l.arm
+						var a: Arm = l.arm
 						held[i] = null; l.queue_free(); attach(k, a); game.on_attached(a); break
 		if pulling[i]: _pull(i)
 	if arm_count() == 0: # no hands left: hop onto an arm and it magnetically clunks on
@@ -303,6 +332,9 @@ func _grab(i: int, hold_only := false) -> void:
 	var p := hand_pos[i] + hand_basis[i] * Vector3(0, -0.02, -0.06)
 	var r := Tuning.GRAB_RADIUS * (1.0 if rig.vr else 1.7)
 	var m: Monster = game.monster
+	var room: SafeRoom = game.room
+	if not game.started and room.handle_pos.distance_to(p) < r + 0.06: _start_pull(i, {"what": "handle"}); return
+	if room.dummy and Geometry3D.get_closest_point_to_segment(p, room.dummy.shoulder_w, room.dummy.wrist_w).distance_to(p) < r: _start_pull(i, {"what": "dummy"}); return
 	if m.heart_open() and m.heart_pos().distance_to(p) < r: _start_pull(i, {"what": "heart"}); return
 	var best := r; var slot := -1
 	for k in m.stolen.size():
@@ -310,8 +342,8 @@ func _grab(i: int, hold_only := false) -> void:
 			var d: float = Geometry3D.get_closest_point_to_segment(p, m.stolen_vis[k].shoulder_w, m.stolen_vis[k].wrist_w).distance_to(p)
 			if d < best: best = d; slot = k
 	if slot >= 0: _start_pull(i, {"what": "stolen", "slot": slot}); return
-	var pick: LooseArm = null; best = r
-	for l in game.loose():
+	var pick: RigidBody3D = null; best = r
+	for l in game.loose() + game.loot():
 		if l.held_by == i: continue
 		var d: float = l.nearest(p).distance_to(p)
 		if d < best: best = d; pick = l
@@ -332,7 +364,7 @@ func _start_pull(i: int, d: Dictionary) -> void:
 	rig.rumble(i, 0.8, 0.1); game.audio.play("squeak", hand_pos[i], -2.0, 0.8)
 
 func _pull(i: int) -> void:
-	var d: Dictionary = pulling[i]; var m: Monster = game.monster; var at := Vector3.ZERO; var need := Tuning.YOINK_PULL
+	var d: Dictionary = pulling[i]; var m: Monster = game.monster; var room: SafeRoom = game.room; var at := Vector3.ZERO; var need := Tuning.YOINK_PULL
 	match d.what:
 		"heart":
 			if not m.heart_open(): pulling[i] = null; return
@@ -341,6 +373,14 @@ func _pull(i: int) -> void:
 		"stolen":
 			if m.stolen[d.slot] == null: pulling[i] = null; return
 			at = m.stolen_vis[d.slot].shoulder_w
+			if not d.has("rest"): d["rest"] = at.distance_to(hand_pos[i])
+		"handle":
+			if game.started: pulling[i] = null; return
+			at = room.handle_rest; need = 0.22; room.handle_pull = hand_pos[i]
+			if not d.has("rest"): d["rest"] = at.distance_to(hand_pos[i])
+		"dummy":
+			if room.dummy == null: pulling[i] = null; return
+			at = room.dummy.shoulder_w; room.dummy_pull = hand_pos[i]
 			if not d.has("rest"): d["rest"] = at.distance_to(hand_pos[i])
 		"self":
 			if arms[1 - i] == null: pulling[i] = null; return
@@ -354,6 +394,10 @@ func _pull(i: int) -> void:
 	pulling[i] = null
 	match d.what:
 		"heart": game.win()
+		"handle": game.begin()
+		"dummy":
+			var da := room.take_dummy(); game.audio.play("rip", hand_pos[i], 5.0); rig.rumble(i, 1.0, 0.3)
+			hold(i, LooseArm.new().setup(game, da, hand_pos[i], Vector3.ZERO, 1)); game.on_practice()
 		"stolen": game.yoink_from_monster(d.slot, i)
 		"self":
 			var a := detach(1 - i)
@@ -379,10 +423,10 @@ func _process(dt: float) -> void:
 	for i in 2:
 		if vis[i]:
 			var pole := by * Vector3(-0.6 if i == 0 else 0.6, -0.7, 0.45)
-			var h := Transform3D(hand_basis[i], hand_pos[i] + hand_basis[i].z * 0.06) # the contact point is the palm, not the wrist
+			var h := Transform3D(hand_basis[i], hand_pos[i] + hand_basis[i].z * 0.045) # the contact point is the palm, not the wrist
 			vis[i].pose(shoulder(i), h, pole); vis[i].light(game)
 	# mirror: only drawn when you are near it
-	var near := global_position.x < -7.5 and global_position.z > 3.2
+	var near := global_position.x < -7.5 and global_position.z > 9.4
 	mirror.visible = near; head_vis.visible = near
 	for i in 2: if twin[i]: twin[i].visible = near
 	if near:

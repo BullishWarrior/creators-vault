@@ -19,6 +19,7 @@ func setup(g: GameManager) -> void:
 	var v := VBoxContainer.new(); panel.add_child(v)
 	var b := func(t: String, f: Callable): var q := Button.new(); q.text = t; q.focus_mode = Control.FOCUS_NONE; q.pressed.connect(f); v.add_child(q)
 	b.call("Reset round", func(): g.new_round())
+	b.call("Open door / start", func(): g.begin())
 	b.call("Spawn arm", func(): g.spawn_arm(Tuning.COLORS.keys().pick_random(), front(1.0)))
 	b.call("Spawn rotten arm", func(): g.spawn_arm("white", front(1.0), true))
 	b.call("Detach left arm", func(): detach(0))

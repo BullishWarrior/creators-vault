@@ -19,7 +19,7 @@ func until(f: Callable, sec: float) -> bool:
 func idle() -> void:
 	g.rig.sim_move = Vector2.ZERO; g.rig.sim_jump = false; g.rig.sim_pull = false; g.rig.sim_throw = false; g.rig.sim_grip = [false, false]; g.rig.pitch = 0.0
 func fresh(at := Vector3(-9, 0.85, 5.6), yaw := 0.0) -> void:
-	idle(); g.new_round(); g.monster.ai = false; g.monster.global_position = Vector3(11, 0, -6)
+	idle(); g.shift = 2; g.new_round(); g.begin(); g.monster.set_state(Monster.S.PATROL); g.monster.ai = false; g.monster.global_position = Vector3(11, 0, -6)
 	g.player.teleport(at); g.rig.yaw = yaw; g.player.immune = 0.0; await wait(0.4)
 func look_at_point(p: Vector3) -> void:
 	var d := p - g.player.global_position
@@ -31,7 +31,7 @@ func _ready() -> void:
 	while not g.ready_to_play: await get_tree().process_frame
 	g.rig.scripted = true
 	var which := OS.get_cmdline_user_args()
-	for t in ["move", "arms", "monster", "rules", "hunt"]:
+	for t in ["move", "arms", "monster", "rules", "safe", "hunt"]:
 		if which.is_empty() or t in which: await call("t_" + t)
 	print("RESULT %d/%d passed" % [total - fails, total])
 	get_tree().quit(1 if fails else 0)
@@ -72,6 +72,19 @@ func t_move() -> void:
 		for q in 30: h2 = p._sweep(h2, (Vector3.UP + dir * 0.8).normalized() * st)[0]
 		if h2.y > 2.625 and h2.y < 2.875 and h2.x > 8.3 and h2.x < 12.9 and h2.z > 4.9 and h2.z < 8.9: bad += 1
 	ok("  hands never pass through solid things", bad == 0, "%d of 400 slipped in" % bad)
+	# one slap, the way a person does it: hand comes down in front, sweeps back past the hip and lifts, 0.17 s
+	var first := 0.0
+	for n in [1, 2]:
+		await fresh(Vector3(-10.8, 0.75, 2.2), -PI / 2); a = p.global_position
+		for k in n: await slap(1); await wait(0.25)
+		await wait(1.6); var far := flat(p.global_position - a).length()
+		if n == 1: ok("  ONE slap really moves you", far > 2.2, "%.2f m" % far); first = far
+		else: ok("  a second slap adds to your speed", far > first * 1.35, "%.2f m" % far)
+	var bad_spots := 0
+	for q in [Vector3(-13.3, 1, -1.8), Vector3(13.4, 1, 0), Vector3(0, 1, 9.6), Vector3(0, 1, -9.6), Vector3(-4, 1, 13)]: # shoved inside walls
+		await fresh(); var dq: Vector3 = q - p.global_position; p.global_position = q; g.rig.global_position += dq; await wait(0.3)
+		if not Player.legal(p.global_position) or p.velocity.length() > 3.0: bad_spots += 1
+	ok("  squeezed into a wall = put back", bad_spots == 0, "%d bad" % bad_spots)
 	# headset wakes up / controllers drop out: must not fling the player
 	await fresh(); a = p.global_position; p.realign(); g.rig.hand_ok = [false, true]; await wait(0.5); g.rig.hand_ok = [true, true]; await wait(1.0)
 	ok("  tracking dropouts do not launch you", p.global_position.distance_to(a) < 0.15, "%.2f m" % p.global_position.distance_to(a))
@@ -107,7 +120,7 @@ func t_arms() -> void:
 	ok("7 picks up a loose arm", got)
 	g.rig.sim_pull = true; g.rig.pitch = 0.0; got = await until(func(): return p.arms[0] != null, 2.0)
 	ok("8 snaps onto the empty shoulder", got and p.arms[0].color_name == "green", "any color fits"); idle()
-	ok("  hand is empty afterwards", p.held[1] == null and g.loose().size() == 2, "%d loose" % g.loose().size())
+	ok("  hand is empty afterwards", p.held[1] == null and g.loose().size() == 3, "%d loose" % g.loose().size())
 	await fresh(); l = g.spawn_arm("blue", Vector3(-9, 0.4, 4.7)); await wait(0.4); look_at_point(l.global_position); g.rig.sim_grip[1] = true
 	await until(func(): return p.held[1] == l, 1.5); g.rig.pitch = 0.2; await wait(0.3); var z := l.global_position; g.rig.sim_throw = true; await wait(0.1); idle(); await wait(1.0)
 	ok("  arms can be thrown", l.global_position.distance_to(z) > 2.0, "%.1f m" % l.global_position.distance_to(z))
@@ -179,13 +192,13 @@ func t_rules() -> void:
 	ok("12 pulling the heart out wins", g.over and g.result == "win")
 	await fresh(); p.detach(0); p.detach(1); g.monster_catch(); ok("  caught with no arms = lose", g.result == "lose")
 	await fresh(); g.time_left = 0.05; await wait(0.2); ok("  time runs out = lose", g.result == "lose")
-	await fresh(); ok("  restart gives a clean round", not g.over and p.arm_count() == 2 and m.arm_total() == Tuning.START_ARMS and g.loose().size() == 2)
+	await fresh(); ok("  restart gives a clean round", not g.over and p.arm_count() == 2 and m.arm_total() == g.start_arms() and g.loose().size() == 3)
 	g.debug.show_collision(); g.debug.show_ranges(); await wait(0.1); var shown := g.debug._col.size(); g.debug.show_collision(); g.debug.show_ranges()
 	ok("  debug collision and range views toggle", shown > 150 and g.debug._col.is_empty() and g.debug.ranges.is_empty(), "%d shapes" % shown)
 	g.voice.fake = 0.9; await wait(0.3); ok("  mouth opens with voice level", g.voice.level > 0.7); g.voice.fake = 0.0; await wait(0.4); ok("  and closes again", g.voice.level < 0.05)
 
 func t_hunt() -> void: # five random minutes of play: nothing may break, escape the room, or fall through the floor
-	seed(5); await fresh(); g.monster.ai = true; var states := {}; var bad := ""; var stuck := 0.0; var worst := 0.0; var last := g.monster.global_position; var caught := 0
+	seed(int(OS.get_cmdline_user_args()[1]) if OS.get_cmdline_user_args().size() > 1 else 5); await fresh(); g.monster.ai = true; var states := {}; var bad := ""; var stuck := 0.0; var worst := 0.0; var last := g.monster.global_position; var caught := 0
 	for k in 300 * 72:
 		if k % 50 == 0:
 			g.rig.yaw += randf_range(-1.0, 1.0); g.rig.pitch = randf_range(-0.6, 0.7); g.rig.sim_move = Vector2(randf_range(-0.4, 0.4), 1) if randf() < 0.8 else Vector2.ZERO
@@ -193,7 +206,7 @@ func t_hunt() -> void: # five random minutes of play: nothing may break, escape 
 		await get_tree().physics_frame
 		states[Monster.NAMES[g.monster.state]] = true
 		var q := g.player.global_position
-		if not q.is_finite() or absf(q.x) > 13.1 or absf(q.z) > 9.1 or q.y < 0.3 or q.y > 7.1: bad = str(q); break
+		if not q.is_finite() or not Player.legal(q): bad = str(q); break
 		if g.player.velocity.length() > 14.0: bad = "speed %.1f" % g.player.velocity.length(); break
 		if g.monster.state in [Monster.S.PATROL, Monster.S.INVESTIGATE] and g.monster.global_position.distance_to(last) < 0.001: stuck += 1.0 / 72; worst = maxf(worst, stuck)
 		else: stuck = 0.0
@@ -201,3 +214,60 @@ func t_hunt() -> void: # five random minutes of play: nothing may break, escape 
 		if g.over: caught += 1; g.new_round()
 	ok("  5 minutes of random play stays sane", bad == "", bad + " rounds ended %d, states %s" % [caught, states.keys()])
 	ok("  monster never freezes in place", worst < 2.5, "worst %.1f s" % worst)
+
+func slap(h: int) -> void:
+	var r := g.rig; r.freeze_hands = true; var fl := Basis(Vector3.UP, r.yaw)
+	for k in 13:
+		var q := k / 12.0
+		r.hands[h].origin = r.head.origin + fl * Vector3(0.2 if h == 1 else -0.2, -0.5 - 0.3 * sin(minf(q * 1.25, 1.0) * PI * 0.62), lerpf(-0.35, 0.38, q))
+		await get_tree().physics_frame
+	for k in 6:
+		r.hands[h].origin = r.hands[h].origin.lerp(r.head.origin + fl * Vector3(0.2 if h == 1 else -0.2, -0.4, 0.0), 0.5); await get_tree().physics_frame
+	r.freeze_hands = false
+
+func t_safe() -> void: # the start of the game exactly as a new player meets it
+	var p := g.player; var m := g.monster; idle(); g.shift = 1; g.new_round(); g.rig.yaw = 0.0; await wait(0.5)
+	ok("  starts in the safe room, door shut, timer stopped", p.global_position.z > 10.0 and not g.started and g.time_left == Tuning.ROUND_TIME)
+	await wait(20.0)
+	ok("  can wait forever: he stays asleep and no time passes", m.state == Monster.S.SLEEP and g.time_left == Tuning.ROUND_TIME)
+	p.teleport(Vector3(-11.1, 0.85, 11.0)); g.rig.sim_move = Vector2(0, 1); await wait(2.0); idle()
+	ok("  closed door really blocks", p.global_position.z > 9.4, "z %.2f" % p.global_position.z)
+	p.teleport(Vector3(-7.1, 1.0, 12.0)); await wait(0.3); var got := false
+	for k in 100:
+		look_at_point(g.room.dummy.wrist_w); g.rig.sim_grip[1] = true; await get_tree().physics_frame
+		if p.pulling[1] != null: got = true; break
+	g.rig.sim_pull = true; g.rig.yaw += PI
+	ok("  practice dummy: grab and yoink its arm", got and await until(func(): return g.room.dummy == null, 2.0) and p.held[1] != null and g.step == 2)
+	idle(); await wait(0.3); p.teleport(Vector3(-9.75, 1.0, 11.15)); got = false; await wait(0.2)
+	for k in 100:
+		look_at_point(g.room.handle_pos); g.rig.sim_grip[0] = true; await get_tree().physics_frame
+		if p.pulling[0] != null: got = true; break
+	g.rig.sim_pull = true; g.rig._last_grip = 0; g.rig.yaw += PI
+	ok("  red handle opens the door and starts the round", got and await until(func(): return g.started, 2.0)); idle(); await wait(1.6)
+	ok("  he is still asleep when you walk in", m.state == Monster.S.SLEEP and g.room.door.position.y > 2.0)
+	p.teleport(Vector3(-11.1, 0.85, 11.0)); g.rig.yaw = 0.0; g.rig.sim_move = Vector2(0, 1); await wait(3.0); idle()
+	ok("  you can go out through the open door", p.global_position.z < 8.9, "z %.2f" % p.global_position.z)
+	m.wake(); m.global_position = Vector3(-11, 0, 6.5); m.yaw = PI; m.set_state(Monster.S.CHASE); m.suspicion = 1.0; p.teleport(Vector3(-11.1, 0.85, 10.6)); var arms := p.arm_count(); await wait(8.0)
+	ok("  he cannot get you in the safe room", p.arm_count() == arms and m.global_position.z < 9.0 and not m.can_see())
+	p.detach(0); p.detach(1); for l in g.loose(): l.queue_free()
+	p.teleport(Vector3(-9, 0.85, 13.0)); g.rig.sim_grip = [false, false]
+	ok("  armless in the safe room: a spare arm arrives", await until(func(): return p.arm_count() > 0 or not g.loose().is_empty(), 4.0))
+	g.new_round(); await wait(0.2); ok("  first shift is easy, next one is harder", g.start_arms() == 2 and m.arm_total() == 2)
+	g.begin(); g.inside_time = 999.0; m.ai = true; await wait(0.2); ok("  he wakes up by himself after a while", m.state != Monster.S.SLEEP)
+	# loot, bank, shop
+	await fresh(Vector3(-11.4, 0.85, 11.4)); var c0 := g.shop.coins; var duck: Loot = g.loot()[0]; p.hold(1, duck); g.rig.sim_grip[1] = true; g.rig.yaw = 0.9; await wait(0.2)
+	ok("  a gold duck can be carried", p.held[1] == duck); duck.held_by = -1; p.held[1] = null; idle(); duck.freeze = false; duck.global_position = Shop.BANK + Vector3(0, 0.3, 0); await wait(0.6)
+	ok("  Toy Bank pays for gold ducks", g.shop.coins == c0 + Tuning.DUCK_COINS, "+%d" % (g.shop.coins - c0))
+	c0 = g.shop.coins; g.spawn_arm("pink", Shop.BANK + Vector3(0, 0.3, 0)); await wait(0.6); ok("  but not for free spare arms", g.shop.coins == c0)
+	g.shop.coins = 0; ok("  no coins, no sale", not g.shop.buy(0)); g.shop.coins = 12; var nl := g.loose().size(); ok("  vending machine sells an arm", g.shop.buy(0) and g.loose().size() == nl + 1 and g.shop.coins == 2)
+	g.shop.coins = 50; var tint := p.tint; g.shop.buy(2); ok("  and a new color", p.tint != tint)
+	await fresh(Vector3(-9, 0.85, 14.9), PI); g.shop.coins = 20; g.shop._cool = 0.0; g.rig.freeze_hands = true
+	for k in 14:
+		g.rig.hands[1].origin = g.rig.global_transform.affine_inverse() * (g.shop.buttons[1].global_position + Vector3(0, 0.1, -0.4).lerp(Vector3(0, 0, 0.03), k / 13.0)); await get_tree().physics_frame
+	await wait(0.1); g.rig.freeze_hands = false
+	ok("  slapping the button buys a decoy", g.loot().any(func(l): return l.decoy) and g.shop.coins == 15, "coins %d" % g.shop.coins); idle()
+	await fresh(Vector3(-6, 0.85, 2.6)); m.global_position = Vector3(-1, 0, 2.6); m.yaw = PI / 2; m.ai = true; m.set_state(Monster.S.CHASE); m.suspicion = 1.0
+	var dk := Loot.new().setup(g, Vector3(4, 0.5, 2.6), 0, true); dk.thrown(Vector3(5, 0, 0)); await wait(1.2)
+	ok("  a quacking decoy pulls him off a chase", m.state == Monster.S.INVESTIGATE and m.global_position.x > -1.5, Monster.NAMES[m.state])
+	# fingers follow their own control
+	var v: ArmVisual = p.vis[1]; v.set_curl(Vector3(1, 0, 0.5)); ok("  each finger bends on its own", v.mat.get_shader_parameter("curl") == Vector3(1, 0, 0.5))

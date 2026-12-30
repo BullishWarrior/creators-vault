@@ -1,7 +1,7 @@
 class_name Monster extends Node3D
 ## HIM. A state machine that walks on two giant arms and wears everyone else's.
-enum S {IDLE, PATROL, INVESTIGATE, CHASE, GRAB, RECOVER, SEARCH, STUN, SLAM, DEAD}
-const NAMES := ["IDLE", "PATROL", "INVESTIGATE", "CHASE", "GRAB", "RECOVER", "SEARCH", "STUN", "SLAM", "DEAD"]
+enum S {IDLE, PATROL, INVESTIGATE, CHASE, GRAB, RECOVER, SEARCH, STUN, SLAM, DEAD, SLEEP, NOTICE}
+const NAMES := ["IDLE", "PATROL", "INVESTIGATE", "CHASE", "GRAB", "RECOVER", "SEARCH", "STUN", "SLAM", "DEAD", "SLEEP", "NOTICE"]
 const SHOULDER_H := 1.72
 const AL := 0.95
 # where stolen arms are plugged in (monster space, relative to shoulder centre) and which way they dangle
@@ -38,6 +38,8 @@ var clock := 0.0
 var breath: AudioStreamPlayer3D
 var growl := 3.0
 var struck := false
+var distracted := 0.0
+var zzz: Label3D
 
 func setup(g: Node) -> void:
 	game = g
@@ -54,6 +56,7 @@ func setup(g: Node) -> void:
 		for q in ["upper", "fore", "hand"]: d[q].top_level = true
 		limbs.append(d)
 	for i in SLOTS.size(): stolen.append(null); stolen_vis.append(null); _stretch.append(null)
+	zzz = Label3D.new(); zzz.text = "Z z z"; zzz.font_size = 120; zzz.pixel_size = 0.0028; zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED; zzz.modulate = Color(0.75, 0.9, 1.0); add_child(zzz)
 	breath = game.audio.loop3d("heart", root, Vector3(0, -0.4, -0.3), -14.0, 9.0)
 
 func build_nav() -> void: # grid path-finding: a cell is blocked if his body would touch something there
@@ -83,8 +86,9 @@ func reset(at: Vector3) -> void:
 	global_position = at; yaw = 0.0
 	for i in stolen.size(): _clear(i)
 	var names := ["pink", "cyan", "green", "blue", "yellow", "purple"]; names.shuffle()
-	for i in Tuning.START_ARMS: wear(Arm.new(names[i], i == 0))
-	set_state(S.PATROL); suspicion = 0.0; heart.visible = true; root.visible = true
+	for i in game.start_arms(): 
+		var sa := Arm.new(names[i], i == 0); sa.worth = Tuning.ARM_COINS; wear(sa)
+	set_state(S.SLEEP); suspicion = 0.0; heart.visible = true; root.visible = true
 	for i in 2: limbs[i].plant = _rest(i); limbs[i].cur = _rest(i); limbs[i].k = 1.0
 
 func arm_total() -> int:
@@ -104,7 +108,7 @@ func wear(a: Arm) -> int:
 	for i in stolen.size():
 		if stolen[i] == null:
 			a.worn = 0.0; stolen[i] = a
-			var v := ArmVisual.new(); game.add_child(v); v.setup(a, i % 2); stolen_vis[i] = v
+			var v := ArmVisual.new(); game.add_child(v); v.setup(a, i % 2); v.size = 1.0; stolen_vis[i] = v
 			return i
 	return -1
 
@@ -119,13 +123,27 @@ func set_state(s: S) -> void: state = s; t = 0.0; struck = false
 func stun(sec: float) -> void:
 	stun_len = sec; set_state(S.STUN); game.audio.play("shriek", global_position + Vector3.UP * 2, 4.0)
 
+func safe() -> bool: return game.player.global_position.z > Tuning.SAFE_Z
+## A quacking decoy beats everything except a grab he already started.
+func lure(p: Vector3) -> void:
+	if not ai or p.z > Tuning.SAFE_Z or state in [S.GRAB, S.STUN, S.RECOVER, S.DEAD, S.SLAM] or global_position.distance_to(p) > 13.0: return
+	distracted = 1.6; suspicion = 0.0; goal = p
+	if state != S.INVESTIGATE: set_state(S.INVESTIGATE)
+
+func wake() -> void:
+	if state == S.SLEEP: suspicion = 0.0; goal = Vector3(-4, 0, 4); set_state(S.PATROL); game.audio.play("roar", eye(), 5.0, 0.75); game.say("HE'S AWAKE", 2.0)
+
 func hear(p: Vector3, loud: float) -> void:
-	if not ai or state in [S.CHASE, S.GRAB, S.STUN, S.RECOVER, S.SLAM, S.DEAD]: return
+	if p.z > Tuning.SAFE_Z: return
+	if state == S.SLEEP:
+		if ai and global_position.distance_to(p) < loud * 0.7: wake(); goal = p; set_state(S.INVESTIGATE)
+		return
+	if not ai or state in [S.CHASE, S.GRAB, S.STUN, S.RECOVER, S.SLAM, S.DEAD, S.NOTICE]: return
 	if global_position.distance_to(p) < loud: goal = p; set_state(S.INVESTIGATE)
 
 func can_see() -> bool:
 	var pl: Player = game.player
-	if pl.turned: return false
+	if pl.turned or safe(): return false
 	var to := pl.global_position - eye(); var flat := Vector3(to.x, 0, to.z)
 	if to.length() > Tuning.SIGHT or flat.normalized().dot(_fwd()) < Tuning.FOV_DOT: return false
 	return _clear_line(eye(), pl.global_position) or _clear_line(eye(), pl.global_position + Vector3.DOWN * 0.45)
@@ -162,12 +180,19 @@ func _physics_process(dt: float) -> void:
 	var dist := Vector2(pl.global_position.x - global_position.x, pl.global_position.z - global_position.z).length()
 	var sees := can_see()
 	if state in [S.IDLE, S.PATROL, S.INVESTIGATE, S.SEARCH]:
-		var near := not pl.turned and dist < Tuning.SMELL and _clear_line(global_position + Vector3.UP * 1.6, pl.global_position)
-		suspicion = clampf(suspicion + dt * (2.6 * (1.4 - dist / Tuning.SIGHT) if sees else (4.0 if near else -0.5)), 0.0, 1.0)
+		var near := not pl.turned and not safe() and dist < Tuning.SMELL and _clear_line(global_position + Vector3.UP * 1.6, pl.global_position)
+		distracted -= dt
+		if distracted <= 0.0: suspicion = clampf(suspicion + dt * (2.6 * (1.4 - dist / Tuning.SIGHT) if sees else (4.0 if near else -0.5)), 0.0, 1.0)
 		if suspicion >= 1.0:
-			set_state(S.CHASE); last_seen = pl.global_position; unreachable = 0.0
+			set_state(S.NOTICE); last_seen = pl.global_position; unreachable = 0.0
 			game.audio.play("roar", eye(), 6.0); game.on_spotted()
 	match state:
+		S.SLEEP:
+			speed = 0.0
+			if game.inside_time > Tuning.SLEEP_TIME: wake()
+		S.NOTICE: # he stands up and roars first, so you always get a head start
+			speed = 0.0; _face(pl.global_position - global_position, 6.0, dt); last_seen = pl.global_position
+			if t > Tuning.NOTICE_TIME: set_state(S.CHASE)
 		S.IDLE:
 			speed = 0.0
 			if t > 1.8: goal = Vector3(randf_range(-11, 11), 0, randf_range(-7, 7)); set_state(S.PATROL)
@@ -190,8 +215,8 @@ func _physics_process(dt: float) -> void:
 		S.CHASE:
 			if sees: last_seen = pl.global_position; suspicion = 1.0
 			else: suspicion -= dt * 0.4
-			if pl.turned: set_state(S.IDLE); suspicion = 0.0; return
-			var arrived := _move(last_seen, Tuning.CHASE_SPEED + Tuning.SPEED_PER_ARM * arm_total() + (0.5 if heart_open() else 0.0), dt)
+			if pl.turned or safe(): suspicion = 0.0; search_left = 1; _next_search(Vector3(-6, 0, 5)); return
+			var arrived := _move(last_seen, Tuning.CHASE_SPEED + Tuning.SPEED_PER_SHIFT * mini(game.shift - 1, 6) + Tuning.SPEED_PER_ARM * arm_total() + (0.5 if heart_open() else 0.0), dt)
 			if dist < reach() * 0.92 and _reachable(): set_state(S.GRAB); game.audio.play("growl", eye(), 5.0, 1.2); return
 			var perched: bool = pl.global_position.y > 1.9 and dist < 4.0 # he can smell you up there
 			if perched: suspicion = maxf(suspicion, 0.3)
@@ -204,7 +229,7 @@ func _physics_process(dt: float) -> void:
 			if t >= Tuning.WINDUP and not struck:
 				struck = true
 				var to := pl.global_position - global_position; to.y = 0
-				if dist < reach() and _reachable() and to.normalized().dot(_fwd()) > 0.25 and pl.immune <= 0.0 and not pl.turned:
+				if dist < reach() and not safe() and _reachable() and to.normalized().dot(_fwd()) > 0.25 and pl.immune <= 0.0 and not pl.turned:
 					game.monster_catch(); set_state(S.RECOVER)
 				else: game.audio.play("step", global_position, 0.0, 1.3)
 			if state == S.GRAB and t > Tuning.WINDUP + 0.75: set_state(S.CHASE)
@@ -213,7 +238,7 @@ func _physics_process(dt: float) -> void:
 			if t > Tuning.ESCAPE_TIME: suspicion = 0.4; search_left = 2; _next_search(last_seen)
 		S.STUN:
 			speed = 0.0
-			if t > stun_len: suspicion = 1.0; last_seen = pl.global_position; set_state(S.CHASE); game.audio.play("roar", eye(), 6.0)
+			if t > stun_len: suspicion = 1.0; last_seen = pl.global_position; set_state(S.CHASE) if not safe() else set_state(S.IDLE); game.audio.play("roar", eye(), 6.0)
 		S.SLAM: # you are out of reach, so he shakes you off
 			speed = 0.0; _face(pl.global_position - global_position, 4.0, dt)
 			if t > 1.1 and not struck:
@@ -222,7 +247,9 @@ func _physics_process(dt: float) -> void:
 					var d := pl.global_position - global_position; d.y = 0
 					pl.knock(-d.normalized() * 1.2 + Vector3(randf_range(-1, 1), 1.0, randf_range(-1, 1)), 1.1); game.say("HE SHOOK YOU OFF", 1.5)
 			if t > 1.9: set_state(S.CHASE)
+	zzz.visible = state == S.SLEEP; zzz.position = Vector3(0.35, 2.5 + 0.08 * sin(clock * 1.4), 0.0)
 	growl -= dt
+	if growl < 0.0 and state == S.SLEEP: growl = 3.4; game.audio.play("growl", eye(), -6.0, 0.5) # snoring
 	if growl < 0.0 and state not in [S.STUN, S.DEAD]:
 		growl = randf_range(4.0, 9.0) if state != S.CHASE else randf_range(2.0, 3.5); game.audio.play("growl", eye(), 0.0)
 
@@ -238,7 +265,7 @@ func _next_search(around: Vector3) -> void: # checks the hiding places closest t
 func _spot_arm() -> LooseArm: # thrown arms work as bait
 	if arm_total() >= Tuning.MAX_ARMS: return null
 	for l in game.loose():
-		if l.held_by < 0 and l.global_position.y < 1.0 and l.global_position.distance_to(global_position) < 5.0 and _clear_line(eye(), l.global_position + Vector3.UP * 0.15): return l
+		if l.held_by < 0 and l.global_position.z < Tuning.SAFE_Z and l.global_position.y < 1.0 and l.global_position.distance_to(global_position) < 5.0 and _clear_line(eye(), l.global_position + Vector3.UP * 0.15): return l
 	return null
 
 func _collect() -> void:
@@ -264,19 +291,22 @@ func _process(dt: float) -> void:
 	var lean := -0.1 * minf(speed / 2.5, 1.0) + hurt * 0.16 * sin(clock * 26.0) * exp(-t)
 	var crouch := 0.0
 	if state == S.GRAB: crouch = -0.18 * clampf(t / Tuning.WINDUP, 0, 1); lean -= 0.25 * clampf((t - Tuning.WINDUP) * 8.0, 0, 1)
+	if state == S.SLEEP: crouch = -0.42 + 0.05 * sin(clock * 1.4); lean = -0.42
+	if state == S.NOTICE: crouch = 0.2; lean = 0.12
 	if state == S.SLAM: crouch = 0.25 * clampf(t, 0, 1) if t < 1.1 else -0.2
 	if state == S.DEAD: crouch = -1.0 * clampf(t * 0.9, 0, 1); lean = -0.7 * clampf(t * 0.9, 0, 1)
 	root.global_transform = Transform3D(b * Basis.from_euler(Vector3(lean, 0, 0.05 * sin(gait * TAU))), global_position + Vector3(0, SHOULDER_H + bob + crouch, 0))
 	# head tracks the player when interested, otherwise sways
 	var look := Vector3(0.08 * sin(clock * 0.9), 0.5 * sin(clock * 0.6), 0.12 * sin(clock * 0.7))
-	if state in [S.CHASE, S.GRAB, S.SLAM]:
+	if state == S.SLEEP: look = Vector3(-0.55, 0.15, 0.25)
+	elif state in [S.CHASE, S.GRAB, S.SLAM, S.NOTICE]:
 		var d := root.global_transform.affine_inverse() * (game.player.global_position as Vector3) - Vector3(0, 0.6, 0)
 		look = Vector3(clampf(atan2(d.y, Vector2(d.x, d.z).length()), -0.7, 0.6), clampf(atan2(-d.x, -d.z), -0.9, 0.9), 0.15 * sin(clock * 9.0))
 	elif state == S.RECOVER: look = Vector3(-0.35, 0.8, 0.3)
 	elif state == S.DEAD: look = Vector3(-0.5, 0.3, 0.4)
 	head.rotation = Vector3(lerp_angle(head.rotation.x, look.x, minf(1, 7 * dt)), lerp_angle(head.rotation.y, look.y, minf(1, 7 * dt)), lerp_angle(head.rotation.z, look.z, minf(1, 7 * dt)))
 	var jaw := 0.12 + 0.05 * sin(clock * 2.0)
-	if state in [S.CHASE, S.GRAB, S.STUN, S.SLAM]: jaw = 0.75 + 0.25 * sin(clock * 13.0)
+	if state in [S.CHASE, S.GRAB, S.STUN, S.SLAM, S.NOTICE]: jaw = 0.75 + 0.25 * sin(clock * 13.0)
 	mouth_mat.set_shader_parameter("open", jaw)
 	# chest plate swings open when he has no stolen arms left
 	var open := heart_open()
@@ -321,7 +351,8 @@ func _process(dt: float) -> void:
 		var stretchy = _stretch[i]
 		if stretchy != null: tip = stretchy; _stretch[i] = null
 		v.pose(o, Transform3D(ArmVisual.aim(o, tip, Vector3.UP), tip), Vector3.DOWN)
-		v.set_closed(sin(clock * 4.0 + i * 2.0) > 0.3); v.light(game)
+		var g := clock * (0.8 if state == S.SLEEP else 4.0) + i * 2.0
+		v.set_curl(Vector3(0.5 + 0.5 * sin(g), 0.5 + 0.5 * sin(g + 0.9), 0.5 + 0.5 * sin(g + 1.8))); v.light(game)
 
 func _limb(L: Dictionary, sh: Vector3, wrist: Vector3, hb: Basis, pole: Vector3) -> void:
 	var d := maxf(sh.distance_to(wrist), 0.1); var k := maxf(1.0, d / (AL * 1.97)); var a := AL * k

@@ -9,3 +9,4 @@ func _init(c := "orange", r := false) -> void:
 	tint = Tuning.ROTTEN if r else Tuning.COLORS[c]
 func rot() -> void:
 	rotten = true; tint = Tuning.ROTTEN
+var worth := 0          ## coins at the Toy Bank; only arms he stole are worth anything

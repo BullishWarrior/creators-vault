@@ -7,6 +7,7 @@ var ctl: Array[XRController3D] = []
 var head := Transform3D()                         ## tracking space
 var hands: Array[Transform3D] = [Transform3D(), Transform3D()]
 var grip: Array[bool] = [false, false]
+var curl: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]   ## outer finger = grip, inner finger = trigger, thumb = buttons / stick
 var hop := false
 var turn := 0.0
 var restart := false
@@ -38,7 +39,7 @@ func setup(p: Player) -> void:
 			var h := XRController3D.new(); h.tracker = t; h.pose = "grip"; add_child(h); ctl.append(h)
 	else:
 		camera = Camera3D.new(); camera.fov = 82.0
-	camera.near = 0.05; camera.far = 45.0
+	camera.near = 0.07; camera.far = 45.0
 	add_child(camera); camera.make_current()
 	hands[0].origin = Vector3(-0.25, -0.35, -0.3); hands[1].origin = Vector3(0.25, -0.35, -0.3)
 
@@ -77,6 +78,8 @@ func _vr() -> void:
 			# OpenXR grip: rod runs along Z (thumb side -Z), palm faces inward. Fingers point about 60 degrees off the rod.
 			hands[i] = c.transform * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-60.0)) * Basis(Vector3.BACK, (PI if i == 0 else -PI) * 0.5), Vector3.ZERO)
 		grip[i] = c.get_float("grip") > (0.35 if grip[i] else 0.55)
+		var th := c.is_button_pressed("ax_touch") or c.is_button_pressed("by_touch") or c.is_button_pressed("primary_touch") or c.is_button_pressed("ax_button") or c.is_button_pressed("by_button")
+		curl[i] = Vector3(c.get_float("grip"), c.get_float("trigger"), move_toward(curl[i].z, 1.0 if th else 0.0, 0.16))
 		hop = hop or c.get_float("trigger") > 0.6 or c.is_button_pressed("ax_button")
 		restart = restart and c.is_button_pressed("by_button")
 	var sx := ctl[1].get_vector2("primary").x
@@ -130,5 +133,6 @@ func _desktop(dt: float) -> void:
 		if mv.length() > 0.1 and not sim_grip[i]: sp = maxf(sp, 0.55)
 		hands[i] = Transform3D(goal.basis, hands[i].origin.lerp(goal.origin, clampf(sp, 0, 1)))
 		grip[i] = sim_grip[i]
+		curl[i] = curl[i].move_toward(Vector3.ONE if sim_grip[i] else Vector3.ONE * 0.12, 0.2)
 	if sim_throw:
 		for i in 2: if player.held[i] != null: player.throw_held(i, head.basis * Vector3(0, 0.25, -1) * 7.5); sim_grip[i] = false; grip[i] = false

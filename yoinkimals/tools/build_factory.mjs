@@ -25,16 +25,30 @@ const light=(p,c,i,r,grp=0)=>lights.push({p,c:hex(c).map(q=>q*i*(grp==1?1.2:1.3)
 function plane(o,u,v,nu,nv,f){const m=empty(),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n);for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=o.map((q,k)=>q+u[k]*i/nu+v[k]*j/nv);m.p.push(...p);m.n.push(...n.map(q=>q/l));m.c.push(...hex(f(p)),0);m.u.push(0,0);m.v.push(0,0)}for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;m.i.push(a,a+1,b,b,a+1,b+1)}return m}
 push(plane([-RX,0,RZ],[2*RX,0,0],[0,0,-2*RZ],58,40,()=>C.floor),{floor:1});
 const band=(o,u,n)=>{push(plane(o,u,[0,1.55,0],n,4,()=>C.teal));push(plane([o[0],1.55,o[2]],u,[0,.12,0],n,1,()=>C.yel));push(plane([o[0],1.67,o[2]],u,[0,H-1.67,0],n,10,()=>C.cream))};
-band([-RX,0,-RZ],[2*RX,0,0],46);band([RX,0,RZ],[-2*RX,0,0],46);band([-RX,0,RZ],[0,0,-1.72],3);band([-RX,0,5.12],[0,0,-14.12],25);
-/* west wall has a mirror opening (z 5.12..7.28, y .2..2.35) with a small reflected room behind it */
-push(plane([-RX,2.33,7.28],[0,0,-2.16],[0,H-2.33,0],4,9,()=>C.cream));push(plane([-RX,0,7.28],[0,0,-2.16],[0,.22,0],4,1,()=>C.teal));
-push(plane([-RX,0,7.9],[0,0,-3.4],[-4,0,0],6,8,()=>C.floor));push(plane([-17,0,7.9],[0,0,-3.4],[0,1.55,0],6,3,()=>C.teal));push(plane([-17,1.55,7.9],[0,0,-3.4],[0,1.6,0],6,3,()=>C.cream));push(plane([-17,0,4.5],[4,0,0],[0,3.1,0],6,5,()=>C.cream));push(plane([-RX,0,7.9],[-4,0,0],[0,3.1,0],6,5,()=>C.cream));push(plane([-17,3.1,4.5],[4,0,0],[0,0,3.4],4,4,()=>0x4a5560));light([-14.6,2.8,6.2],0xffe0ac,4.5,6);band([RX,0,-RZ],[0,0,2*RZ],32);
+const DX0=-12,DX1=-10.2,DH=2.2,SZ0=10,SZ1=16,SX=-6,SH=3.2; // doorway in the south wall, then the safe room behind a 1 m thick wall
+const flip=m=>{for(let i=0;i<m.i.length;i+=3)[m.i[i+1],m.i[i+2]]=[m.i[i+2],m.i[i+1]];m.n=m.n.map(q=>-q);return m};
+band([-RX,0,-RZ],[2*RX,0,0],46);band([RX,0,RZ],[DX1-RX,0,0],42);band([DX0,0,RZ],[-RX-DX0,0,0],2);band([-RX,0,RZ],[0,0,-2*RZ],32);band([RX,0,-RZ],[0,0,2*RZ],32);
+push(plane([DX1,DH,RZ],[DX0-DX1,0,0],[0,H-DH,0],3,8,()=>C.cream));
 push(plane([-RX,H,-RZ],[2*RX,0,0],[0,0,2*RZ],26,18,()=>0x4a5560));
-for(const[c,s]of[[[0,-.5,0],[30,1,22]],[[0,H+.5,0],[30,1,22]],[[0,3.5,-RZ-.5],[30,9,1]],[[0,3.5,RZ+.5],[30,9,1]],[[-RX-.5,3.5,0],[1,9,22]],[[RX+.5,3.5,0],[1,9,22]]])col.push({t:'box',c,s,r:[0,0,0],tag:'shell',grab:false,vel:null});
+/* doorway tunnel */
+push(plane([DX0,0,SZ0],[DX1-DX0,0,0],[0,0,RZ-SZ0],3,2,()=>C.yel));push(plane([DX0,0,SZ0],[0,0,RZ-SZ0],[0,DH,0],2,4,()=>C.red));push(plane([DX1,0,RZ],[0,0,SZ0-RZ],[0,DH,0],2,4,()=>C.red));push(plane([DX0,DH,RZ],[DX1-DX0,0,0],[0,0,SZ0-RZ],3,2,()=>C.red));
+/* safe room: clean, warm, small. Mirror opening in the west wall with a reflected room behind it (z 12.02..14.18, y .2..2.35) */
+{const wall=(o,u,n)=>{push(plane(o,u,[0,1.1,0],n,4,()=>0x4fb3a0));push(plane([o[0],1.1,o[2]],u,[0,.1,0],n,1,()=>C.white));push(plane([o[0],1.2,o[2]],u,[0,SH-1.2,0],n,6,()=>0xf6e6bf))};
+ push(plane([-RX,0,SZ1],[SX+RX,0,0],[0,0,SZ0-SZ1],16,14,()=>0xb98d5a),{floor:1});push(plane([-RX,SH,SZ0],[SX+RX,0,0],[0,0,SZ1-SZ0],10,9,()=>0xd9d2bd));
+ wall([DX1,0,SZ0],[SX-DX1,0,0],9);wall([-RX,0,SZ0],[DX0+RX,0,0],2);push(plane([DX0,DH,SZ0],[DX1-DX0,0,0],[0,SH-DH,0],4,3,()=>0xf6e6bf));
+ wall([SX,0,SZ0],[0,0,SZ1-SZ0],13);wall([SX,0,SZ1],[-RX-SX,0,0],15);wall([-RX,0,SZ1],[0,0,14.18-SZ1],4);wall([-RX,0,12.02],[0,0,SZ0-12.02],4);
+ push(plane([-RX,2.33,14.18],[0,0,-2.16],[0,SH-2.33,0],4,3,()=>0xf6e6bf));push(plane([-RX,0,14.18],[0,0,-2.16],[0,.22,0],4,1,()=>0x4fb3a0));
+ push(plane([-RX,0,14.8],[0,0,-3.4],[-4,0,0],6,8,()=>0xb98d5a));push(plane([-17,0,14.8],[0,0,-3.4],[0,1.1,0],6,3,()=>0x4fb3a0));push(plane([-17,1.1,14.8],[0,0,-3.4],[0,2.0,0],6,3,()=>0xf6e6bf));push(plane([-17,0,11.4],[4,0,0],[0,3.1,0],6,5,()=>0xf6e6bf));push(plane([-RX,0,14.8],[-4,0,0],[0,3.1,0],6,5,()=>0xf6e6bf));push(plane([-17,3.1,11.4],[4,0,0],[0,0,3.4],4,4,()=>0xd9d2bd));
+ light([-14.6,2.8,13.1],0xffe0ac,2.6,6);light([-9.6,2.75,13.0],0xffdca8,3.6,8);light([-7.6,2.6,11.4],0xffdca8,1.5,4);light([-11.1,2.0,9.5],0xff9a50,1.4,3);
+ for(const x of[-11,-8.2])box([x,SH-.05,13],[.9,.08,.25],0xfff0c8,{coll:false,occ:false});}
+/* solid shell: also blocks light */
+const solid=(x0,x1,y0,y1,z0,z1)=>box([(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],[x1-x0,y1-y0,z1-z0],C.dark,{vis:false,tag:'shell'});
+col.push({t:'box',c:[0,-.5,3.5],s:[30,1,29],r:[0,0,0],tag:'shell',grab:false,vel:null},{t:'box',c:[0,H+.5,0],s:[30,1,22],r:[0,0,0],tag:'shell',grab:false,vel:null},{t:'box',c:[0,3.5,-RZ-.5],s:[30,9,1],r:[0,0,0],tag:'shell',grab:false,vel:null},{t:'box',c:[-RX-.5,3.5,3.5],s:[1,9,28],r:[0,0,0],tag:'shell',grab:false,vel:null},{t:'box',c:[RX+.5,3.5,0],s:[1,9,22],r:[0,0,0],tag:'shell',grab:false,vel:null});
+solid(DX1,15,0,8,RZ,SZ0);solid(-15,DX0,0,8,RZ,SZ0);solid(DX0,DX1,DH,8,RZ,SZ0);solid(SX,SX+1,0,SH+1,SZ0,SZ1+1);solid(-13.5,SX+1,0,SH+1,SZ1,SZ1+1);solid(-13.5,SX+1,SH,SH+1,SZ0,SZ1+1);
 /* painted floor: hazard borders, big worn arrows and coloured footprints-style dots */
-const paint=(x,z,w,d,c)=>push(plane([x-w/2,.006,z+d/2],[w,0,0],[0,0,-d],Math.max(1,Math.round(w/.5)),Math.max(1,Math.round(d/.5)),()=>c),{floor:1});
+const paint=(x,z,w,d,c,y=.007)=>push(plane([x-w/2,y,z+d/2],[w,0,0],[0,0,-d],Math.max(1,Math.round(w/.5)),Math.max(1,Math.round(d/.5)),()=>c),{floor:1});
 for(let x=-7.6;x<7.7;x+=.8)for(const z of[-1.35,1.35])paint(x,z,.4,.16,C.yel);
-paint(-10.3,6.2,3.4,3.4,0xc5483a);paint(-10.3,6.2,2.7,2.7,C.white);paint(-10.3,6.2,2.0,2.0,0xc5483a);
+paint(-9.5,13.4,3.2,3.2,0xc5483a,.007);paint(-9.5,13.4,2.6,2.6,C.white,.015);paint(-9.5,13.4,2.0,2.0,0xc5483a,.023);for(let i=0;i<4;i++)paint(-11.1,8.4-i*1.0,.5,.5,C.yel);
 for(let i=0;i<7;i++)paint(-7.7+i*1.5,3.1,.6,.6,[C.red,C.yel,C.blue,C.grn][i%4]);
 paint(-6,-4.55,8.6,.14,C.blue);paint(9.6,-4,.14,6,C.red);
 /* columns (two-tone peeling paint), beams, trusses */
@@ -43,10 +57,9 @@ for(const z of[-4.2,4.2]){box([0,6.3,z],[26,.3,.22],C.org,{tess:1.2});box([0,5.7
 for(const x of[-9.7,-3.2,3.2,9.7])box([x,6.6,0],[.22,.3,18],0x7f4a2a,{coll:false,tess:1.5});
 /* ---------- A/D: main conveyor with the smiling Toy-Matic ---------- */
 function belt(cx,cz,len,ax,dir,top=.82,w=1.15){const s=(a,b,c)=>ax=='x'?[a,b,c]:[c,b,a],p=(a,b,c)=>ax=='x'?[cx+a,b,cz+c]:[cx+c,b,cz+a];
- box(p(0,top-.06,0),s(len,.12,w-.16),C.rub,{tag:'belt',vel:ax=='x'?[dir*.7,0,0]:[0,0,dir*.7],vis:false});
- for(const q of[-1,1]){box(p(0,top-.06,q*w/2),s(len,.26,.1),C.blue,{grab:true,tess:.8});box(p(0,top+.13,q*w/2),s(len,.07,.07),C.yel,{grab:true,coll:false,tess:1.2})}
- box(p(0,top-.17,0),s(len,.04,w-.2),C.dark,{coll:false});for(let a=-len/2+.4;a<len/2;a+=1.6)for(const q of[-1,1])box(p(a,(top-.2)/2,q*(w/2-.08)),[.12,top-.2,.12],C.steel,{tess:.5});
- for(let a=-len/2+.2;a<len/2;a+=.5)push(cylMesh(p(a,top-.2,-w/2+.1),p(a,top-.2,w/2-.1),.055,C.steel,{seg:6,cap:false}));
+ box(p(0,top-.06,0),s(len,.12,w-.16),C.rub,{tag:'belt',vel:ax=='x'?[dir*.7,0,0]:[0,0,dir*.7],tess:.8});
+ for(const q of[-1,1]){box(p(0,top-.05,q*w/2),s(len+.02,.28,.1),C.blue,{grab:true,tess:.8});box(p(0,top+.13,q*w/2),s(len,.07,.07),C.yel,{grab:true,coll:false,tess:1.2})}
+ for(let a=-len/2+.4;a<len/2;a+=1.6)for(const q of[-1,1])box(p(a,(top-.2)/2,q*(w/2-.08)),[.12,top-.2,.12],C.steel,{tess:.5});
  for(const e of[-1,1])cyl(p(e*len/2,top-.06,-w/2+.06),p(e*len/2,top-.06,w/2-.06),.09,C.steel,{coll:false})}
 belt(-.2,0,15,'x',1);belt(8.35,2.2,5.4,'z',-1,.82);
 /* Toy-Matic: the belt runs through its mouth */
@@ -63,7 +76,7 @@ const toy=(x,y,z,k=(rnd()*6)|0)=>{const c=[C.red,C.yel,C.blue,C.grn,C.pink,C.org
 const hides=[];
 [[-9.6,C.red],[-7.0,C.yel],[-4.4,C.blue],[-1.8,C.grn]].forEach(([x,c],i)=>{const z=-7.35,w=2.1,d=1.9,h=1.25;box([x,.06,z],[w,.12,d],c);box([x,h/2,z-d/2],[w,h,.1],c,{grab:true});box([x-w/2,h/2,z],[.1,h,d],c,{grab:true});box([x+w/2,h/2,z],[.1,h,d],c,{grab:true});
  if(i==1||i==2){box([x-w/4-.22,h/2,z+d/2],[w/2-.42,h,.1],c,{grab:true});box([x+w/4+.22,h/2,z+d/2],[w/2-.42,h,.1],c,{grab:true});box([x,.17,z+d/2],[1.0,.34,.1],c)}else box([x,h/2,z+d/2],[w,h,.1],c,{grab:true});
- for(const s of[-1,1])box([x,h+.02,z+s*d/2],[w+.14,.1,.18],C.white,{coll:false});for(const s of[-1,1])box([x+s*w/2,h+.02,z],[.18,.1,d+.1],C.white,{coll:false});
+ for(const s of[-1,1])box([x,h+.02,z+s*d/2],[w+.14,.1,.18],C.white,{coll:false});for(const s of[-1,1])box([x+s*w/2,h+.03,z],[.17,.1,d+.12],C.white,{coll:false});
  for(let k=0;k<15;k++)toy(x+rr(-.85,.85),.1+rr(0,.12)+(Math.abs(k-7)<3?.1:0),z+rr(-.75,-.1));sign(7,[x,.72,z+d/2+.06],.9,.45,0);hides.push([x,.9,z+.2])});
 box([-9.4,1.0,-6.0],[2.0,.07,1.7],C.red,{rx:1.05,grab:true});box([-3.1,.55,-5.9],[1.9,.07,1.0],C.blue,{rx:.0,rz:.5});for(let k=0;k<26;k++)toy(rr(-11.5,-.6),0,rr(-5.9,-4.9));
 /* ---------- C: vents: crawlable duct along the north wall, plus overhead ducting ---------- */
@@ -89,7 +102,19 @@ box([-4.6,.4,6.3],[.8,.8,.8],C.wood,{ry:.3,bev:.03,grab:true});box([-3.6,.4,6.8]
 {const s=1.25,o=[-8.9,0,8.0];const g=hex(0xd9a441),cr=hex(0xe8dcc0),dk=hex(0x4a2a1c);const m=sculpt([E([0,.62,0],[.62,.62,.55],g),E([.12,1.62,.12],[.68,.58,.53],g),E([.14,1.5,.47],[.33,.25,.24],cr,{k:.12}),K([-.5,1.1,0],[-.95,.5,.25],.2,.2,g),K([-.95,.5,.25],[-.8,.12,.75],.2,.2,g),K([.12,2.1,.1],[.2,2.5,.2],.15,.05,hex(0x6f8a3a)),K([0,2.1,.1],[-.2,2.4,.18],.13,.05,hex(0x6f8a3a))],{s:.032,tris:2600,paint:(r,x,y,z)=>{const n=noise(x*4,y*4,z*4);return r.map((q,i)=>i<3?q*(.55+.6*n):q)},decals:[E([.12,1.62,.57],[.52,.42,.32],cr),...mir([E([.42,1.58,.52],[.22,.125,.3],dk)]).map(q=>({...q,c:[q.c[0]+.12,q.c[1],q.c[2]]})),E([0,.6,.42],[.4,.42,.3],cr)]});
  const all=merge(m,...[-1,1].map(q=>sphere([.12+q*.26,1.68,.6],.13,hex(0x0b0a10),{g:1})),...[-1,1].flatMap(q=>[0,1].map(k=>tube([[.12+q*.26-.07,1.68+(k?.07:-.07),.74],[.12+q*.26+.07,1.68+(k?-.07:.07),.74]],.018,hex(0xe9dcc0)))),sphere([.13,1.6,.72],[.14,.09,.07],hex(0x23130f),{g:1}),tube([[-.1,1.36,.66],[.12,1.4,.7],[.36,1.34,.65]],.016,hex(0x3a1714)),tube([[.6,1.1,0],[.75,1.0,.05],[.72,.86,.12],[.86,.8,.1],[.82,.66,.18]],.03,hex(0xb8bcc4),{g:.8}));const a=2.75,R=rotY(a);for(let i=0;i<all.p.length;i+=3){const p=R([all.p[i]*s,all.p[i+1]*s,all.p[i+2]*s]),n=R([all.n[i],all.n[i+1],all.n[i+2]]);for(let k=0;k<3;k++){all.p[i+k]=p[k]+o[k];all.n[i+k]=n[k]}}push(all);col.push({t:'box',c:[o[0],1.2,o[2]],s:[1.4,2.4,1.2],r:[0,a,0],tag:'giant',grab:true});}
 /* mirror alcove frame on the west wall near spawn (game draws the reflected sloth) */
-for(const[c,s]of[[[-12.9,2.42,6.2],[.2,.18,2.5]],[[-12.9,.12,6.2],[.2,.24,2.5]],[[-12.9,1.25,5.05],[.2,2.4,.2]],[[-12.9,1.25,7.35],[.2,2.4,.2]]])box(c,s,C.yel,{bev:.05});for(let i=0;i<9;i++)ball([-12.78,2.42,5.15+i*.263],.05,0xfff0b0,{glow:1});
+for(const[c,s]of[[[-12.9,2.42,13.1],[.2,.18,2.5]],[[-12.9,.12,13.1],[.2,.24,2.5]],[[-12.9,1.27,11.95],[.18,2.12,.18]],[[-12.9,1.27,14.25],[.18,2.12,.18]]])box(c,s,C.yel,{bev:.05});for(let i=0;i<9;i++)ball([-12.78,2.42,12.05+i*.263],.05,0xfff0b0,{glow:1});
+/* safe room: plywood HIM to practise on, table with a spare arm, bell-pull bracket */
+{const x=-7.5,z=11.2;box([x,.05,z],[.9,.1,.6],C.wood,{tess:9});box([x,.55,z+.0],[.1,.9,.08],C.wood,{tess:9});box([x,1.1,z],[.72,.75,.07],0x6b625a,{tess:9,bev:.02});push(cylMesh([x,1.72,z-.028],[x,1.72,z+.028],.34,0x6b625a,{seg:18}));col.push({t:'sph',c:[x,1.72,z],rad:.3,tag:'dummy'});
+ push(cylMesh([x+.13,1.78,z+.04],[x+.13,1.78,z+.055],.1,C.white,{seg:14}));push(cylMesh([x+.13,1.78,z+.056],[x+.13,1.78,z+.068],.045,0x101014,{seg:10}));push(cylMesh([x-.13,1.78,z+.04],[x-.13,1.78,z+.055],.1,0x101014,{seg:14}));box([x,1.58,z+.045],[.3,.08,.03],0x5a1418,{coll:false,tess:9,bev:.01});for(let i=0;i<5;i++)box([x-.11+i*.055,1.595,z+.068],[.032,.04,.012],C.white,{coll:false,tess:9,bev:.004,occ:false});
+ push(cylMesh([x,1.12,z+.036],[x,1.12,z+.05],.17,C.red,{seg:16}));push(cylMesh([x,1.12,z+.051],[x,1.12,z+.063],.11,C.white,{seg:14}));push(cylMesh([x,1.12,z+.064],[x,1.12,z+.076],.055,C.red,{seg:12}));cyl([x+.34,1.22,z],[x+.44,1.22,z+.02],.075,C.steel,{seg:10,coll:false});
+ box([-6.55,.36,13.4],[.8,.08,1.5],C.wood,{grab:true,bev:.02});for(const a of[-.65,.65])box([-6.55,.16,13.4+a],[.6,.32,.08],C.wood,{tess:9});
+ box([-6.6,.3,15.3],[.9,.6,.9],C.blue,{bev:.06,grab:true}); 
+ /* vending machine */
+ box([-9,1.0,15.8],[2.1,2.0,.4],C.red,{bev:.06});box([-9,1.78,15.585],[1.9,.3,.05],0x1a1a1c,{coll:false,tess:9,bev:.01});for(let i=0;i<3;i++){box([-9.65+i*.65,1.2,15.585],[.56,.66,.05],0xf6e6bf,{coll:false,tess:9,bev:.01});}box([-9,.35,15.585],[1.7,.34,.05],0x1a1a1c,{coll:false,tess:9,bev:.01});
+ /* toy bank: open green box by the door */
+ for(const a of[-1,1]){box([-12.45,.45,10.95+a*.42],[.86,.9,.07],C.grn,{bev:.02});box([-12.45+a*.4,.44,10.95],[.07,.87,.76],C.grn,{bev:.02})}box([-12.45,.25,10.95],[.72,.06,.76],C.yel,{tess:9});
+for(const y of[1.0,1.5,2.0])cyl([-12.6,y,15.9],[-10.2,y,15.9],.05,[C.red,C.yel,C.blue][(y-1)*2],{grab:true,seg:8});
+ cyl([-9.75,2.75,10.0],[-9.75,2.75,10.42],.04,C.steel,{coll:false,seg:8});}
 /* ---------- F: monster territory, north-east ---------- */
 box([11.9,.5,-7.9],[1.7,1.0,1.5],C.rub,{ry:.2});box([12.2,1.3,-8.0],[1.1,.8,1.0],0x4a2330,{ry:-.3});box([10.3,.35,-8.1],[1.0,.7,.9],0x6b3a2a,{ry:.5});cyl([9.6,.28,-6.6],[10.7,.32,-6.1],.28,0x5a5f66,{seg:12});
 for(let k=0;k<34;k++){const x=rr(8.7,12.5),z=rr(-8.2,-2.6);toy(x,-.03,z)}for(let k=0;k<16;k++){const x=rr(8.6,12.6),z=rr(-8.4,-3),c=[C.red,C.blue,C.yel,C.pink][(rnd()*4)|0],a=rr(0,6.28);push(tube([[x,.07,z],[x+Math.cos(a)*.2,.1,z+Math.sin(a)*.2],[x+Math.cos(a+.6)*.42,.07,z+Math.sin(a+.6)*.42]],[.07,.075,.06],hex(c).map(q=>q*.7),{seg:7}))}
@@ -100,11 +125,13 @@ box([7.6,1.5,-7.55],[.12,.0001,.12],C.red,{coll:false,vis:false,occ:false});
 for(const[x,z]of[[7.7,-2.3],[7.7,-6.6]]){cyl([x,0,z],[x,2.1,z],.06,C.yel,{seg:7,grab:true});ball([x,2.2,z],[.13,.16,.13],0xff3020,{glow:2});light([x,2.35,z],0xff2a18,3.2,6,1)}
 light([11.2,3.6,-5.6],0xff2414,5.5,7.5,1);ball([11.2,3.9,-5.6],[.2,.12,.2],0xff3020,{glow:2});cyl([11.2,4.0,-5.6],[11.2,7,-5.6],.02,C.dark,{coll:false,seg:4});
 /* ---------- lamps ---------- */
-const lamp=(x,z,c,i,grp=0,y=5.0)=>{cyl([x,y+.3,z],[x,7,z],.02,C.dark,{coll:false,seg:4});push(cylMesh([x,y+.34,z],[x,y,z],.1,C.teal,{r2:.46,seg:14,cap:false}));push(cylMesh([x,y,z],[x,y+.33,z],.45,C.white,{r2:.09,seg:14,cap:false}));ball([x,y+.04,z],[.17,.12,.17],c,{glow:grp==2?3:1});light([x,y-.1,z],c,i,9.5,grp)};
+const lamp=(x,z,c,i,grp=0,y=5.0)=>{cyl([x,y+.3,z],[x,7,z],.02,C.dark,{coll:false,seg:4});push(cylMesh([x,y+.34,z],[x,y,z],.1,C.teal,{r2:.46,seg:14,cap:false}));push(flip(cylMesh([x,y,z],[x,y+.33,z],.45,C.white,{r2:.09,seg:14,cap:false})));ball([x,y+.04,z],[.17,.12,.17],c,{glow:grp==2?3:1});light([x,y-.1,z],c,i,9.5,grp)};
 lamp(-10.2,5.6,0xffd9a0,7.5);lamp(-9.8,-1.8,0x9fe8ff,5.5);lamp(-5.4,-6.4,0xffcf8a,6.5);lamp(-4.6,2.4,0xffe0ac,6.5);lamp(2.9,2.4,0xffd090,6.0);lamp(3.6,-3.2,0x8fe0ff,6.5,2);lamp(3.2,6.9,0x9fe8ff,5.0);lamp(10.6,7.4,0xffc67a,5.5,0,5.4);lamp(8.6,.6,0x9fe8ff,4.0,2);
-light([0,2.0,0],0xff7a40,2.0,2.6);light([-12.4,2.0,6.2],0xffe6a8,1.6,3);
+light([0,2.0,0],0xff7a40,2.0,2.6);light([-12.4,2.0,13.1],0xffe6a8,1.2,3);
 /* signs: atlas cell, centre, size, yaw */
-sign(0,[-10.4,3.5,8.985],2.6,2.6,Math.PI);sign(1,[-12.985,3.9,3.5],1.9,1.9,Math.PI/2);sign(1,[-7.0,1.95,8.98],1.75,1.75,Math.PI);sign(2,[-5.0,1.95,8.98],1.75,1.75,Math.PI);sign(4,[-10.8,3.3,-8.985],1.9,1.9,0);sign(5,[8.0,2.9,-8.985],1.8,1.8,0);sign(5,[12.985,3.4,-3.2],1.7,1.7,-Math.PI/2);sign(6,[1.2,3.4,8.985],2.2,2.2,Math.PI);sign(3,[1.0,2.2,-8.985],1.2,1.2,0);sign(3,[1.325,2.35,0],.0001,.0001,0);sign(0,[-4.4,3.6,-8.985],2.4,2.4,0,{rz:.06});sign(4,[12.985,4.4,3.4],1.8,1.8,-Math.PI/2,{rz:-.08});
+sign(0,[-10.2,3.9,8.985],2.6,2.6,Math.PI);sign(4,[-10.8,3.3,-8.985],1.9,1.9,0);sign(5,[8.0,2.9,-8.985],1.8,1.8,0);sign(5,[12.985,3.4,-3.2],1.7,1.7,-Math.PI/2);sign(6,[1.2,3.4,8.985],2.2,2.2,Math.PI);sign(3,[1.0,2.2,-8.985],1.2,1.2,0);sign(0,[-4.4,3.6,-8.985],2.4,2.4,0,{rz:.06});sign(4,[12.985,4.4,3.4],1.8,1.8,-Math.PI/2,{rz:-.08});sign(9,[-7.4,1.95,8.985],1.5,1.5,Math.PI);
+/* safe room posters */
+sign(8,[-8.55,2.1,10.015],1.7,1.7,0);sign(2,[-6.75,2.35,10.015],1.3,1.3,0);sign(1,[-6.015,2.05,11.6],1.5,1.5,-Math.PI/2);sign(11,[-6.015,1.85,13.4],1.4,1.4,-Math.PI/2);sign(12,[-12.985,1.75,10.95],1.0,.5,Math.PI/2);sign(10,[-11.1,2.68,10.015],1.7,.85,0);
 /* ---------- bake ---------- */
 const all=geo.filter(g=>!g.glow).map(g=>g.m),glows=geo.filter(g=>g.glow);
 for(const o of occ){o.ax=[[1,0,0],[0,1,0],[0,0,1]].map(e=>[0,0,0]);const e=[[1,0,0],[0,1,0],[0,0,1]].map(v=>o.inv(v));o.m=e;o.rad=Math.hypot(...o.h)}
@@ -119,14 +146,21 @@ function bake(m,floor){for(let i=0;i<m.p.length/3;i++){const p=[m.p[i*3],m.p[i*3
   const a=n.map(Math.abs);const[u,v]=a[1]>a[0]&&a[1]>a[2]?[p[0],p[2]]:a[0]>a[2]?[p[2],p[1]]:[p[0],p[1]];m.u[i*2]=u/2.6;m.u[i*2+1]=-v/2.6}return m}
 all.forEach(m=>bake(m));
 /* split into 8 chunks so off-screen parts are culled */
-const chunks=Array.from({length:8},()=>[]);for(const m of all){if(m.i.length>4500){chunks[7].push(m);continue}let x=0,z=0;for(let i=0;i<m.p.length;i+=3){x+=m.p[i];z+=m.p[i+2]}x/=m.p.length/3;z/=m.p.length/3;chunks[(x<-4.3?0:x<4.3?1:2)+(z<0?0:3)].push(m)}
+const chunks=Array.from({length:8},()=>[]);for(const m of all){if(m.i.length>4500){chunks[7].push(m);continue}let x=0,z=0;for(let i=0;i<m.p.length;i+=3){x+=m.p[i];z+=m.p[i+2]}x/=m.p.length/3;z/=m.p.length/3;if(z>9.3){chunks[6].push(m);continue}chunks[(x<-4.3?0:x<4.3?1:2)+(z<0?0:3)].push(m)}
 let T=0;chunks.forEach((c,i)=>{if(!c.length)return;const[v,t]=write(OUT+`factory_${i}.ymesh`,merge(...c));T+=t;console.log('chunk',i,v,t)});console.log('factory tris',T);
 /* glows: rgb = colour, uv2.x = 0 steady, 1 red flicker, 2 white flicker */
 write(OUT+'factory_glow.ymesh',merge(...glows.map(g=>{const m=structuredClone(g.m);for(let i=0;i<m.v.length;i+=2)m.v[i]=g.glow-1;return m})));
 /* signs baked with lighting */
-const sm=[];for(const s of signs){if(s.w<.01)continue;const R=rotY(s.ry),m=empty(),n=R([0,0,1]),cr=Math.cos(s.rz),sr=Math.sin(s.rz);for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){const x=(i/4-.5)*s.w,y=(j/4-.5)*s.h,p=R([x*cr-y*sr,x*sr+y*cr,.012]).map((q,k)=>q+s.c[k]);const[L,g]=shade(p,n);m.p.push(...p);m.n.push(...n);m.c.push(...L.map(q=>Math.min(1,q*.5)),0);const hh=s.cell==7?.5:1;m.u.push((s.cell%4+.01+i/4*.98)/4,((s.cell/4|0)+.01+(1-j/4)*.98*hh)/2);m.v.push(Math.min(1,g[0]*.4),Math.min(1,g[1]*.4))}for(let j=0;j<4;j++)for(let i=0;i<4;i++){const a=j*5+i,b=a+5;m.i.push(a,a+1,b,b,a+1,b+1)}sm.push(m)}write(OUT+'factory_signs.ymesh',merge(...sm));
+const sm=[];for(const s of signs){if(s.w<.01)continue;const R=rotY(s.ry),m=empty(),n=R([0,0,1]),cr=Math.cos(s.rz),sr=Math.sin(s.rz);for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){const x=(i/4-.5)*s.w,y=(j/4-.5)*s.h,p=R([x*cr-y*sr,x*sr+y*cr,.012]).map((q,k)=>q+s.c[k]);const[L,g]=shade(p,n);m.p.push(...p);m.n.push(...n);m.c.push(...L.map(q=>Math.min(1,q*.5)),0);const hh=s.cell==7||s.cell==10||s.cell==12?.5:1;m.u.push((s.cell%4+.01+i/4*.98)/4,((s.cell/4|0)+.01+(1-j/4)*.98*hh)/4);m.v.push(Math.min(1,g[0]*.4),Math.min(1,g[1]*.4))}for(let j=0;j<4;j++)for(let i=0;i<4;i++){const a=j*5+i,b=a+5;m.i.push(a,a+1,b,b,a+1,b+1)}sm.push(m)}write(OUT+'factory_signs.ymesh',merge(...sm));
+{const raw=m=>{for(let i=0;i<m.u.length;i++)m.u[i]=0;return m};
+ write(OUT+'door.ymesh',raw(merge(boxMesh([0,1.12,0],[2.0,2.24,.1],0xc9ccd0,{tess:9,bev:.02}),...Array.from({length:7},(_,i)=>boxMesh([0,.2+i*.3,.055],[1.96,.05,.03],0x7d858c,{tess:9,bev:.01})),boxMesh([0,.95,.075],[1.98,.3,.04],C.yel,{tess:9,bev:.01}),...Array.from({length:6},(_,i)=>boxMesh([-.8+i*.32,.95,.1],[.12,.28,.02],0x1a1a1c,{tess:9,bev:.005})))));
+ write(OUT+'handle.ymesh',raw(merge(cylMesh([-.13,0,0],[.13,0,0],.035,C.red,{seg:10,g:.5}),sphere([-.14,0,0],.05,hex(C.red),{g:.5,seg:10,ring:7}),sphere([.14,0,0],.05,hex(C.red),{g:.5,seg:10,ring:7}),cylMesh([0,0,0],[0,.12,0],.016,C.yel,{seg:6}))));
+ {const y=hex(0xffb41e),D=sculpt([E([0,.0,.02],[.1,.082,.125],y),E([0,.115,-.07],[.066,.064,.066],y),K([0,.03,.12],[0,.075,.165],.035,.012,y),E([.085,.02,.03],[.03,.045,.075],y,{k:.03}),E([-.085,.02,.03],[.03,.045,.075],y,{k:.03}),E([0,.1,-.14],[.034,.014,.034],hex(0xe8541a),{k:.012})],{s:.011,tris:520,paint:(r)=>[r[0],r[1],r[2],.9,1,0]});
+  write(OUT+'duck.ymesh',merge(D,...[-1,1].map(q=>sphere([q*.04,.135,-.118],.014,hex(0x08080a),{g:1,seg:7,ring:5}))))}
+ write(OUT+'button.ymesh',raw(merge(cylMesh([0,0,-.03],[0,0,.05],.085,0x7dff6a,{seg:16,g:.5}),cylMesh([0,0,-.02],[0,0,.015],.11,C.steel,{seg:16}))));
+ write(OUT+'cleat.ymesh',raw(boxMesh([0,.012,0],[.05,.024,.93],0x3a3e44,{tess:9,bev:.008})))}
 /* light probes for characters: 27x4x19 grid */
-const pr=[],NX=27,NY=4,NZ=19;for(let y=0;y<NY;y++)for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const p=[-13+x,.4+y*1.5,-9+z];const[L,g]=shade(p,[0,1,0]),[L2,g2]=shade(p,[0,0,1]),[L3,g3]=shade(p,[0,0,-1]);pr.push(...L.map((q,k)=>+((q+L2[k]+L3[k])/3).toFixed(3)),+((g[0]+g2[0]+g3[0])/3).toFixed(3),+((g[1]+g2[1]+g3[1])/3).toFixed(3))}
+const pr=[],NX=27,NY=4,NZ=26;for(let y=0;y<NY;y++)for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const p=[-13+x,.4+y*1.5,-9+z];const[L,g]=shade(p,[0,1,0]),[L2,g2]=shade(p,[0,0,1]),[L3,g3]=shade(p,[0,0,-1]);pr.push(...L.map((q,k)=>+((q+L2[k]+L3[k])/3).toFixed(3)),+((g[0]+g2[0]+g3[0])/3).toFixed(3),+((g[1]+g2[1]+g3[1])/3).toFixed(3))}
 const belts=[{a:[-7.5,.82,0],b:[7.1,.82,0],w:.97},{a:[8.35,.82,4.8],b:[8.35,.82,-.4],w:.97}];
 fs.writeFileSync(OUT+'factory.json',JSON.stringify({col,hides,belts,probe:{n:[NX,NY,NZ],o:[-13,.4,-9],s:[1,1.5,1],d:pr}}));console.log('colliders',col.length,'lights',lights.length);
 /* tiling grime texture: R = dirt multiplier, G = paint chips, B = fur streaks */

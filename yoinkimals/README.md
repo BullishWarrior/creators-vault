@@ -1,9 +1,12 @@
-# YOINKIMALS (prototype 0.1.1)
+# YOINKIMALS (prototype 0.2.0)
 
 VR horror-comedy. You are a stitched toy sloth with pull-off arms, locked in a toy factory with HIM.
 He yoinks your arms and wears them. Yoink them all back, then rip out his heart. You have 5 minutes.
 
-One room, one player, one monster. Made with Godot 4.5.1.
+You start in a safe room he can't enter. Learn to move, practise on wooden HIM, then pull the red handle when you're ready.
+Bring gold ducks home to the Toy Bank for coins. Each win starts a harder shift.
+
+One factory, one player, one monster. Made with Godot 4.5.1.
 
 ## Put it on your Quest 2
 
@@ -21,7 +24,9 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 | Do this | To |
 |---|---|
-| Push the floor or a wall with your hands | Move the opposite way |
+| Slap the floor once, hand swinging behind you | Fly forward about 4 m |
+| Slap again while moving | Go faster |
+| Push off walls | Bounce away |
 | Slam both hands down | Jump |
 | Hold **grip** on rails, shelves, pipes, ladders, blocks | Climb |
 | Hold **grip** on a loose arm | Pick it up. Let go while swinging to throw |
@@ -31,6 +36,7 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 | **Grip** your own shoulder and pull | Take your own arm off |
 | Right stick left / right | Turn 45 degrees |
 | No arms: **trigger** or **A / X** | Hop. Touch any loose arm to snap it on |
+| **Grip** / **trigger** / touch the **buttons or stick** | Bend outer finger / inner finger / thumb |
 | Hold **B + Y** | Restart |
 | Click left stick | Speed / debug numbers |
 
@@ -54,7 +60,11 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 ## Rules
 
-- He starts with 3 stolen arms. Each arm makes him reach further and move a bit faster. Max 6.
+- He sleeps until you make noise near him or 25 seconds pass outside. When he spots you he roars for a second before he runs.
+- He can't see, hear or grab you in the safe room. The timer only starts when the door opens.
+- Coins: small duck 5, big duck in his lair 15, an arm he stole 8, his heart 25. Spend them on a spare arm (10), a decoy duck he chases (5) or a new color (15). Coins, color, shift and best time are saved.
+- Shift 1: he has 2 stolen arms. One more each shift, up to 5, and he gets faster.
+- Each arm makes him reach further and move a bit faster. Max 6.
 - Caught = he takes one arm, then you get 3 seconds to run. Caught with no arms = you lose.
 - Arms he wears for 40 seconds go rotten. A rotten arm makes you stronger. Wear two and you turn into him: you have 25 seconds to pull one off.
 - He hears hard slaps, thrown arms and shouting. Throw an arm to distract him, but he will put it on.
@@ -63,7 +73,7 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 ## Tested, and not tested
 
-Run the checks: `tests/run_tests.sh <godot>` (48 gameplay checks) and `tests/vr_check.sh <godot>`.
+Run the checks: `tests/run_tests.sh <godot>` (71 gameplay checks) and `tests/vr_check.sh <godot>`.
 
 | | |
 |---|---|
@@ -71,6 +81,7 @@ Run the checks: `tests/run_tests.sh <godot>` (48 gameplay checks) and `tests/vr_
 | Catch takes one arm, one-arm movement, no-arm hopping | passes automatic test |
 | Pick up, throw, snap on, yoink from monster | passes automatic test |
 | Reach grows per arm, heart, win, lose, restart | passes automatic test |
+| Safe room, practice, door, bank, shop, decoy, one-slap movement | passes automatic test |
 | Sight, hiding, hearing, bait, searching, shaking you down | passes automatic test |
 | Five minutes of random input without breaking | passes automatic test |
 | Starts in VR, tracks head and hands | passes on a **simulated** headset |
@@ -81,7 +92,7 @@ Run the checks: `tests/run_tests.sh <godot>` (48 gameplay checks) and `tests/vr_
 ## Known limits
 
 - Single player. The round, arm and monster code is separate from the player code so more players can be added, but there is no networking.
-- Quest speed is unknown. The view draws roughly 180,000 triangles in about 40 draw calls per frame.
+- Quest speed is unknown. The view draws roughly 190,000 triangles in about 50 draw calls per frame.
 - The mirror shows only you, not the monster or the room.
 
 ## Tuning
