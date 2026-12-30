@@ -86,7 +86,7 @@ def p3_slow():
     lift(); g=Guy(-6.4,-34.6,0); lamp((-9.5,-40,9),210,(1,.65,.4),r=.8); spec((-3.5,-38,10),420,(1,.62,.38),r=.6); m=Act('milo',-12.2,-44.4,0,'s'); mo=Act('mom',-15.2,-43.2,.2,'s'); p=Act('poppy',-14.6,-46.0,.25,'s',arms=((.1,.1),(1.0,-.05))); lamp((-11,-48.6,7.6),170,(1,.78,.55),r=.6); lamp((-15.5,-40,8),120,(.42,.6,1),r=.8); a=WT('13_1',4); b=WT('13_1',8)
     def up(t):
         ms=1-ramp(t,a-.1,a+.1); m.at(t,mood='s' if t<b-.1 else 't',head=(-.08*ms,0,.05+1.35*ramp(t,a-.2,a+.1)*(1-ramp(t,b-.35,b-.05))),arms=((2.1+.32*S1(t*4.2)*ms,.25),(.7+.9*ramp(t,b-.2,b+.1),.35)),lean=.08*ms,gz=0 if t>b-.2 else None,shiver=1-ms); mo.at(t,head=(0,0,.75),gz=1,shiver=.5); p.at(t,head=(-.15,0,.6),gz=1,shiver=.7); g.dance(BEAT(t),'swat')
-        fly(t,[(0,(-12.7,-49.0,4.7),(-11.9,-44,4.15),24,(-12.2,-45,4.2),.5),(a-.15,(-12.6,-49.0,4.7),(-11.6,-42,4.3),24,(-12.2,-45,4.2),.5),(a+.3,(-12.4,-48.9,4.7),(-9.4,-38,5.2),26,(-6.4,-34.6,7),.5),(b-.4,(-12.4,-48.8,4.7),(-9.4,-38,5.2),27,(-6.4,-34.6,7),.5),(b,(-12.5,-48.6,4.6),(-11.7,-43,4.25),27,(-12.2,-45,4.2),.5)],.02,.03)
+        fly(t,[(0,(-12.7,-49.0,4.7),(-11.9,-44,4.15),24,(-12.2,-45,4.2),.5),(a-.15,(-12.6,-49.0,4.7),(-11.6,-42,4.3),24,(-12.2,-45,4.2),.5),(a+.3,(-12.4,-48.9,4.7),(-9.4,-38,5.2),26,(-6.4,-34.6,7),.5),(b-.4,(-12.4,-48.8,4.7),(-9.4,-38,5.2),27,(-6.4,-34.6,7),.5),(b,(-12.5,-48.6,4.6),(-11.7,-43,4.25),27,(-12.2,-45,4.2),.5)],.02,.005)
     return up
 @shot
 def p3_dial(): # the brass floor dial crawls
@@ -109,7 +109,7 @@ def p3_what():
     lift(); m=Act('mom',-11.4,-45.6,PI-.2,'t'); p=Act('poppy',-13.8,-46.2,PI-.3,'s',arms=((.1,.1),(1.0,-.05))); k=Act('milo',-9.2,-47.2,PI-.1,'s'); lamp((-9,-38.5,8),300,(1,.72,.48),r=.8); lamp((-15,-41,6),110,(.42,.6,1),r=.7); a=WT('17_1',3)
     def up(t):
         u=obk(t,a-.15,a+.1); m.at(t,mood='s' if t<a-.1 else 't',arms=((1.2+.75*u,.3),(1.2+.75*u,.3)),lean=.06+.16*u,head=(-.04,0,-.18),y=-45.6+.8*u,gz=0,shiver=.6); p.at(t,head=(-.2,0,.3),gz=1); k.at(t,head=(0,0,.2),gz=0)
-        fly(t,[(0,(-9.6,-37.6,4.7),(-11.5,-46,4.2),36,(-11.4,-45,4.4),.4),(1.7,(-10.1,-39.0,4.7),(-11.5,-46,4.3),38,(-11.4,-44.6,4.4),.4)],.02,.03)
+        fly(t,[(0,(-9.6,-37.6,4.7),(-11.5,-46,4.2),36,(-11.4,-45,4.4),.4),(1.7,(-10.1,-39.0,4.7),(-11.5,-46,4.3),38,(-11.4,-44.6,4.4),.4)],.02,.007)
     return up
 def stage(ex=.85): # the dance-off: two coloured beams from above
     lift(ex); drop('Column',-15,-38); noparts(); drop('BellPedestal',0,-22); a=spot((-12.5,-33.0,13.2),(-9.2,-37.6,2),5200,(1,.80,.50),.62); b=spot((1.5,-34.0,13.2),(-3.0,-37.6,3),6200,(1,.22,.14),.70); SPEC.extend([a,b]); lamp((-6,-30,8),330,(1,.72,.46),r=1); lamp((-6,-46,9),200,(.40,.58,1),r=1); return a,b
@@ -182,10 +182,10 @@ def night(ex=.7,lit=True,mb=-8.4): # moon, stars, street lamps, dark houses on b
     box(None,(mb,6.6,1.1),(.2,.2,2.2),mat('6b4528'),bev=.03); box(None,(mb,6.55,2.4),(.75,1.15,.7),mat('b5342b',.4),bev=.18)
     L_=[lamp((x,2.0,8.6),420,(1,.72,.40),r=.4) for x in(-14.2,14.4)]; hm=lamp((4.5,13.6,3.0),42,(1,.52,.20),r=.5); return L_,hm
 def porch(op=1): # the open front door with warm light behind him
-    [bpy.data.objects.remove(o) for o in list(C.objects) if o.type=='MESH' and abs(o.location.x)<1.2 and 14.5<o.location.y<16.8 and 1<o.location.z<3 and o.name!='tuft' and max(o.dimensions)<6]; pn=mat('ff6a1c',.6,1.5).copy(); b=next(n for n in pn.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength']; box(None,(0,15.95,2.6),(2.5,.05,5),pn,bev=.01); dr=emp(None,(-1.25,15.55,0)); box(dr,(1.22,0,2.55),(2.4,.14,4.9),mat('2f7a5a',.5),bev=.03); ball(dr,(2.1,-.16,2.4),(.22,.22,.22),mat('d9a63a',.3,0,.9)); a=lamp((0,15.0,4.6),150,(1,.52,.22),r=.35); f=lamp((0,12.4,1.2),70,(1,.38,.18),r=.5)
-    def up(u,k=1): dr.rotation_euler=(0,0,1.75*u); b.default_value=.85*u*k+.01; a.data.energy=95*u*k; f.data.energy=34*u*k
+    [bpy.data.objects.remove(o) for o in list(C.objects) if o.type=='MESH' and abs(o.location.x)<1.2 and 14.5<o.location.y<16.8 and 1<o.location.z<3 and o.name!='tuft' and max(o.dimensions)<6]; pn=mat('ff6a1c',.6,1.5).copy(); b=next(n for n in pn.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength']; box(None,(0,15.95,2.6),(2.5,.05,5),pn,bev=.01); dk=box(None,(0,15.905,2.6),(2.5,.03,5),mat('020202',.95),bev=.005); dr=emp(None,(-1.25,15.55,0)); box(dr,(1.22,0,2.55),(2.4,.14,4.9),mat('2f7a5a',.5),bev=.03); ball(dr,(2.1,-.16,2.4),(.22,.22,.22),mat('d9a63a',.3,0,.9)); a=lamp((0,15.0,4.6),150,(1,.52,.22),r=.35); f=lamp((0,12.4,1.2),70,(1,.38,.18),r=.5)
+    def up(u,k=1): dk.hide_render=k>0; dr.rotation_euler=(0,0,1.75*u); b.default_value=.85*u*k+.01; a.data.energy=95*u*k; f.data.energy=34*u*k
     return up
-def dad2(**k): d=Act('dad',0,14.0,0,'c',arms=((.1,.05),(.1,.05)),**k); hat(d); return d
+def dad2(**k): d=Act('dad',0,14.0,0,'c',arms=((.1,.05),(.1,.05)),**k); old=set(C.objects); hat(d); d.objs=list(d.objs)+[o for o in C.objects if o not in old]; return d
 def three(): return Act('poppy',.7,8.3,PI,'s',arms=((.1,.1),(1.0,-.05))),Act('milo',-2.9,5.4,PI-.3,'s'),Act('mom',3.4,4.9,PI+.35,'s')
 @shot
 def p3_street():
@@ -215,7 +215,8 @@ def p3_window(): # somebody small-hatted sways behind the curtain
 def p3_door():
     night(.7); P_=porch(); d=dad2(); p,k,m=three(); p.B['x']=1.9; lamp((-5,-1,7),200,(.48,.62,1),r=1); a=WT('18_1',0)
     def up(t):
-        P_(ramp(t,.05,.85)); d.hide(t<.04); d.at(t,sway=.2); r=ramp(t,a-.1,a+.15); p.run(t,2.6,.75*r+.001,y=6.9+3.0*ramp(t,a,a+1.3),arms=((.2+2.1*r,.35),(1.0+1.1*r,.3)),lean=.06*r,mood='n' if t>a-.2 else 's'); k.at(t,arms=((.2,.1),(.3+1.0*ramp(t,a+.5,a+.8),.1)),head=(0,0,-.2)); m.at(t,arms=((.3,.2),(1.7*ramp(t,a+.45,a+.75),.1)),lean=.08*ramp(t,a+.45,a+.75))
+        P_(ramp(t,.02,.42),0 if .46<t<.60 else 1); d.hide(t<.60); # an empty doorway, the light blinks, and there he is
+        d.at(t,sway=.2); r=ramp(t,a-.1,a+.15); p.run(t,2.6,.75*r+.001,y=6.9+3.0*ramp(t,a,a+1.3),arms=((.2+2.1*r,.35),(1.0+1.1*r,.3)),lean=.06*r,mood='n' if t>a-.2 else 's'); k.at(t,arms=((.2,.1),(.3+1.0*ramp(t,a+.5,a+.8),.1)),head=(0,0,-.2)); m.at(t,arms=((.3,.2),(1.7*ramp(t,a+.45,a+.75),.1)),lean=.08*ramp(t,a+.45,a+.75))
         fly(t,[(0,(-.4,-4.6,3.2),(.1,14,4.0),32,(0,13.8,4),1.1),(LEN,(-.5,-1.6,3.5),(.2,14,4.2),36,(0,13.8,4),1.1)],.03)
     return up
 @shot

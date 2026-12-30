@@ -65,7 +65,7 @@ PARTS={
    S('p3_after',24,[F('clunk',-.02,.6),F('stopm',.0,.5,d=.6),F('bite',.60,1.0),F('jaw',.55,.4),F('gasp',.75,.55),F('flicker',.65,.5,d=.7),F('liftin',.9,.7,s=1.2,fi=.4,fo=.4)],-3.0,music=None),
    S('p3_street',24,[F('stonewalk',0,.8,d=2.4)],-2.4,'night',music=('piano',.6,None)),
    S('p3_home',24,[L('14_1',.2),F('stonewalk',0,.7,s=2.2,d=1.8,fo=.4),L('17_2',.45),F('dread',3.6,.7,s=6,d=2.9,fi=.8,fo=.4),F('musicbox',4.3,.35,d=1.5,fo=.3)],.45,'night',music=('piano',.45,None),cuts=[('p3_window',4.42,5.50)]),
-   S('p3_door',24,[F('doorcreak',-.1,1.1),F('swell',.1,.35,d=1.6,fi=.4),L('18_1',.95),F('kidrun',1.05,.6,d=1.2,fo=.3)],.45,'night'),
+   S('p3_door',24,[F('doorcreak',-.1,1.4,d=.62,fo=.05),F('doorcreak',-.12,1.4,d=.62,fo=.05),F('flicker',.44,.6,d=.2),F('clunk',.60,.8),F('swell',.1,.35,d=1.6,fi=.4),L('18_1',.95),F('kidrun',1.05,.6,d=1.2,fo=.3)],.45,'night'),
    S('p3_bags',24,[L('16_5',.35),F('dread',0,.5,s=4,d=4.4,fi=.8),F('neck',.4,.5,d=1.6,fo=.4),F('crack',3.10,.9),F('bell',3.52,.9)],1.0,'night'),
    S('p3_stop',24,[L('14_2',.2),F('heart',0,.34,d=4,fi=.4),F('clunk',2.93,.4),F('clunk',3.06,.4),F('clunk',3.19,.6),F('clunk',3.42,.85)],.5,'night'),
    S('p3_vote',24,[L('14_3',.3),F('tap',.4,.35,d=4.6),F('tick',3.95,.45,d=3.3,fo=.2)],2.2,'night',music=('dance',.30,800),vote=(3,'14_3',0)),
