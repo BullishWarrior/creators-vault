@@ -78,7 +78,7 @@ PARTS={
    S('lg_pick',24,[F('heavystep',.28,1.1),F('heavystep',.60,1.15),F('heavystep',.93,1.2),F('heavystep',1.25,1.3),F('rattle',1.88,.8,d=.5),F('gasp',2.0,.45),F('chuckle',2.2,.8)],-3.1666,None),
    S('lg_carry',24,[F('heavystep',.20+.435*i,1.1-.13*i) for i in range(7)]+[F('whimper',.35,.55),F('clunk',.75,.7),F('clunk',1.35,.75),F('clunk',1.95,.8),F('clunk',2.45,.9)],-3.0,None),
    S('lg_end',24,[F('bite',.12,1.3),F('duck',.32,.6),F('whoosh',.90,.35),F('tap',1.70,.9),F('bigbell',2.46,1.2)],-2.8333,None,black=2.5)],
-9:[S('lg_sheet',24,[],-1,None)]}
+9:[S('lg_sheet',24,[],-1,None),S('gary_hotel',24,[],-2,None)]}
 def timeline(p):
     """-> [(shot, start, length, lines=[(id,t0,t1)] , fx=[(name,t,vol)])], every start on the 24 fps grid (12 for the slower shots)"""
     T=0; out=[]; prev=None; gs=off=0

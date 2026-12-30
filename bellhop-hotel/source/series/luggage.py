@@ -184,3 +184,8 @@ def lg_end(): # quiet. then one sock comes back
     def up(t):
         zone(lambda q:.012); k.data.energy=900; s1.at(t); fly(t,[(0,(-.7,40.2,2.7),(0,60,3.4),32,(0,50,2),1.4),(1.6,(-.6,40.5,2.5),(0,60,2.9),33,(-.2,46.6,.3),1.4),(LEN,(-.4,42.0,2.0),(-.2,52,1.2),38,(-.2,46.6,.3),1.4)],.02,.03*math.exp(-max(t-S0-.78,0)*8)*(t>S0+.78))
     return up
+@shot
+def gary_hotel(): # Gary next to the Bellhop
+    exec(compile(open(HERE+'/gary_model.py').read(),'gary','exec'),globals()); lift(1.15); drop('Column',-15,-38); lamp((-6,-27,9),900,(1,.93,.84),r=1); lamp((-13,-30,8),420,(1,.88,.74),r=1); lamp((0,-30,8),420,(.85,.9,1),r=1); g=Guy(-3.6,-38.5,PI-.1); G=Gary((-8.3,-36.8,0),(0,0,PI+.12),arms=((-1.9,.5,.5),(.5,.9,-.5)),legs=((0,0,0),(0,.0,0)),head=(0,.15,-.2),tilt=(0,.13,0))
+    def up(t): g.dance(BEAT(t),'swat'); fly(t,[(0,(-6.3,-24.6,3.6),(-6.7,-37,3.9),23.5,(-6.2,-36.8,2),6)],0)
+    return up
