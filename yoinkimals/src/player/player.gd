@@ -33,6 +33,8 @@ var lid_mat: ShaderMaterial
 var spring: Array = []
 var mirror: Node3D
 var tint := "940"
+var _stride := 0.0
+var _walked := false                             ## the speed you have came from the stick
 var k := 1.0                                    ## body size: 1 as a sloth, HIM_SCALE when you play as him
 var cap_shape: CollisionShape3D
 var frozen := false
@@ -272,11 +274,15 @@ func _physics_process(dt: float) -> void:
 		if touching[i]: push += hand_pos[i] - target[i]; n += 1
 	# 3. body
 	var a0 := global_position
+	var go := _walk_dir() # the left stick, along the floor
 	if n > 0:
 		var moved := _shift((push / n).limit_length(0.35 * k))
 		rig.global_position += moved
+		if go != Vector3.ZERO and not anchored[0] and not anchored[1] and test_move(global_transform, Vector3.DOWN * 0.3 * k): # a hand brushing the floor slides along instead of braking you
+			var w := _shift(go * dt); rig.global_position += w
+			for i in 2: hand_pos[i] += w
 		hist.append(moved / dt)
-		velocity = Vector3.ZERO
+		velocity = Vector3.ZERO; _walked = false
 		_off_floor = push.y > 0.0
 	else:
 		if _was_touch and hist.size() > 0:
@@ -289,7 +295,12 @@ func _physics_process(dt: float) -> void:
 				velocity = (avg * Tuning.PUSH_BOOST * strength()).limit_length(cap)
 				if _off_floor: velocity.y = maxf(velocity.y, Vector2(velocity.x, velocity.z).length() * Tuning.LIFT)
 		velocity.y -= Tuning.GRAVITY * dt
-		if is_on_floor():
+		var flat_v := Vector3(velocity.x, 0, velocity.z); var strolling := go != Vector3.ZERO and flat_v.length() <= go.length() * 1.1
+		if go == Vector3.ZERO and _walked and is_on_floor(): # let go of the stick = stop
+			flat_v = flat_v.move_toward(Vector3.ZERO, 16.0 * dt); velocity.x = flat_v.x; velocity.z = flat_v.z; _walked = flat_v != Vector3.ZERO
+		elif strolling: # full grip on the floor, a little steering in the air
+			flat_v = flat_v.move_toward(go, (16.0 if is_on_floor() else 4.0) * dt); velocity.x = flat_v.x; velocity.z = flat_v.z; _walked = true; _steps(dt)
+		elif is_on_floor():
 			var f := exp(-Tuning.FLOOR_FRICTION * (3.5 if Vector2(velocity.x, velocity.z).length() < 0.7 else 1.0) * dt); velocity.x *= f; velocity.z *= f
 		if arm_count() == 0 and rig.hop and is_on_floor() and hop_cd <= 0.0:
 			hop_cd = Tuning.HOP_COOLDOWN
@@ -301,7 +312,7 @@ func _physics_process(dt: float) -> void:
 		for k in get_slide_collision_count():
 			var col := get_slide_collision(k).get_collider()
 			if col and col.has_meta("vel"): belt = col.get_meta("vel")
-		hist.append((global_position - p0) / dt)
+		hist.append((global_position - p0) / dt - (flat_v if strolling else Vector3.ZERO)) # walking alone must not turn a light touch into a launch
 		if belt != Vector3.ZERO: _shift(belt * dt)
 		rig.global_position += global_position - p0
 	while hist.size() > Tuning.MEMORY: hist.pop_front()
@@ -315,6 +326,18 @@ func _physics_process(dt: float) -> void:
 	if turned:
 		turned_t -= dt
 		if turned_t <= 0.0: game.modes.finish("lose", "YOU TURNED INTO HIM")
+
+func _walk_dir() -> Vector3:
+	if rig.walk == Vector2.ZERO: return Vector3.ZERO
+	var f := -(rig.global_basis * rig.head.basis).z; f.y = 0
+	if f.length() < 0.2: f = -(Basis(Vector3.UP, body_yaw)).z # looking straight down or up
+	f = f.normalized(); var side := f.cross(Vector3.UP)
+	return (f * rig.walk.y + side * rig.walk.x) * Tuning.WALK_SPEED * (1.25 if k > 1.0 else 1.0) * (Tuning.WALK_NO_ARMS if arm_count() == 0 else 1.0)
+
+func _steps(dt: float) -> void:
+	if not is_on_floor(): return
+	_stride += Vector2(velocity.x, velocity.z).length() * dt
+	if _stride > 0.75 * k: _stride = 0.0; game.audio.play("pat", global_position + Vector3.DOWN * 0.7 * k, -16.0, 0.8); game.noise(global_position, 2.0)
 
 func _grips(dt: float) -> void:
 	for i in 2:

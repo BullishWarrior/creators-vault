@@ -27,6 +27,8 @@ var _last_grip := 1
 var player: Player
 var _snap := false
 var _was_tracked := false
+var walk := Vector2.ZERO                          ## left stick: x right, y forward
+var walk_on := true
 var turn_mode := 2                                ## 0 off, 1..3 snap, 4 smooth
 var buzz := true
 var k := 1.0                                      ## how big you are: 1 as a sloth, more as HIM
@@ -73,7 +75,7 @@ func tracking() -> bool:
 
 func _vr() -> void:
 	var tracked := tracking()
-	if not tracked: turn = 0.0; smooth = false; _was_tracked = false; hop = false; restart = false; grip = [false, false]; return
+	if not tracked: turn = 0.0; walk = Vector2.ZERO; smooth = false; _was_tracked = false; hop = false; restart = false; grip = [false, false]; return
 	var jumped := head.origin.distance_to(camera.position) > 0.5 # recentred, or the headset just woke up
 	head = camera.transform
 	if resync > 0: resync -= 1; jumped = true
@@ -92,6 +94,8 @@ func _vr() -> void:
 		curl[i] = Vector3(c.get_float("grip"), c.get_float("trigger"), move_toward(curl[i].z, 1.0 if th else 0.0, 0.16))
 		hop = hop or c.get_float("trigger") > 0.6 or c.is_button_pressed("ax_button")
 		restart = restart and c.is_button_pressed("by_button")
+	var st := ctl[0].get_vector2("primary"); var push := clampf((st.length() - 0.18) / 0.72, 0.0, 1.0) # small nudges and stick drift do nothing
+	walk = st.normalized() * push if walk_on and hand_ok[0] else Vector2.ZERO
 	var sx := ctl[1].get_vector2("primary").x
 	turn = 0.0; smooth = turn_mode == 4
 	if smooth: turn = -signf(sx) * maxf(absf(sx) - 0.15, 0.0) / 0.85 * PI / 2 / 72.0

@@ -61,7 +61,7 @@ func _ready() -> void:
 	voice.start()
 	modes.enter(Modes.M.LOBBY); show_area("all")
 	for i in 12: await get_tree().process_frame # the world draws behind the loading screen, so shaders compile now and not mid-chase
-	loading.step(1.0, "SLAP THE FLOOR TO MOVE. SQUEEZE TO GRAB.")
+	loading.step(1.0, "LEFT STICK WALKS. SLAP THE FLOOR TO FLY. SQUEEZE TO GRAB.")
 	while loading.time < 3.0 or (rig.vr and not rig.tracking()):
 		if rig.vr and not rig.tracking(): loading.status.text = "PUT THE HEADSET ON"
 		await get_tree().process_frame

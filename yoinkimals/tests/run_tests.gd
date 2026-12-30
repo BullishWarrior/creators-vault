@@ -40,7 +40,7 @@ func _ready() -> void:
 	while not g.ready_to_play: await get_tree().process_frame
 	g.rig.scripted = true; g.settings.locked = true; g.settings.reset(); g.settings.apply(g)
 	var which := OS.get_cmdline_user_args()
-	for t in ["move", "arms", "monster", "rules", "lobby", "desk", "color", "bots", "fight", "drop", "him", "hunt"]:
+	for t in ["walk", "move", "arms", "monster", "rules", "lobby", "desk", "color", "bots", "fight", "drop", "him", "hunt"]:
 		if which.is_empty() or t in which: await call("t_" + t)
 	print("RESULT %d/%d passed" % [total - fails, total])
 	get_tree().quit(1 if fails else 0)
@@ -257,6 +257,33 @@ func slap(h: int) -> void:
 		r.hands[h].origin = r.hands[h].origin.lerp(r.head.origin + fl * Vector3(0.2 if h == 1 else -0.2, -0.4, 0.0), 0.5); await get_tree().physics_frame
 	r.freeze_hands = false
 
+func t_walk() -> void: # left stick
+	var p := g.player; var r := g.rig
+	await fresh(Vector3(-10.8, 0.75, 5.6), -PI / 2); r.freeze_hands = true; var tuck := func(): for i in 2: r.hands[i] = Transform3D(Basis(), r.head.origin + r.head.basis * Vector3(-0.25 if i == 0 else 0.25, -0.35, -0.3) * p.k)
+	tuck.call(); await wait(0.4); var a := p.global_position; r.walk = Vector2(0, 1); await wait(1.0); var d := p.global_position - a
+	ok("  stick forward walks where you look", d.x > 1.8 and d.x < 2.4 and absf(d.z) < 0.15, str(d)); ok("  the view goes with the body", (r.global_transform * r.head.origin).distance_to(p.global_position) < 0.02)
+	r.walk = Vector2.ZERO; await wait(0.4); a = p.global_position; await wait(0.5); ok("  letting go stops you", p.global_position.distance_to(a) < 0.05)
+	a = p.global_position; r.walk = Vector2(0, -1); await wait(0.6); d = p.global_position - a; r.walk = Vector2.ZERO; await wait(0.3); a = p.global_position; r.walk = Vector2(1, 0); await wait(0.3); var side := p.global_position - a; r.walk = Vector2.ZERO
+	ok("  back and sideways work", d.x < -0.8 and side.z > 0.3, "%s %s" % [d, side])
+	ok("  he catches a walker, not a swinger", Tuning.WALK_SPEED < Tuning.CHASE_SPEED)
+	# hand resting on the floor while walking must not brake or launch you
+	await fresh(Vector3(-8.6, 0.75, 5.6), -PI / 2); r.freeze_hands = true; tuck.call(); await wait(0.3)
+	for q in 60: r.hands[1].origin = r.head.origin + r.head.basis * Vector3(0.25, lerpf(-0.35, -0.85, q / 59.0), -0.2); await get_tree().physics_frame
+	await wait(0.6); a = p.global_position; r.walk = Vector2(0, 1); var top := 0.0; var fast := 0.0
+	for q in 60: await get_tree().physics_frame; top = maxf(top, p.global_position.y); fast = maxf(fast, p.velocity.length())
+	tuck.call()
+	for q in 30: await get_tree().physics_frame; top = maxf(top, p.global_position.y); fast = maxf(fast, p.velocity.length())
+	ok("  a hand brushing the floor neither brakes nor launches you", p.global_position.x - a.x > 1.6 and top < a.y + 0.15 and fast < 3.0, "%.1f m, rose %.2f, top speed %.1f" % [p.global_position.x - a.x, top - a.y, fast])
+	# through walls? push into every wall for a while
+	var bad := ""; seed(9)
+	for q in 40: r.yaw = randf() * TAU; r.walk = Vector2(randf_range(-0.5, 0.5), 1); tuck.call(); await wait(1.2); if not Player.legal(p.global_position) or p.global_position.y < 0.5: bad = str(p.global_position)
+	ok("  walking never gets you through a wall or floor", bad == "", bad); r.walk = Vector2.ZERO
+	# swinging still beats walking and still launches with the stick held
+	await fresh(Vector3(-10.8, 0.75, 5.6), -PI / 2); r.walk = Vector2(0, 1); a = p.global_position; await slap(1); await wait(0.5); var v := p.velocity.length(); ok("  a slap still launches you while walking", v > 2.8 or p.global_position.distance_to(a) > 2.0, "%.1f m/s, %.1f m" % [v, p.global_position.distance_to(a)]); r.walk = Vector2.ZERO
+	await fresh(Vector3(-10.8, 0.75, 5.6), -PI / 2); p.detach(0); p.detach(1); await wait(0.3); a = p.global_position; r.walk = Vector2(0, 1); await wait(1.0); var slow := flat(p.global_position - a).length(); r.walk = Vector2.ZERO; ok("  no arms = half speed", slow > 0.7 and slow < 1.4, "%.1f m in 1 s" % slow)
+	await play(Modes.M.HIM); await wait(0.8); r.yaw = PI / 2; a = p.global_position; r.walk = Vector2(0, 1); await wait(1.0); d = p.global_position - a; r.walk = Vector2.ZERO; ok("  HIM can walk too", flat(d).length() > 1.9, "%.1f m in 1 s" % flat(d).length())
+	idle(); r.freeze_hands = false
+
 func t_lobby() -> void: # the start of the game exactly as a new player meets it
 	var p := g.player; idle(); g.modes.enter(Modes.M.LOBBY); g.rig.yaw = 0.0; await wait(0.5)
 	ok("  starts in the lobby, facing the pedestals, nothing after you", g.modes.phase == Modes.P.LOBBY and p.global_position.z > 15.0 and not g.monster.visible and not g.factory.places.hall[0].visible)
@@ -309,7 +336,7 @@ func t_desk() -> void:
 	g.rig.freeze_hands = true; hand_to(0, p.global_position + Vector3(-0.2, -0.35, -0.2)); var at := p.global_position; var bad := ""; var vmax := 0.0
 	for pg in Desk.PAGES:
 		await tap(pg); if k.page != pg: bad += pg + " "
-		for r in 3:
+		for r in Desk.PAGES[pg].size():
 			var key: String = Desk.PAGES[pg][r][0]; if key == "reset": continue
 			for sg in ["-", "+"]:
 				var was: int = s.v[key]; await tap("%d%s" % [r, sg], 0.1); vmax = maxf(vmax, p.velocity.length()); var top: int = Settings.TOP[key]

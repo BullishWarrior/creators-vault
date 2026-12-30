@@ -1,4 +1,4 @@
-# YOINKIMALS (prototype 0.3.0)
+# YOINKIMALS (prototype 0.3.1)
 
 VR horror-comedy. You are a stitched toy sloth with pull-off arms. **Arms are your life. Don't lose them all.**
 
@@ -31,6 +31,7 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 | Do this | To |
 |---|---|
+| **Left stick** | Walk where you look (switch it off on the desk) |
 | Slap the floor once, hand swinging behind you | Fly forward about 4 m |
 | Slap again while moving | Go faster |
 | Push off walls | Bounce away |
@@ -68,7 +69,7 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 ## In the lobby
 
 - **Wooden dummy**: practise the yoink. His arm grows back.
-- **Settings desk** (right wall): turning, hand height, big jumps, volume, spooky noise, mic, his speed, controller buzz, all normal.
+- **Settings desk** (right wall): stick walking, turning, hand height, big jumps, volume, spooky noise, mic, his speed, controller buzz, all normal.
 - **Color levers** (by the mirror): red, green and blue, 0 to 9 each. Your color is a 3 digit code. Arms you take from others keep their color.
 - **Free toys**: a spare arm or a quacking duck. Throw things in the honk box.
 
@@ -82,11 +83,11 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 ## Tested, and not tested
 
-Run the checks: `tests/run_tests.sh <godot>` (137 gameplay checks) and `tests/vr_check.sh <godot>`.
+Run the checks: `tests/run_tests.sh <godot>` (147 gameplay checks) and `tests/vr_check.sh <godot>`.
 
 | | |
 |---|---|
-| Moving, climbing, losing and snapping on arms, sight, hearing, searching | passes automatic test |
+| Moving, stick walking, climbing, losing and snapping on arms, sight, hearing, searching | passes automatic test |
 | All four games: start, win, lose, draw, back to the lobby | passes automatic test |
 | Bots stay on the map, fight, flee, race, never cheat arms into the game | passes automatic test |
 | Every jump in DON'T DROP can be made | passes automatic test |

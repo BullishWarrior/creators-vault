@@ -1,8 +1,8 @@
 class_name Settings extends RefCounted
 ## What the lobby desk changes. Everything lives in one ConfigFile that is loaded once and saved whole,
 ## so old keys (coins, shift, best) are never wiped.
-const DEF := {"turn": 2, "hands": 3, "jumps": 1, "volume": 10, "spooky": 1, "mic": 1, "him": 1, "buzz": 1}
-const TOP := {"turn": 4, "hands": 6, "jumps": 1, "volume": 10, "spooky": 1, "mic": 1, "him": 2, "buzz": 1}
+const DEF := {"walk": 1, "turn": 2, "hands": 3, "jumps": 1, "volume": 10, "spooky": 1, "mic": 1, "him": 1, "buzz": 1}
+const TOP := {"walk": 1, "turn": 4, "hands": 6, "jumps": 1, "volume": 10, "spooky": 1, "mic": 1, "him": 2, "buzz": 1}
 const TURNS := [0.0, PI / 6, PI / 4, PI / 2, 0.0]   ## 4 = smooth
 var v := DEF.duplicate()
 var cfg := ConfigFile.new()
@@ -19,6 +19,6 @@ func save() -> void:
 func reset() -> void: v = DEF.duplicate()
 
 func apply(g: GameManager) -> void:
-	g.rig.turn_mode = v.turn; g.rig.buzz = v.buzz == 1
+	g.rig.walk_on = v.walk == 1; g.rig.turn_mode = v.turn; g.rig.buzz = v.buzz == 1
 	AudioServer.set_bus_mute(0, v.volume == 0); AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v.volume, 1) / 10.0))
 	g.audio.set_spooky(v.spooky == 1); g.voice.set_enabled(v.mic == 1)

@@ -1,7 +1,7 @@
 class_name Desk extends Node3D
 ## The settings screen on the east wall. Page buttons on top, three rows below: < value >. Light taps, one touch = one press.
 const C := Vector3(-1.24, 0.67, 13.4)
-const PAGES := {"MOVE": [["turn", "TURNING"], ["hands", "MY HANDS"], ["jumps", "BIG JUMPS"]], "SOUND": [["volume", "VOLUME"], ["spooky", "SPOOKY NOISE"], ["mic", "MY MIC"]], "GAME": [["him", "HIS SPEED"], ["buzz", "BUZZ"], ["reset", "ALL NORMAL"]]}
+const PAGES := {"MOVE": [["walk", "STICK WALKING"], ["turn", "TURNING"], ["jumps", "BIG JUMPS"]], "HANDS": [["hands", "MY HANDS"], ["buzz", "BUZZ"]], "SOUND": [["volume", "VOLUME"], ["mic", "MY MIC"]], "GAME": [["him", "HIS SPEED"], ["spooky", "SPOOKY NOISE"], ["reset", "ALL NORMAL"]]}
 const WORDS := {"turn": ["OFF", "SNAP 30", "SNAP 45", "SNAP 90", "SMOOTH"], "hands": ["LOWER 3", "LOWER 2", "LOWER 1", "NORMAL", "HIGHER 1", "HIGHER 2", "HIGHER 3"], "him": ["SLOW", "NORMAL", "FAST"]}
 const ROWS := [0.07, -0.11, -0.29]
 const ZONE := 0.065
@@ -24,7 +24,7 @@ func setup(g: GameManager) -> void:
 		var n := Node3D.new(); add_child(n); n.position = Vector3(u, v, 0); n.scale = Vector3.ONE * 0.6; Assets.part(n, "button", mat); btn[id] = {"node": n, "u": u, "v": v, "press": 0.0}
 		if t != "": var l := _label(t, Vector3(0, 0, 0.054), 150, Color(0.05, 0.1, 0.05)); l.reparent(n, false); l.position = Vector3(0, 0, 0.054)
 	var i := 0
-	for p in PAGES: var u := -0.27 + 0.27 * i; add.call(p, u, 0.24, ""); tab_l[p] = _label(p, Vector3(u, 0.345, 0.004), 62, Color.WHITE); i += 1
+	for p in PAGES: var u := -0.33 + 0.22 * i; add.call(p, u, 0.24, ""); tab_l[p] = _label(p, Vector3(u, 0.345, 0.004), 50, Color.WHITE); i += 1
 	for r in 3:
 		add.call("%d-" % r, -0.36, ROWS[r], "<"); add.call("%d+" % r, 0.36, ROWS[r], ">")
 		name_l.append(_label("", Vector3(0, ROWS[r] + 0.05, 0.004), 42, Color(0.7, 0.85, 0.85))); val_l.append(_label("", Vector3(0, ROWS[r] - 0.015, 0.004), 72, Color.WHITE))
@@ -45,8 +45,9 @@ func word(k: String) -> String:
 
 func show_page() -> void:
 	for p in tab_l: tab_l[p].modulate = Color(1, 0.82, 0.25) if p == page else Color(0.75, 0.78, 0.78)
-	for r in 3: name_l[r].text = PAGES[page][r][1]; val_l[r].text = word(PAGES[page][r][0])
-	btn["2-"].node.visible = PAGES[page][2][0] != "reset"
+	for r in 3:
+		var on: bool = r < PAGES[page].size(); name_l[r].text = PAGES[page][r][1] if on else ""; val_l[r].text = word(PAGES[page][r][0]) if on else ""
+		btn["%d-" % r].node.visible = on and PAGES[page][r][0] != "reset"; btn["%d+" % r].node.visible = on
 
 func press(id: String) -> void:
 	btn[id].press = 1.0; cool = 0.2; var ok := true
