@@ -4,7 +4,7 @@ sc=bpy.context.scene; W=bpy.data.worlds.new('w'); sc.world=W; W.use_nodes=True; 
 m=bpy.data.materials.new('floor'); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']; t=n.nodes.new('ShaderNodeTexChecker'); t.inputs['Scale'].default_value=.25; t.inputs[1].default_value=(.155,.165,.18,1); t.inputs[2].default_value=(.185,.195,.21,1); c=n.nodes.new('ShaderNodeTexCoord'); n.links.new(c.outputs['Object'],t.inputs[0]); n.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.8
 bm=bmesh.new(); bmesh.ops.create_grid(bm,size=200); gmesh(None,bm,m)
 Gary((-10.2,0,0)); Gary((-4.2,0,0),(0,0,-math.pi/2)); Gary((1.6,0,0),(0,0,math.pi))
-Gary((10.6,.3,1.22),(-math.pi/2+.10,.0,math.pi/2-.35),arms=((-2.5,.35,.3),(-.5,1.25,-.5)),legs=((0,0,0),(-.35,.35,-.3)),head=(-.55,.0,.5),noleg=True,shock=True); L=ge(None,(12.4,-2.7,.42),(math.pi/2,0,2.3)); Gary.leg(L,-1)
+Gary((10.6,.3,1.36),(-math.pi/2-.16,.0,math.pi/2-.35),arms=((-2.4,.35,.4),(-.7,1.2,-.6)),legs=((0,0,0),(-.35,.35,-.3)),head=(-.55,.0,.5),noleg=True,shock=True); L=ge(None,(12.4,-2.7,.38),(math.pi/2,0,2.3)); Gary.leg(L,-1)
 s=bpy.data.lights.new('s','SUN'); s.energy=3.4; s.angle=.03; so=bpy.data.objects.new('s',s); sc.collection.objects.link(so); so.rotation_euler=(.75,.12,.55)
 cd=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cd); sc.collection.objects.link(co); FACE=len(sys.argv)>2 # a second word: draw the face close up
 co.location=(0,-34,6.2); co.rotation_euler=(Vector((0,0,2.1))-co.location).to_track_quat('-Z','Y').to_euler(); cd.lens=44; sc.camera=co

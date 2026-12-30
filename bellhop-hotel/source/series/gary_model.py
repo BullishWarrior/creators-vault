@@ -27,26 +27,46 @@ def flower(par,loc,rot,k,c): # printed on the shirt, so almost flat
     gball(e,(0,-.012,0),(.09*k,.03,.09*k),gm('f07c1e'))
 def heart(par,loc,rot,k=1):
     e=ge(par,loc,rot); [gball(e,(g*.05*k,0,.03*k),(.135*k,.03,.135*k),gm(RED)) for g in(-1,1)]; gbox(e,(0,0,-.015*k),(.125*k,.028,.125*k),gm(RED),.008,(0,math.pi/4,0))
+def gload(n):
+    import numpy as np,os; return np.load(os.path.join(globals().get('HERE') or os.path.dirname(os.path.abspath(__file__)),n))
 class Gary:
-    """arm=(forward,sideways,elbow) and leg=(forward,sideways,knee) for each side, radians; noleg hides his right leg"""
-    def __init__(s,loc=(0,0,0),rot=(0,0,0),arms=((0,.10,.08),(0,.10,.08)),legs=((0,0,0),(0,0,0)),head=(0,0,0),tilt=(0,0,0),noleg=False,shock=False):
-        s.r=ge(None,loc,rot); s.t=ge(s.r,(0,0,.95),tilt); T=s.t; sk=gm(SKIN); sh=gm(SHIRT)
-        gbox(T,(0,.05,.30),(3.35,2.05,.72),gm(WHT),.26); gbox(T,(0,.05,.66),(3.42,2.12,.16),gm(RED),.07) # boxers
-        for x,z in((-1.15,.36),(-.42,.24),(.40,.36),(1.12,.22)): heart(T,(x,-.985,z),(0,0,0),1.5); heart(T,(x,1.085,z),(0,0,math.pi),1.5)
-        gbox(T,(0,.05,1.55),(3.62,2.25,1.85),sk,.55,seg=6); gball(T,(0,-.72,1.18),(3.05,1.95,1.75),sk); gball(T,(0,-1.68,1.02),(.17,.10,.21),gm('a86f3a')) # belly and its button
-        gbox(T,(0,.10,2.12),(3.78,2.42,1.16),sh,.42,seg=6); gbox(T,(0,.42,1.66),(3.74,1.72,.62),sh,.10) # a shirt that gave up halfway
-        [gbox(T,(g*.23,-1.09,2.42),(.42,.10,.40),gm('b9251f'),.04,(.12,0,g*.0+g*.35)) for g in(-1,1)]; gball(T,(0,-1.13,2.02),(.13,.06,.13),gm(WHT)); gball(T,(0,-1.13,1.72),(.13,.06,.13),gm(WHT))
-        F=[(-1.35,2.20,1.3,YEL),(-.72,1.90,1.0,WHT),(.78,2.28,1.15,WHT),(1.32,1.88,1.3,YEL)]
-        for x,z,k,c in F: flower(T,(x,-1.115,z),(0,0,0),k,c); flower(T,(x,1.315,z),(0,0,math.pi),k,c)
-        flower(T,(.1,1.315,1.75),(0,0,math.pi),1.3,YEL)
-        for g in(-1,1): flower(T,(g*1.895,-.35,2.2),(0,0,g*math.pi/2),1.2,YEL); flower(T,(g*1.895,.5,1.8),(0,0,g*math.pi/2),1.0,WHT)
-        s.h=ge(T,(0,.0,2.70),head); s.face(s.h) # sculpted in gary_face.py
-        s.lim=[]
+    """rounded body from gary_body.py, head from gary_face.py. arm=(forward,sideways,elbow), leg=(forward,sideways,unused), radians; noleg takes his right leg away"""
+    COL=dict(skin=SKIN,shirt=SHIRT,boxers=WHT,band=RED,white=WHT,stripe0='3a6fd0',stripe1='3a6fd0'); Z=None
+    def __init__(s,loc=(0,0,0),rot=(0,0,0),arms=((0,.22,.10),(0,.22,.10)),legs=((0,0,0),(0,0,0)),head=(0,0,0),tilt=(0,0,0),noleg=False,shock=False):
+        s.r=ge(None,loc,rot); T=s.t=ge(s.r,(0,0,.95),tilt); s.lim=[]; s.elb=[]
+        for c in('skin','boxers','band'): s.piece(T,'torso_'+c)
+        s.b=ge(T,(0,0,1.1)); s.piece(s.b,'belly_skin').location=(0,0,-1.1)
+        q=s.piece(T,'torso_shirt'); s.prints(T,q)
+        s.h=ge(T,(0,0,2.72),head); s.face(s.h)
         for i,g in enumerate((-1,1)):
-            f,o,e=arms[i]; A=ge(T,(g*2.10,.05,2.38),(f,-g*o,0)); gbox(A,(0,0,-.42),(.74,.78,1.06),sh,.09); flower(A,(0,-.395,-.45),(0,0,0),1.0,YEL); flower(A,(0,.395,-.45),(0,0,math.pi),1.0,YEL); flower(A,(g*.375,0,-.45),(0,0,g*math.pi/2),1.0,WHT); gbox(A,(0,0,-1.18),(.54,.54,.66),sk,.07); E_=ge(A,(0,0,-1.50),(e,0,0)); gbox(E_,(0,0,-.60),(.52,.52,1.24),sk,.07); gbox(E_,(0,0,-1.36),(.58,.58,.36),sk,.10)
-            f,o,e=legs[i]; L=ge(T,(g*.82,.05,.06),(f,-g*o,0)); s.lim+=[A,L]
-            if noleg and g<0: gbox(L,(0,0,.02),(.62,.62,.06),gm('c99a55'),.02); continue
-            s.leg(L,g,e)
+            f,o,e=arms[i]; A=ge(T,(g*1.30,.05,2.16),(f,-g*o,0)); s.piece(A,'upper_skin',g); s.piece(A,'upper_shirt',g); [s.flower(A,*x) for x in(((g*.55,.0,-.30),(g,0,0),1.1,YEL),((g*.12,-.6,-.25),(0,-1,0),1.0,WHT),((g*.05,.6,-.28),(0,1,0),1.0,YEL))]; E_=ge(A,(0,0,-1.45),(e,0,0)); s.elb.append(E_); s.piece(E_,'fore_skin',-g); s.lim.append(A)
+            f,o,e=legs[i]; L=ge(T,(g*.74,.05,.06),(f,-g*o,0)); s.lim.append(L)
+            if not(noleg and g<0): s.leg(L,g)
+    def jiggle(s,d): s.b.location=(d[0],d[1],1.1+d[2]); s.b.rotation_euler=(-d[2]*1.1+d[1]*.5,-d[0]*.8,0) # same rule as roblox/GaryBelly.client.lua
+    @staticmethod
+    def piece(par,n,g=1):
+        if Gary.Z is None: Gary.Z=gload('gary_body.npz')
+        k=n+('m' if g<0 else '')
+        if k not in bpy.data.meshes:
+            v=Gary.Z[n+'_v'].copy(); f=Gary.Z[n+'_f']
+            if g<0: v[:,0]*=-1; f=f[:,::-1]
+            me=bpy.data.meshes.new(k); me.from_pydata(v.tolist(),[],f.tolist()); me.update(); me.materials.append(gm(Gary.COL[n.split('_')[1]])); me.shade_smooth()
+        o=bpy.data.objects.new(k,bpy.data.meshes[k]); bpy.context.scene.collection.objects.link(o); o.parent=par; m=o.modifiers.new('s','SMOOTH'); m.factor=.5; m.iterations=5; return o
+    @staticmethod
+    def stick(par,surf,p,n,size,m,up=.006): # a flat print that follows the surface
+        ok,q,nn,_=surf.closest_point_on_mesh(Vector(p)); o=gball(par,q+nn*up,size,m); o.rotation_mode='QUATERNION'; o.rotation_quaternion=(-nn).to_track_quat('Y','Z'); return q,nn
+    @staticmethod
+    def flower(par,p,n,k,c,surf=None):
+        surf=surf or next(o for o in par.children if 'shirt' in o.name); ok,q,nn,_=surf.closest_point_on_mesh(Vector(p)); u=nn.cross(Vector((0,0,1))).normalized(); w=u.cross(nn)
+        for i in range(5): a=i*2*math.pi/5+.3; Gary.stick(par,surf,q+(u*math.cos(a)+w*math.sin(a))*.125*k,nn,(.17*k,.03,.17*k),gm(c))
+        Gary.stick(par,surf,q,nn,(.11*k,.05,.11*k),gm('f07c1e'))
+    def prints(s,T,q):
+        for p,k,c in(((-.72,-1.3,2.18),1.25,YEL),((.70,-1.3,2.12),1.2,WHT),((-1.05,-1.0,1.72),1.1,WHT),((1.12,-1.0,1.75),1.25,YEL),((-.8,1.2,2.1),1.3,YEL),((.75,1.2,2.2),1.2,WHT),((0,1.4,1.75),1.4,YEL),((-1.05,1.1,1.5),1.2,WHT),((1.1,1.1,1.5),1.3,YEL),((-1.7,.2,1.6),1.2,YEL),((1.7,.2,1.6),1.2,WHT)): s.flower(T,p,None,k,c,q)
+        for z in(1.90,2.30): s.stick(T,q,(0,-1.6,z),None,(.12,.06,.12),gm('fff2cf'))
+        bx=next(o for o in T.children if 'boxers' in o.name)
+        for x,y in((-1.25,-.9),(-.62,-1.2),(.05,-1.3),(.66,-1.2),(1.28,-.9),(-.9,1.4),(-.3,1.6),(.35,1.6),(.95,1.4),(-1.8,.1),(1.8,.1)):
+            z=-.12 if y<0 else .22; ok,c,nn,_=bx.closest_point_on_mesh(Vector((x,y,z))); u=nn.cross(Vector((0,0,1))).normalized(); w=u.cross(nn)
+            for a,b,r in((-.055,.04,.15),(.055,.04,.15),(-.028,-.01,.13),(.028,-.01,.13),(0,-.055,.10),(0,-.09,.06)): s.stick(T,bx,c+u*a*1.25+w*b*1.25,None,(r*1.15,.03,r*1.15),gm(RED))
     @staticmethod
     def face(H,k=.92):
         import numpy as np,os; z=np.load(os.path.join(globals().get('HERE') or os.path.dirname(os.path.abspath(__file__)),'gary_head.npz')); e=ge(H,(0,0,.14)); e.scale=(k,)*3; me=bpy.data.meshes.new('head'); me.from_pydata(z['v'].tolist(),[],z['f'].tolist()); me.update(); me.materials.append(gm(SKIN)); me.shade_smooth(); o=bpy.data.objects.new('head',me); bpy.context.scene.collection.objects.link(o); o.parent=e; sm=o.modifiers.new('s','SMOOTH'); sm.factor=.5; sm.iterations=4
@@ -61,7 +81,4 @@ class Gary:
             gtube(e,[(x+math.sin(a)*l*t+.05*math.sin(t*5)*t,.0,1.0+l*t) for t in[i/12 for i in range(13)]],.012,hr)
         gtube(e,[(.36+.05*t,-.36-.05*t,.25+.03*t*t) for t in(0,.5,1)],.005,hr)
     @staticmethod
-    def leg(L,g,e=0):
-        sk=gm(SKIN); gbox(L,(0,0,-.10),(.82,.86,.36),gm(WHT),.08); heart(L,(0,-.435,-.10),(0,0,0),1.2); K=ge(L,(0,0,-.32),(e,0,0)); gbox(K,(0,0,-.16),(.54,.54,.42),sk,.07)
-        if g<0: gbox(K,(0,0,-.30),(.60,.60,.40),gm(WHT),.08); [gbox(K,(0,0,z),(.615,.615,.05),gm('3a6fd0'),.01) for z in(-.16,-.25)]; gbox(K,(0,-.20,-.52),(.62,1.04,.24),gm(WHT),.10); gball(K,(.10,-.70,-.47),(.20,.10,.16),sk) # sock with a hole
-        else: gbox(K,(0,-.18,-.53),(.58,.96,.22),sk,.09); [gball(K,(-.20+.13*i+.0,-.68,-.55),(.14 if i else .19,.18,.16),sk) for i in range(4)]
+    def leg(L,g,e=0): [Gary.piece(L,n,g) for n in(('leg_skin',) if g>0 else ('sock_white','sock_skin','sock_stripe0','sock_stripe1'))]
