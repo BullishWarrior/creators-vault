@@ -90,7 +90,7 @@ func out(fell := false) -> void:
 	if state == B.OUT: return
 	for i in 2: set_arm(i, null)
 	state = B.OUT; way.clear(); leg = {}; ring = 0.0; visible = false; game.modes.release(self)
-	game.audio.play("yelp", global_position, 3.0, 1.5); game.audio.play("pat", global_position, 3.0, 0.6); game.say(nick + (" FELL IN!" if fell else " IS OUT!"), 1.8)
+	game.audio.play("yelp", global_position, 3.0, 1.5); game.audio.play("pat", global_position, 3.0, 0.6); if game.modes.phase == Modes.P.PLAY: game.say(nick + (" FELL IN!" if fell else " IS OUT!"), 1.8)
 
 func go(p: Vector3, ground := false) -> bool:
 	if not leg.is_empty(): return false

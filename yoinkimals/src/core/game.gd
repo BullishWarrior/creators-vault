@@ -128,7 +128,7 @@ func yoink_from_monster(slot: int, hand: int) -> void:
 func yoink_from_bot(b: Bot, slot: int, hand: int) -> void:
 	var a := b.take(slot); rig.rumble(hand, 1.0, 0.3)
 	var l := LooseArm.new().setup(self, a, player.hand_pos[hand], Vector3.ZERO, slot); player.hold(hand, l)
-	if modes.mode == Modes.M.HIM: l.life = 1.2
+	if modes.mode == Modes.M.HIM: l.life = 5.0
 	say("YOINK!" + ("" if b.arm_count() > 0 else "\n%s HAS NO ARMS!" % b.nick), 1.6)
 
 ## A pedestal arm or the practice dummy's arm came off in your hand.

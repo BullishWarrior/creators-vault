@@ -73,7 +73,7 @@ func tracking() -> bool:
 
 func _vr() -> void:
 	var tracked := tracking()
-	if not tracked: _was_tracked = false; hop = false; restart = false; grip = [false, false]; return
+	if not tracked: turn = 0.0; smooth = false; _was_tracked = false; hop = false; restart = false; grip = [false, false]; return
 	var jumped := head.origin.distance_to(camera.position) > 0.5 # recentred, or the headset just woke up
 	head = camera.transform
 	if resync > 0: resync -= 1; jumped = true

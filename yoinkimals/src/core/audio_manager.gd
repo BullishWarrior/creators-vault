@@ -8,7 +8,7 @@ var spooky := true
 var _amb: AudioStreamPlayer
 
 func _ready() -> void:
-	for i in 14:
+	for i in 24:
 		var p := AudioStreamPlayer3D.new()
 		p.max_distance = 30.0; p.unit_size = 4.0
 		p.attenuation_filter_cutoff_hz = 9000.0
@@ -23,7 +23,11 @@ func stream(n: String, loop := false) -> AudioStream:
 	return streams[k]
 
 func play(n: String, at: Vector3, db := 0.0, pitch := 1.0) -> void:
-	var p := pool[next]; next = (next + 1) % pool.size()
+	var p: AudioStreamPlayer3D = null # never cut off a sound that is still playing: stealing one can, very rarely, crash the engine's sound thread
+	for i in pool.size():
+		next = (next + 1) % pool.size()
+		if not pool[next].playing: p = pool[next]; break
+	if p == null: return
 	p.stream = stream(n); p.global_position = at
 	p.volume_db = db; p.pitch_scale = pitch * randf_range(0.95, 1.05)
 	p.play()

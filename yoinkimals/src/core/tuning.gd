@@ -57,7 +57,7 @@ const SNIFF_EVERY := 30.0
 const ARM_LIFE := 10.0             ## a loose arm on the pit floor pops after this
 const PEACE := 5.0                 ## no bot touches you this early in an arm fight
 const ATTACK_GAP := 4.0            ## seconds between two bots trying to rob you
-const WALL_DELAY := 5.0
+const WALL_DELAY := 7.0
 const WALL_SPEED := 0.35
 const DROP_Y := 1.15               ## eyes below this in the shredder = you fell
 const HIM_SCALE := 1.7             ## how much bigger you are when you play as him

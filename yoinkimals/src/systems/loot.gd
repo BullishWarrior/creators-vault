@@ -30,5 +30,9 @@ func _process(dt: float) -> void:
 		if _next <= 0.0:
 			_next = 0.45; game.audio.play("squeak", global_position, 5.0, 0.75); game.monster.lure(global_position)
 			if held_by < 0: apply_central_impulse(Vector3(randf_range(-0.6, 0.6), 1.6, randf_range(-0.6, 0.6)))
-		if quack <= 0.0: queue_free()
-	if global_position.y < -2.0: queue_free()
+		if quack <= 0.0: _pop()
+	if global_position.y < -2.0: _pop()
+
+func _pop() -> void:
+	if held_by >= 0: game.player.held[held_by] = null; held_by = -1
+	queue_free()

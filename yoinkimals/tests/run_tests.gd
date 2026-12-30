@@ -286,6 +286,8 @@ func t_lobby() -> void: # the start of the game exactly as a new player meets it
 		g.rig.hands[1].origin = g.rig.global_transform.affine_inverse() * (g.shop.buttons[1].global_position + Vector3(0, 0.1, -0.4).lerp(Vector3(0, 0, 0.03), k / 13.0)); await get_tree().physics_frame; fast = maxf(fast, p.velocity.length())
 	await wait(0.1); g.rig.freeze_hands = false
 	ok("  slapping the machine gives a duck and does not shove you", g.loot().size() == 1 and p.global_position.distance_to(stay) < 0.12 and fast < 0.3, "moved %.2f m, %.2f m/s" % [p.global_position.distance_to(stay), fast])
+	var dk := Loot.new().setup(g, p.hand_pos[1]); p.hold(1, dk); g.rig.sim_grip[1] = true; await wait(0.1); dk.quack = 0.1; await wait(0.4); g.rig.sim_grip[1] = false; await wait(0.2)
+	ok("  a duck that pops in your hand leaves the hand working", p.held[1] == null and not p.was_grip[1])
 	for k in 12: g.shop.buy(k % 2); await wait(0.05)
 	ok("  spamming it never fills the room", g.loose().size() + g.loot().size() <= 6, "%d things" % (g.loose().size() + g.loot().size()))
 	g.spawn_arm("pink", Shop.BANK + Vector3(0, 0.3, 0)); await wait(0.6); ok("  the honk box honks", g.shop.honks > 0)
@@ -394,6 +396,8 @@ func t_fight() -> void: # whole rounds with you doing nothing: the bots must fig
 	ok("  arms never appear from nowhere", grew == 0); ok("  nobody touches you in the first 5 s", early == 0)
 	ok("  only one bot goes for you at a time", two == 0); ok("  at least 3 s between robberies", gap > 3.0, "closest %.1f s" % gap)
 	ok("  bots really rob: you and each other", robbed >= n / 2 and steals > n, "you %d times, bot arms lost %d in %d rounds" % [robbed, steals, n])
+	await play(Modes.M.FIGHT); p.detach(0); p.detach(1); for b in g.modes.bots: b.out()
+	await wait(0.1); ok("  nobody wins with no arms", g.result != "win")
 	await play(Modes.M.FIGHT); var old: Bot = g.modes.bots[0]; old.state = Bot.B.WIND; old.target = g.modes.bots[1]; old.wind = 9.0; g.modes.bots[1].feet = old.feet; g.modes.bots[1].global_position = old.global_position; g.modes.enter(Modes.M.FIGHT); await wait(0.1)
 	ok("  a grab from the last round never lands in the next", g.loose().is_empty() and p.arm_count() == 2)
 	await play(Modes.M.FIGHT); for b in g.modes.bots: b.out()

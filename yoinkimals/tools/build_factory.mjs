@@ -194,7 +194,7 @@ const sm=[];for(const s of signs){if(s.w<.01)continue;const R=rotY(s.ry),m=empty
   write(OUT+'duck.ymesh',merge(D,...[-1,1].map(q=>sphere([q*.04,.135,-.118],.014,hex(0x08080a),{g:1,seg:7,ring:5}))))}
  write(OUT+'button.ymesh',raw(merge(cylMesh([0,0,-.03],[0,0,.05],.085,0x7dff6a,{seg:16,g:.5}),cylMesh([0,0,-.02],[0,0,.015],.11,C.steel,{seg:16}))));
  write(OUT+'lever.ymesh',(()=>{const r=raw(cylMesh([0,0,0],[0,.28,0],.014,C.steel,{seg:8,g:.7})),k=sphere([0,.28,0],.045,[1,1,1],{g:.6,t:1,seg:12,ring:8});return merge(r,k)})());
- write(OUT+'roller.ymesh',raw(merge(cylMesh([-3.95,0,0],[3.95,0,0],.62,0x5a6068,{seg:14,g:.5}),...Array.from({length:40},(_,i)=>{const a=i*2.4,x=-3.8+i*.195;return cylMesh([x,Math.cos(a)*.58,Math.sin(a)*.58],[x,Math.cos(a)*.84,Math.sin(a)*.84],.1,i%2?C.red:C.yel,{r2:.02,seg:6,g:.4,cap:false})}))));
+ write(OUT+'roller.ymesh',raw(merge(cylMesh([-3.95,0,0],[3.95,0,0],.62,0x5a6068,{seg:14,g:.5}),...Array.from({length:40},(_,i)=>{const a=i*2.4,x=-3.8+i*.195;return cylMesh([x,Math.cos(a)*.58,Math.sin(a)*.58],[x,Math.cos(a)*.84,Math.sin(a)*.98],.15,0xf2ead2,{r2:.02,seg:6,g:.4,cap:false})}))));
  write(OUT+'cleat.ymesh',raw(boxMesh([0,.012,0],[.05,.024,.93],0x3a3e44,{tess:9,bev:.008})))}
 /* light probes for characters: one grid per place */
 const grid=(o,n)=>{const d=[];for(let y=0;y<n[1];y++)for(let z=0;z<n[2];z++)for(let x=0;x<n[0];x++){const p=[o[0]+x,o[1]+y*1.5,o[2]+z];const[L,g]=shade(p,[0,1,0]),[L2,g2]=shade(p,[0,0,1]),[L3,g3]=shade(p,[0,0,-1]);d.push(...L.map((q,k)=>+((q+L2[k]+L3[k])/3).toFixed(3)),+((g[0]+g2[0]+g3[0])/3).toFixed(3),+((g[1]+g2[1]+g3[1])/3).toFixed(3))}return{o,n,d}};

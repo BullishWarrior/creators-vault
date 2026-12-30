@@ -41,7 +41,7 @@ func _ready() -> void:
 			if not b.is_out(): await shot.call("bot%d" % k, b.global_position + o, b.global_position + Vector3.DOWN * 0.2, 65.0)
 	if only.is_empty() or "cross" in only:
 		g.modes.enter(Modes.M.DROP); g.rig.yaw = 0.0; await wait.call(100); await first.call("drop_start"); await wait.call(500); await shot.call("cross", Vector3(73.4, 5.6, 14.2), Vector3(69, 1.4, 0)); g.debug.perf.visible = true; await first.call("drop_mid"); g.debug.perf.visible = false
-		await shot.call("wall", Vector3(69.5, 2.6, 4.0), Vector3(70, 2.6, 14)); await shot.call("lamp", Vector3(69.0, 3.6, -8.5), Vector3(70, 3.0, -13.6))
+		g.factory.wall_z = 13.0; await wait.call(3); await shot.call("wall", Vector3(69.5, 2.6, 4.0), Vector3(70, 2.6, 14)); await shot.call("lamp", Vector3(69.0, 3.6, -8.5), Vector3(70, 3.0, -13.6))
 	if only.is_empty() or "him" in only:
 		g.modes.enter(Modes.M.HIM); g.rig.yaw = PI / 2; await wait.call(260); var b2: Bot = g.modes.bots[0]; b2.job = "still"; await wait.call(60); g.player.teleport(b2.global_position + Vector3(1.9, 0.7, 0.3)); g.rig.yaw = PI / 2 - 0.1; g.rig.pitch = -0.35; await wait.call(20); g.debug.perf.visible = true; await first.call("him_fp"); g.debug.perf.visible = false
 	get_tree().quit()

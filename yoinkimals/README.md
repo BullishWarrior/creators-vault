@@ -82,7 +82,7 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 
 ## Tested, and not tested
 
-Run the checks: `tests/run_tests.sh <godot>` (@N gameplay checks) and `tests/vr_check.sh <godot>`.
+Run the checks: `tests/run_tests.sh <godot>` (137 gameplay checks) and `tests/vr_check.sh <godot>`.
 
 | | |
 |---|---|
@@ -99,6 +99,7 @@ Run the checks: `tests/run_tests.sh <godot>` (@N gameplay checks) and `tests/vr_
 
 ## Known limits
 
+- Rare crash: in hours of sped-up test play the engine's sound thread crashed three times. It never happened at normal speed in 340,000 sounds. The game now never cuts a sound short, which should make it rarer still.
 - Single player with bots. There is no networking, so no lobby switching or muting players yet.
 - The busiest view draws roughly 190,000 triangles in about 50 draw calls per frame.
 - The mirror shows only you, not the monster or the room.

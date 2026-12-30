@@ -318,6 +318,7 @@ func _physics_process(dt: float) -> void:
 
 func _grips(dt: float) -> void:
 	for i in 2:
+		if not is_instance_valid(held[i]): held[i] = null # whatever was in this hand is gone
 		var g: bool = rig.grip[i] and arms[i] != null and no_grip <= 0.0
 		if g and not was_grip[i]: _grab(i)
 		elif not g and was_grip[i]:

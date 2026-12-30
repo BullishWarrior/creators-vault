@@ -12,7 +12,7 @@ var board: Label3D
 var places := {"hall": [], "lobby": [], "pit": [], "cross": []}
 var area := "all"
 var wall: Node3D                  ## the grinder that chases you in DON'T DROP
-var wall_z := 15.6
+var wall_z := 16.2
 var _t := 0.0
 
 func _ready() -> void:
@@ -83,7 +83,9 @@ func show_area(a: String) -> void:
 
 func _wall() -> void:
 	wall = Node3D.new(); add_child(wall); places.cross.append(wall); var m := Assets.material("character"); m.set_shader_parameter("probe", Vector3(0.6, 0.45, 0.38))
+	var gl := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(7.9, 6.8); gl.mesh = qm; gl.position = Vector3(0, 3.4, -0.05); gl.rotation.y = PI; var um := StandardMaterial3D.new(); um.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; um.albedo_color = Color(0.95, 0.12, 0.04); gl.material_override = um
 	for i in 5: Assets.part(wall, "roller", m).position = Vector3(0, 0.75 + i * 1.32, 0)
+	wall.add_child(gl) # hot red light between the rollers
 
 func _process(dt: float) -> void:
 	_t += dt

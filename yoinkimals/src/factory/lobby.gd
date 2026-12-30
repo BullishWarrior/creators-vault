@@ -19,10 +19,10 @@ func setup(g: GameManager) -> void:
 	var b := StaticBody3D.new(); b.collision_layer = 1; b.collision_mask = 0; b.set_meta("grab", false); b.set_meta("vel", Vector3.ZERO); add_child(b)
 	var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = Vector3(2.0, 2.4, 0.2); c.shape = s; c.position = Vector3(-11.1, 1.2, 9.5); b.add_child(c)
 	for i in 3:
-		posts.append({"base": Vector3(PED_X[i], 0.44, 11.6), "tip": Vector3(PED_X[i], 0.98, 11.62), "color": ["purple", "red", "green"][i], "vis": null, "pull": null, "back": 0.0})
+		posts.append({"base": Vector3(PED_X[i], 0.44, 11.6), "tip": Vector3(PED_X[i], 0.84, 11.66), "color": ["purple", "red", "green"][i], "vis": null, "pull": null, "back": 0.0})
 		var x: float = PED_X[i]
-		boards.append([_label("", Vector3(x, 1.93, 10.1), 160, TINT[i], 0.0016), _label("", Vector3(x, 1.58, 10.1), 88, Color(1, 0.96, 0.86)), _label("", Vector3(x, 1.18, 10.1), 76, Color(1, 0.8, 0.3))])
-	posts.append({"base": Vector3(-8.16, 1.22, 14.22), "tip": Vector3(-7.9, 0.9, 14.5), "color": "green", "vis": null, "pull": null, "back": 0.0})
+		boards.append([_label("", Vector3(x, 2.02, 10.1), 160, TINT[i], 0.0016), _label("", Vector3(x, 1.73, 10.1), 88, Color(1, 0.96, 0.86)), _label("", Vector3(x, 1.44, 10.1), 76, Color(1, 0.8, 0.3))])
+	posts.append({"base": Vector3(-8.16, 1.22, 14.22), "tip": Vector3(-7.9, 0.9, 14.5), "color": "white", "vis": null, "pull": null, "back": 0.0})
 	_label("ARMS ARE YOUR LIFE. DON'T LOSE THEM ALL.", Vector3(-6, 2.66, 10.1), 130, Color(1, 0.86, 0.45), 0.0017)
 	var pr := _label("PRACTICE: SQUEEZE GRIP\nON HIS ARM AND PULL", Vector3(-8.6, 2.28, 14.2), 80, Color(1, 0.93, 0.7)); pr.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y; pr.outline_size = 34
 

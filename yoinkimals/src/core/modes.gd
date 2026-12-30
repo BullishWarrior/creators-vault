@@ -79,7 +79,7 @@ func enter(m: M) -> void:
 	mode = m; phase = P.LOBBY if m == M.LOBBY else P.READY; t = 0.0; time_left = TIME[m]; home = SPAWN[m]
 	game.over = false; game.result = ""; game.inside_time = 0.0; game.msg_t = 0.0
 	game.show_area(AREA[m])
-	game.player.set_size(Tuning.HIM_SCALE if m == M.HIM else 1.0); game.player.reset(home, YAW[m]); clock.visible = false; clock.text = ""
+	game.player.set_size(Tuning.HIM_SCALE if m == M.HIM else 1.0); game.player.reset(home, YAW[m]); clock.visible = false; clock.text = ""; arrow.visible = false
 	game.monster.park()
 	match m:
 		M.LOBBY: game.lobby.reset(); game.spawn_arm("pink", Vector3(-2.0, 0.75, 17.8))
@@ -87,7 +87,7 @@ func enter(m: M) -> void:
 			game.monster.reset(Vector3(10.0, 0, -4.6))
 			for q in [["yellow", Vector3(-2.6, 1.6, 3.2)], ["blue", Vector3(4.5, 0.4, -5.6)], ["cyan", Vector3(-6.4, 0.4, 6.6)]]: game.spawn_arm(q[0], q[1])
 		M.FIGHT: _crew([Vector3(33.7, 1.4, 0), Vector3(40, 2.8, -5.9), Vector3(46.3, 1.4, 0)], "fight", [-PI / 2, PI, PI / 2])
-		M.DROP: game.factory.wall_z = 15.6; _crew([Vector3(67.5, 1.5, 13.6), Vector3(71.0, 1.5, 13.6), Vector3(72.6, 1.5, 13.6)], "race", [0.0, 0.0, 0.0])
+		M.DROP: game.factory.wall_z = 16.2; _crew([Vector3(67.5, 1.5, 13.6), Vector3(71.0, 1.5, 13.6), Vector3(72.6, 1.5, 13.6)], "race", [0.0, 0.0, 0.0])
 		M.HIM: _crew([Vector3(-9.0, 0, 5.4), Vector3(-6.0, 0, 2.6), Vector3(-9.6, 0, -4.4)], "flee", [-1.0, -1.3, -1.6])
 	if phase == P.READY: game.say(TIP[m], 4.5)
 
@@ -143,7 +143,9 @@ func _process(dt: float) -> void:
 	match phase:
 		P.READY:
 			var n := ceili(3.0 - t); if n != _beep: _beep = n; game.audio.play("snap", game.player.global_position, -6.0, 1.0 + 0.15 * (3 - n))
-			_show("%s\nSTARTS IN %d" % [GOAL[mode], maxi(n, 1)])
+			_show("%s\nSTARTS IN %d" % [GOAL[mode], maxi(n, 1)]); arrow.visible = false
+			if mode == M.HUNT: _point(game.monster.global_position, 2.7, "HIM\nv")
+			if mode == M.DROP: _point(LAMP, 0.65)
 			if t >= 3.0: phase = P.PLAY; t = 0.0; game.audio.play("bang", game.player.global_position, -2.0, 1.4); game.started = true; if mode == M.HUNT: game.monster.ai = true
 		P.PLAY: _play(dt)
 		P.DONE: if t > 4.5 and _to < 0: start(M.LOBBY)
@@ -159,11 +161,13 @@ func _play(dt: float) -> void:
 		M.HUNT:
 			sniff -= dt; if sniff <= 0.0: sniff = Tuning.SNIFF_EVERY; game.monster.sniff()
 			if time_left <= 0.0: finish("win" if n > 0 else "lose", "YOU KEPT AN ARM" if n > 0 else "NO ARMS LEFT. HE KEEPS YOU")
+			if t < 6.0 and ring <= 0.0: _point(game.monster.global_position, 2.7, "HIM\nv")
 			_show("KEEP AN ARM: %s\nYOU HAVE %d%s" % [_clock(), n, "   HIS HEART IS OPEN!" if game.monster.heart_open() else "   HE HAS %d" % game.monster.arm_total()])
 		M.FIGHT:
 			for l in game.loose(): if l.life == INF: l.life = Tuning.ARM_LIFE
-			if alive.is_empty(): finish("win", "YOU'RE THE LAST WITH AN ARM"); return
+			if alive.is_empty() and n > 0: finish("win", "YOU'RE THE LAST WITH AN ARM"); return
 			if time_left <= 0.0:
+				if alive.is_empty(): finish("lose", "TIME'S UP. NOBODY HAS AN ARM"); return
 				var top: Bot = alive[0]; for b in alive: if b.arm_count() > top.arm_count(): top = b
 				var m := top.arm_count(); finish("win" if n > m else "draw" if n == m else "lose", "TIME'S UP. YOU HAVE %d, %s HAS %d" % [n, top.nick, m])
 			else: _show("MOST ARMS WINS: %s\nYOU %d   %s" % [_clock(), n, "   ".join(bots.map(func(b): return "%s %s" % [b.nick, b.dots()]))])
@@ -177,7 +181,10 @@ func _play(dt: float) -> void:
 			elif p.global_position.y < Tuning.DROP_Y: finish("lose", "YOU TOUCHED THE FLOOR")
 			elif p.global_position.z > w - 0.95: finish("lose", "THE GRINDER GOT YOU")
 			elif time_left <= 0.0: finish("lose", "TIME'S UP")
-			else: _show("REACH THE GREEN LAMP: %s\nGRINDER %d M BEHIND" % [_clock(), int(w - 0.9 - p.global_position.z)])
+			else:
+				if ring <= 0.0: _point(LAMP, 0.65)
+				var gap := w - 0.95 - p.global_position.z
+				_show("REACH THE GREEN LAMP: %s\n%s" % [_clock(), "GRINDER STARTS IN %d" % ceili(Tuning.WALL_DELAY - t) if t < Tuning.WALL_DELAY else "GRINDER RIGHT BEHIND YOU!" if gap < 2.0 else "GRINDER %d M BEHIND" % int(gap)])
 		M.HIM:
 			var left := 0; for b in bots: left += b.arm_count()
 			for b in bots: b.tag.no_depth_test = t > 45.0
@@ -195,15 +202,20 @@ func _last_chance(dt: float, n: int) -> void: # no arms: a few seconds to hop on
 	ring -= dt
 	var best = null; var bd := 99.0
 	for l in game.loose(): if l.held_by < 0 and l.global_position.distance_to(p) < bd: bd = l.global_position.distance_to(p); best = l
-	if best != null: arrow.visible = true; arrow.global_position = best.global_position + Vector3.UP * (0.55 + 0.08 * sin(t * 9.0)); arrow.pixel_size = 0.0011 * clampf(bd * 0.7, 1.0, 5.0)
+	if best != null: _point(best.global_position, 0.55)
 	game.say("NO ARMS! TOUCH ONE!\n%d" % ceili(ring) + ("\n(TRIGGER = HOP)" if game.rig.vr else "\n(SPACE = HOP)"), 0.2)
 	if ring <= 0.0: ring = 0.0; finish("lose", "NO ARMS LEFT")
+
+## A bouncing arrow you can see through walls, the same size to your eye near or far.
+func _point(at: Vector3, up: float, s := "v") -> void:
+	var d := at.distance_to(game.player.global_position); arrow.text = s; arrow.visible = true; arrow.modulate = Color(1, 0.35, 0.25) if s != "v" else Color(0.5, 1.0, 0.4)
+	arrow.pixel_size = 0.0011 * clampf(d * 0.5, 1.0, 14.0); arrow.global_position = at + Vector3.UP * (up + 75.0 * arrow.pixel_size + 0.08 * sin(t * 9.0))
 
 func _clock() -> String: return "%d:%02d" % [int(maxf(ceilf(time_left), 0)) / 60, int(maxf(ceilf(time_left), 0)) % 60]
 
 func _show(s: String) -> void: # floats high in view and drifts after you, never glued to your face
 	clock.text = s; var k := game.player.k; var f := -(game.rig.global_basis * game.rig.head.basis).z; f.y = 0; f = f.normalized() if f.length() > 0.1 else Vector3.FORWARD
-	var p := game.player.global_position; var at := p + (f * 1.6 + Vector3.UP * 0.62) * k
+	var p := game.player.global_position; var at := p + (f * 1.6 + Vector3.UP * 0.8) * k
 	clock.pixel_size = 0.0011 * k; clock.modulate = Color(1, 0.4, 0.25) if phase == P.PLAY and time_left < 10.5 else Color(1, 0.95, 0.8)
 	clock.global_position = at if not clock.visible or clock.global_position.distance_to(at) > 3.0 * k else clock.global_position.lerp(at, minf(1, 0.09)); clock.visible = true
 	if clock.global_position.distance_to(p) > 0.2: clock.look_at(clock.global_position * 2.0 - p, Vector3.UP)
