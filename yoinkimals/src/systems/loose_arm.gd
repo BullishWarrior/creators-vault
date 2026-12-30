@@ -6,6 +6,7 @@ var held_by := -1        ## player hand index, or -1
 var held_time := 0.0
 var game: Node
 var _quiet := 0.0
+var life := INF          ## seconds left on the floor before it pops (arm fight only)
 
 func setup(g: Node, a: Arm, at: Vector3, vel := Vector3.ZERO, side := 1) -> LooseArm:
 	game = g; arm = a
@@ -36,8 +37,11 @@ func nearest(p: Vector3) -> Vector3: return Geometry3D.get_closest_point_to_segm
 
 func _process(dt: float) -> void:
 	_quiet -= dt
-	if held_by >= 0: held_time += dt
+	if held_by >= 0: held_time += dt; vis.visible = true; life = maxf(life, 5.0)
+	elif life < INF:
+		life -= dt; vis.visible = life > 3.0 or fmod(life, 0.3) > 0.12
+		if life <= 0.0: game.audio.play("pat", global_position, 0.0, 1.5); queue_free()
 	var b := global_basis
 	vis.pose(socket_end(), Transform3D(b, global_transform * Vector3(0, 0, -0.27)), b.y)
 	vis.light(game)
-	if global_position.y < -2.0: global_position = Vector3(0, 2, 3)
+	if global_position.y < -2.0: global_position = game.modes.home + Vector3.UP

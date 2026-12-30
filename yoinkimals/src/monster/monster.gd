@@ -40,6 +40,9 @@ var growl := 3.0
 var struck := false
 var distracted := 0.0
 var zzz: Label3D
+var eyeball: MeshInstance3D
+var eye_mat := Assets.material("character")
+var rots := false            ## arms he wears go rotten (off in every mode right now)
 
 func setup(g: Node) -> void:
 	game = g
@@ -56,6 +59,7 @@ func setup(g: Node) -> void:
 		for q in ["upper", "fore", "hand"]: d[q].top_level = true
 		limbs.append(d)
 	for i in SLOTS.size(): stolen.append(null); stolen_vis.append(null); _stretch.append(null)
+	eyeball = Assets.part(head, "monster_eye", eye_mat)
 	zzz = Label3D.new(); zzz.text = "Z z z"; zzz.font_size = 120; zzz.pixel_size = 0.0028; zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED; zzz.modulate = Color(0.75, 0.9, 1.0); add_child(zzz)
 	breath = game.audio.loop3d("heart", root, Vector3(0, -0.4, -0.3), -14.0, 9.0)
 
@@ -86,10 +90,28 @@ func reset(at: Vector3) -> void:
 	global_position = at; yaw = 0.0
 	for i in stolen.size(): _clear(i)
 	var names := ["pink", "cyan", "green", "blue", "yellow", "purple"]; names.shuffle()
-	for i in game.start_arms(): 
-		var sa := Arm.new(names[i], i == 0); sa.worth = Tuning.ARM_COINS; wear(sa)
+	for i in 2: wear(Arm.new(names[i]))
+	visible = true; ai = false
 	set_state(S.SLEEP); suspicion = 0.0; heart.visible = true; root.visible = true
 	for i in 2: limbs[i].plant = _rest(i); limbs[i].cur = _rest(i); limbs[i].k = 1.0
+
+## Out of the game: hidden, silent, nothing to grab.
+func park() -> void:
+	for i in stolen.size(): _clear(i)
+	ai = false; visible = false; set_state(S.DEAD); global_position = Vector3(10.0, 0, -4.6); breath.volume_db = -80.0
+
+## Every now and then he smells where you are, so hiding in one spot forever does not work.
+func sniff() -> void:
+	if not ai or state in [S.CHASE, S.GRAB, S.STUN, S.RECOVER, S.SLAM, S.DEAD, S.NOTICE, S.SLEEP]: return
+	goal = game.player.global_position; set_state(S.INVESTIGATE); game.audio.play("growl", eye(), 9.0, 0.6); game.say("SNIFF SNIFF... HE SMELLS YOU", 2.0)
+
+## Open floor about this far from p.
+func open_spot(p: Vector3, d: float) -> Vector3:
+	var a0 := randf() * TAU
+	for k in 12:
+		var q := p + Vector3(cos(a0 + k * TAU / 12), 0, sin(a0 + k * TAU / 12)) * d; q.y = 0.6
+		if absf(q.x) < 12.4 and absf(q.z) < 8.4 and not astar.is_point_solid(Vector2i(clampi(roundi((q.x + 12.75) * 2), 0, 51), clampi(roundi((q.z + 8.75) * 2), 0, 35))) and (k > 8 or _clear_line(p, q)): return Vector3(q.x, 0, q.z)
+	var c := Vector2(astar.get_point_position(cell(p))); return Vector3(c.x, 0, c.y)
 
 func arm_total() -> int:
 	var n := 0
@@ -216,7 +238,7 @@ func _physics_process(dt: float) -> void:
 			if sees: last_seen = pl.global_position; suspicion = 1.0
 			else: suspicion -= dt * 0.4
 			if pl.turned or safe(): suspicion = 0.0; search_left = 1; _next_search(Vector3(-6, 0, 5)); return
-			var arrived := _move(last_seen, Tuning.CHASE_SPEED + Tuning.SPEED_PER_SHIFT * mini(game.shift - 1, 6) + Tuning.SPEED_PER_ARM * arm_total() + (0.5 if heart_open() else 0.0), dt)
+			var arrived := _move(last_seen, Tuning.CHASE_SPEED * Tuning.HIM_SPEEDS[game.settings.v.him] + Tuning.SPEED_PER_ARM * arm_total() + (0.5 if heart_open() else 0.0), dt)
 			if dist < reach() * 0.92 and _reachable(): set_state(S.GRAB); game.audio.play("growl", eye(), 5.0, 1.2); return
 			var perched: bool = pl.global_position.y > 1.9 and dist < 4.0 # he can smell you up there
 			if perched: suspicion = maxf(suspicion, 0.3)
@@ -275,7 +297,7 @@ func _collect() -> void:
 			set_state(S.IDLE); return
 
 func _worn(dt: float) -> void:
-	for i in stolen.size():
+	if rots: for i in stolen.size():
 		if stolen[i] and not stolen[i].rotten:
 			stolen[i].worn += dt
 			if stolen[i].worn > Tuning.ROT_TIME: stolen[i].rot(); stolen_vis[i].refresh()
@@ -285,6 +307,7 @@ func _rest(i: int) -> Vector3:
 	return global_position + b * Vector3(s * 0.78, 0.1, -0.55) + _fwd() * speed * 0.22
 
 func _process(dt: float) -> void:
+	if not visible: return
 	var b := Basis(Vector3.UP, yaw)
 	var hurt := 1.0 if state == S.STUN else 0.0
 	var bob := 0.045 * sin(gait * TAU * 2.0) * minf(speed, 1.0) + 0.02 * sin(clock * 1.7)
@@ -310,7 +333,7 @@ func _process(dt: float) -> void:
 	mouth_mat.set_shader_parameter("open", jaw)
 	# chest plate swings open when he has no stolen arms left
 	var open := heart_open()
-	plate.position = plate.position.lerp(Vector3(0, -0.45, -0.12) if open else Vector3.ZERO, minf(1, 5 * dt))
+	plate.position = plate.position.lerp(Vector3(0, -0.85, -0.05) if open else Vector3.ZERO, minf(1, 5 * dt))
 	plate.rotation.x = lerpf(plate.rotation.x, 1.0 if open else 0.0, minf(1, 5 * dt))
 	var beat := 1.25 + 0.14 * maxf(0.0, sin(clock * 6.0))
 	heart.scale = Vector3.ONE * beat; heart.global_position = heart_pull if heart_pull != null else root.global_transform * Vector3(0, -0.41, -0.34)
@@ -340,6 +363,7 @@ func _process(dt: float) -> void:
 		_limb(L, root.global_transform * Vector3(s * 0.56, 0, 0), target, hb, b * Vector3(s * 0.7, 0.25, 0.7))
 	var p: Vector3 = game.factory.probe(global_position + Vector3.UP * 1.5)
 	mat.set_shader_parameter("probe", p); mouth_mat.set_shader_parameter("probe", p)
+	eye_mat.set_shader_parameter("emit", (0.25 if state == S.SLEEP else 0.0 if state == S.DEAD else 1.5 + 0.5 * sin(clock * 7.0) if state in [S.CHASE, S.GRAB, S.NOTICE] else 1.0))
 	mat.set_shader_parameter("flash", maxf(0.0, 0.7 - t * 4.0) if state == S.STUN else 0.0)
 	# stolen arms wriggle and grab at the air
 	for i in stolen.size():

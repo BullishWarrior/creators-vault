@@ -10,9 +10,21 @@ var _out: AudioStreamPlayer3D
 var _gen: AudioStreamGeneratorPlayback
 var _delay := PackedVector2Array()
 var _arm_time := 0.0
+var on := true            ## the MY MIC switch on the desk
+
+func set_enabled(v: bool) -> void:
+	if v == on and (not v or capture != null): return
+	on = v; raw = 0.0; _delay.clear()
+	if not v:
+		if _mic: _mic.stop()
+		if capture: capture.clear_buffer()
+		if is_instance_valid(_out): _out.queue_free()
+		active = false
+	elif _mic: _mic.play()
+	elif is_inside_tree() and get_parent().ready_to_play: start()
 
 func start() -> void:
-	if DisplayServer.get_name() == "headless": return
+	if DisplayServer.get_name() == "headless" or not on or _mic: return
 	if OS.get_name() == "Android": OS.request_permission("android.permission.RECORD_AUDIO")
 	var bus := AudioServer.bus_count
 	AudioServer.add_bus(bus)
@@ -23,11 +35,11 @@ func start() -> void:
 	_mic = AudioStreamPlayer.new()
 	_mic.stream = AudioStreamMicrophone.new(); _mic.bus = "Mic"
 	add_child(_mic); _mic.play()
-	get_tree().on_request_permissions_result.connect(func(_p: String, ok: bool): if ok: _mic.stop(); _mic.play())
+	get_tree().on_request_permissions_result.connect(func(_p: String, ok: bool): if ok and on: _mic.stop(); _mic.play())
 
 ## Your voice comes out of the arm he just stole.
 func speak_from(node: Node3D, seconds := 6.0) -> void:
-	if capture == null: return
+	if capture == null or not on: return
 	if is_instance_valid(_out): _out.queue_free()
 	_out = AudioStreamPlayer3D.new()
 	var g := AudioStreamGenerator.new(); g.mix_rate = AudioServer.get_mix_rate(); g.buffer_length = 0.3
@@ -36,8 +48,8 @@ func speak_from(node: Node3D, seconds := 6.0) -> void:
 	_gen = _out.get_stream_playback(); _arm_time = seconds; _delay.clear()
 
 func _process(dt: float) -> void:
-	raw = fake
-	if capture:
+	raw = fake if on else 0.0
+	if capture and on:
 		var n := capture.get_frames_available()
 		if n > 0:
 			var f := capture.get_buffer(n)

@@ -4,6 +4,8 @@ var pool: Array[AudioStreamPlayer3D] = []
 var next := 0
 var streams := {}
 var _creep := 14.0
+var spooky := true
+var _amb: AudioStreamPlayer
 
 func _ready() -> void:
 	for i in 14:
@@ -35,9 +37,16 @@ func loop3d(n: String, parent: Node3D, at: Vector3, db := 0.0, dist := 12.0) -> 
 func ambience() -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream("ambience", true); p.volume_db = -15.0
-	add_child(p); p.play()
+	add_child(p); _amb = p; if spooky: p.play()
+
+func set_spooky(v: bool) -> void:
+	spooky = v
+	if _amb and v != _amb.playing:
+		if v: _amb.play()
+		else: _amb.stop()
 
 func _process(dt: float) -> void: # distant bangs and a broken music box, so silence never feels safe
+	if not spooky: return
 	_creep -= dt
 	if _creep < 0.0:
 		_creep = randf_range(16.0, 34.0)

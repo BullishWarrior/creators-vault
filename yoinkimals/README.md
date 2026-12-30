@@ -1,12 +1,19 @@
-# YOINKIMALS (prototype 0.2.0)
+# YOINKIMALS (prototype 0.3.0)
 
-VR horror-comedy. You are a stitched toy sloth with pull-off arms, locked in a toy factory with HIM.
-He yoinks your arms and wears them. Yoink them all back, then rip out his heart. You have 5 minutes.
+VR horror-comedy. You are a stitched toy sloth with pull-off arms. **Arms are your life. Don't lose them all.**
 
-You start in a safe room he can't enter. Learn to move, practise on wooden HIM, then pull the red handle when you're ready.
-Bring gold ducks home to the Toy Bank for coins. Each win starts a harder shift.
+You spawn in a lobby with three pedestals. Pull the arm off one to play:
 
-One factory, one player, one monster. Made with Godot 4.5.1.
+| Pedestal | What you do | How you win |
+|---|---|---|
+| **BE HIM** | You are the monster. Rip the arms off three sloths | Take all 6 in 2 minutes |
+| ...every other time | He hunts **you** instead | Still have an arm after 2 minutes, or rip his arms off and pull out his heart |
+| **ARM FIGHT** | You against three sloths. Rip their arms off | Be the last with an arm, or have the most after 90 seconds |
+| **DON'T DROP** | Cross the platforms or the bars. A grinder follows you | Touch the green lamp. Touch the floor and you lose |
+
+Lose your last arm and you get a few seconds (8, then 6, then 4) to hop onto another one.
+
+The other players are bots. There is no online play yet. Made with Godot 4.5.1.
 
 ## Put it on your Quest 2
 
@@ -16,7 +23,7 @@ You need Developer Mode on, a USB cable, and a computer.
 2. Plug the headset in. Put it on and press **Allow** when it asks about USB debugging.
 3. The dot in SideQuest's top left turns green. Click the **Install APK** button (box with a down arrow) and pick `YOINKIMALS.apk`.
 4. In the headset: **App Library > filter at the top > Unknown Sources > YOINKIMALS**.
-5. Say yes to the microphone. It only moves your mouth, makes loud screams attract him, and plays your voice out of an arm he stole. Nothing is recorded or sent.
+5. Say yes to the microphone. It only moves your mouth, makes him hear loud screams, and plays your voice out of an arm he stole. Nothing is recorded or sent.
 
 Clear about 2 x 2 metres. You will be swinging your arms.
 
@@ -34,10 +41,10 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 | **Grip** an arm on HIM and pull hard | Yoink |
 | **Grip** the heart (when he has no arms left) and pull | Win |
 | **Grip** your own shoulder and pull | Take your own arm off |
-| Right stick left / right | Turn 45 degrees |
+| Right stick left / right | Turn (change how on the desk) |
 | No arms: **trigger** or **A / X** | Hop. Touch any loose arm to snap it on |
 | **Grip** / **trigger** / touch the **buttons or stick** | Bend outer finger / inner finger / thumb |
-| Hold **B + Y** | Restart |
+| Hold **B + Y** | Back to the lobby |
 | Click left stick | Speed / debug numbers |
 
 ## Computer controls
@@ -52,47 +59,48 @@ Clear about 2 x 2 metres. You will be swinging your arms.
 | E | Pull. When holding an arm: bring it to your other shoulder |
 | F | Throw |
 | Space | Jump (hop with no arms) |
-| R | Restart |
+| R | Back to the lobby |
 | V | Pretend to talk |
 | H | Hide the help text |
 | F1 | Debug panel: reset, spawn arms, detach / restore arms, move monster, AI on/off, collision shapes, ranges |
 | F3 | FPS, frame time, draw calls, triangles, physics objects, monster state, mic |
 
+## In the lobby
+
+- **Wooden dummy**: practise the yoink. His arm grows back.
+- **Settings desk** (right wall): turning, hand height, big jumps, volume, spooky noise, mic, his speed, controller buzz, all normal.
+- **Color levers** (by the mirror): red, green and blue, 0 to 9 each. Your color is a 3 digit code. Arms you take from others keep their color.
+- **Free toys**: a spare arm or a quacking duck. Throw things in the honk box.
+
 ## Rules
 
-- He sleeps until you make noise near him or 25 seconds pass outside. When he spots you he roars for a second before he runs.
-- He can't see, hear or grab you in the safe room. The timer only starts when the door opens.
-- Coins: small duck 5, big duck in his lair 15, an arm he stole 8, his heart 25. Spend them on a spare arm (10), a decoy duck he chases (5) or a new color (15). Coins, color, shift and best time are saved.
-- Shift 1: he has 2 stolen arms. One more each shift, up to 5, and he gets faster.
-- Each arm makes him reach further and move a bit faster. Max 6.
-- Caught = he takes one arm, then you get 3 seconds to run. Caught with no arms = you lose.
-- Arms he wears for 40 seconds go rotten. A rotten arm makes you stronger. Wear two and you turn into him: you have 25 seconds to pull one off.
-- He hears hard slaps, thrown arms and shouting. Throw an arm to distract him, but he will put it on.
-- Bins, the vent and crates really block his sight. He checks hiding spots near where he lost you.
-- Sitting up high does not make you safe. He shakes you down.
+- He hunts you: he sleeps for the first 5 seconds. Every 30 seconds he smells where you are. He hears hard slaps, thrown arms and shouting.
+- Each arm he wears makes him reach further. Caught = he takes one arm, then you get 3 seconds to run.
+- Bins, the vent and crates really block his sight. Sitting up high does not make you safe. He shakes you down.
+- Arm fight: nobody can touch you for 5 seconds, and only one bot goes for you at a time. Loose arms pop after 10 seconds.
+- Coins, the shop, shifts and rotten arms are switched off for now. Old coins stay saved.
 
 ## Tested, and not tested
 
-Run the checks: `tests/run_tests.sh <godot>` (71 gameplay checks) and `tests/vr_check.sh <godot>`.
+Run the checks: `tests/run_tests.sh <godot>` (@N gameplay checks) and `tests/vr_check.sh <godot>`.
 
 | | |
 |---|---|
-| Two arms at start, floor push, wall push, climbing | passes automatic test |
-| Catch takes one arm, one-arm movement, no-arm hopping | passes automatic test |
-| Pick up, throw, snap on, yoink from monster | passes automatic test |
-| Reach grows per arm, heart, win, lose, restart | passes automatic test |
-| Safe room, practice, door, bank, shop, decoy, one-slap movement | passes automatic test |
-| Sight, hiding, hearing, bait, searching, shaking you down | passes automatic test |
-| Five minutes of random input without breaking | passes automatic test |
+| Moving, climbing, losing and snapping on arms, sight, hearing, searching | passes automatic test |
+| All four games: start, win, lose, draw, back to the lobby | passes automatic test |
+| Bots stay on the map, fight, flee, race, never cheat arms into the game | passes automatic test |
+| Every jump in DON'T DROP can be made | passes automatic test |
+| Desk buttons, color levers, saved settings | passes automatic test |
+| Random input for minutes without breaking | passes automatic test |
 | Starts in VR, tracks head and hands | passes on a **simulated** headset |
-| APK installs, runs, hits 72 FPS on a real Quest 2 | **NOT TESTED** |
-| Arm-swing feel, hand angle, motion comfort, difficulty | **NOT TESTED by a person** |
+| APK installs, runs, hits 72 FPS on a real Quest 2 | **NOT TESTED** for this version (0.2.0 ran at 90 on one Quest 2) |
+| Arm-swing feel, hand angle, motion comfort (being HIM, the crossing), difficulty | **NOT TESTED by a person** |
 | Real microphone, sound volume and sound balance | **NOT TESTED** |
 
 ## Known limits
 
-- Single player. The round, arm and monster code is separate from the player code so more players can be added, but there is no networking.
-- Quest speed is unknown. The view draws roughly 190,000 triangles in about 50 draw calls per frame.
+- Single player with bots. There is no networking, so no lobby switching or muting players yet.
+- The busiest view draws roughly 190,000 triangles in about 50 draw calls per frame.
 - The mirror shows only you, not the monster or the room.
 
 ## Tuning
