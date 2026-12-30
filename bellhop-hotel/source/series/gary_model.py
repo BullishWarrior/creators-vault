@@ -40,21 +40,26 @@ class Gary:
         for x,z,k,c in F: flower(T,(x,-1.115,z),(0,0,0),k,c); flower(T,(x,1.315,z),(0,0,math.pi),k,c)
         flower(T,(.1,1.315,1.75),(0,0,math.pi),1.3,YEL)
         for g in(-1,1): flower(T,(g*1.895,-.35,2.2),(0,0,g*math.pi/2),1.2,YEL); flower(T,(g*1.895,.5,1.8),(0,0,g*math.pi/2),1.0,WHT)
-        # head: small, classic rounded cylinder with the smile
-        s.h=ge(T,(0,.0,2.70),head); H=s.h; gbox(H,(0,0,.02),(.42,.42,.20),sk,.05); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=48,radius1=.40,radius2=.40,depth=.74); bmesh.ops.bevel(bm,geom=[e for e in bm.edges if abs(e.verts[0].co.z-e.verts[1].co.z)<1e-4],offset=.12,segments=5,profile=.5,affect='EDGES'); gmesh(H,bm,sk,(0,0,.46))
-        P=lambda a,z,r=.402:(r*math.sin(a),-r*math.cos(a),z)
-        for g in(-1,1): gball(H,P(g*.36,.55,.392),(.085,.05,.17) if not shock else (.17,.05,.20),gm(BLK if not shock else WHT),(0,0,g*.36)); shock and gball(H,P(g*.36,.55,.412),(.055,.05,.065),gm(BLK),(0,0,g*.36))
-        if shock: gball(H,P(0,.30,.392),(.16,.05,.17),gm(BLK))
-        else: gtube(H,[P(a,.27+.13*(a/.62)**2) for a in[(-.62+1.24*i/24) for i in range(25)]],.021,gm(BLK))
-        r=random.Random(5) # hair: he slept on it
-        gball(H,(0,.05,.80),(.86,.86,.36),gm(HAIR)); gbox(H,(0,.30,.60),(.72,.24,.46),gm(HAIR),.10)
-        for i in range(15): a=r.uniform(0,6.28); b=r.uniform(.1,1.0); gbox(H,(.28*b*math.cos(a),.05+.28*b*math.sin(a),.90+r.uniform(0,.06)),(.13,.13,r.uniform(.24,.46)),gm(HAIR),.05,(r.uniform(-.2,.2)-.75*b*math.sin(a),.75*b*math.cos(a),0))
+        s.h=ge(T,(0,.0,2.70),head); s.face(s.h) # sculpted in gary_face.py
         s.lim=[]
         for i,g in enumerate((-1,1)):
             f,o,e=arms[i]; A=ge(T,(g*2.10,.05,2.38),(f,-g*o,0)); gbox(A,(0,0,-.42),(.74,.78,1.06),sh,.09); flower(A,(0,-.395,-.45),(0,0,0),1.0,YEL); flower(A,(0,.395,-.45),(0,0,math.pi),1.0,YEL); flower(A,(g*.375,0,-.45),(0,0,g*math.pi/2),1.0,WHT); gbox(A,(0,0,-1.18),(.54,.54,.66),sk,.07); E_=ge(A,(0,0,-1.50),(e,0,0)); gbox(E_,(0,0,-.60),(.52,.52,1.24),sk,.07); gbox(E_,(0,0,-1.36),(.58,.58,.36),sk,.10)
             f,o,e=legs[i]; L=ge(T,(g*.82,.05,.06),(f,-g*o,0)); s.lim+=[A,L]
             if noleg and g<0: gbox(L,(0,0,.02),(.62,.62,.06),gm('c99a55'),.02); continue
             s.leg(L,g,e)
+    @staticmethod
+    def face(H,k=.92):
+        import numpy as np,os; z=np.load(os.path.join(globals().get('HERE') or os.path.dirname(os.path.abspath(__file__)),'gary_head.npz')); e=ge(H,(0,0,.14)); e.scale=(k,)*3; me=bpy.data.meshes.new('head'); me.from_pydata(z['v'].tolist(),[],z['f'].tolist()); me.update(); me.materials.append(gm(SKIN)); me.shade_smooth(); o=bpy.data.objects.new('head',me); bpy.context.scene.collection.objects.link(o); o.parent=e; sm=o.modifiers.new('s','SMOOTH'); sm.factor=.5; sm.iterations=4
+        wh,bk,hr=gm('fbfaf4',.25),gm(BLK,.2),gm(HAIR)
+        for x,y,zz,r,lx,lz in((-.165,-.375,.665,.125,.42,-.25),(.165,-.375,.685,.140,.12,.10)): # each eye minds its own business
+            gball(e,(x,y,zz),(2*r,)*3,wh); d=Vector((lx,-1,lz)).normalized(); q=gball(e,Vector((x,y,zz))+d*r*.90,(r*.72,r*.34,r*.72),bk); q.rotation_euler=(math.asin(d.z),0,math.atan2(d.x,-d.y)); gball(e,Vector((x+r*.10,y,zz+r*.18))+d*r*1.05,(r*.20,)*3,wh)
+        m=gball(e,(0,-.33,.185),(.50,.28,.16),gm('4a0f14')); bm=bmesh.new(); bm.from_mesh(m.data); [setattr(v,'co',Vector((v.co.x,v.co.y,v.co.z+1.05*v.co.x**2))) for v in bm.verts]; bm.to_mesh(m.data); bm.free(); gball(e,(.03,-.43,.150),(.24,.16,.07),gm('e0707c'))
+        gbox(e,(-.062,-.485,.205),(.105,.05,.125),gm('fff6d8',.35),.018,(.06,.05,0)); gbox(e,(.066,-.485,.212),(.098,.05,.108),gm('fff6d8',.35),.018,(.06,-.10,0))
+        for g in(-1,1): # one brow higher than the other
+            for i in range(7): u=i/6; gball(e,(g*(.06+.25*u),-.475+.075*u*u,.83+(g>0)*(.03+.05*u)+.035*math.sin(u*3)),(.075,.05,.062),hr,(0,g*.5,0))
+        for x,a,l in((-.07,-.35,.26),(0,.06,.34),(.08,.45,.24)): # all the hair he has
+            gtube(e,[(x+math.sin(a)*l*t+.05*math.sin(t*5)*t,.0,1.0+l*t) for t in[i/12 for i in range(13)]],.012,hr)
+        gtube(e,[(.36+.05*t,-.36-.05*t,.25+.03*t*t) for t in(0,.5,1)],.005,hr)
     @staticmethod
     def leg(L,g,e=0):
         sk=gm(SKIN); gbox(L,(0,0,-.10),(.82,.86,.36),gm(WHT),.08); heart(L,(0,-.435,-.10),(0,0,0),1.2); K=ge(L,(0,0,-.32),(e,0,0)); gbox(K,(0,0,-.16),(.54,.54,.42),sk,.07)
