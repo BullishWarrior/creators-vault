@@ -1,0 +1,31 @@
+{
+  "headline": "Cuts and color that suit you",
+  "lede": "A hair salon in {city} for cutting, coloring and styling. Call to book and tell us what you have in mind.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Cut and finish",
+      "text": "A wash, cut and blow dry shaped around how you wear it."
+    },
+    {
+      "name": "Color",
+      "text": "All over color or a root touch up to cover regrowth and grays."
+    },
+    {
+      "name": "Highlights",
+      "text": "Foils or balayage to add lighter tones and movement."
+    },
+    {
+      "name": "Styling",
+      "text": "Blowouts and updos for nights out and special days."
+    },
+    {
+      "name": "Treatments",
+      "text": "Conditioning care for hair that feels dry or damaged."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is a hair salon in {city}. A good appointment starts with a chat about your hair, your routine and how much upkeep you want. Bring pictures if they help. If you are thinking about a big color change, call first to talk it over.",
+  "visit_title": "Find us"
+}

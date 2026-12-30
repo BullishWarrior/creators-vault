@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outreach desk</title>
+<meta name="claude:search" content="A live desk for finding local businesses without a website and contacting them. It shows what each agent last reported, how many leads reached each stage, and a list of businesses with ready-written emails, texts and call scripts. Dark ink and pale ice colours with pink accents. Also called a lead tracker, CRM or outreach dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4f9);--card:light-dark(#fff,#0d3242);--line:light-dark(#9fc4d1,#2b5769);--soft:light-dark(#3d5b67,#a5c5d1);--pink:light-dark(#c4004f,#ff6ba2);--btn:light-dark(#06222e,#dff1f7);--btnink:light-dark(#fff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;line-height:1.1;margin:0;letter-spacing:-.02em;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:auto}.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.top{background:#06222e;color:#e4f4f9;border-bottom:1px solid #2b5769}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px clamp(24px,5vw,72px)}
+h1{font-size:clamp(32px,4.4vw,50px)}.top p{color:#b9d6e0;max-width:58ch;margin:.7em 0 0}
+.funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px}
+.funnel b{display:block;font:500 clamp(26px,3.4vw,42px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.funnel span{display:block;font-size:14px;margin:4px 0 10px}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(8px,1fr));gap:3px}
+.dots i{aspect-ratio:1;background:#1a4354}.dots i.on{background:#8fd9f0}.dots.hot i.on{background:#ff5c9a}
+.agents{list-style:none;margin:0;padding:0}.agents li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid #2b5769}
+.agents li:last-child{border-bottom:1px solid #2b5769}.agents h3{font-size:17px}.agents em{font-style:normal;font-size:14px;color:#b9d6e0}
+.agents p{grid-column:2/-1;margin:0;font-size:14px;color:#b9d6e0}
+.lamp{width:12px;height:12px;border-radius:50%;margin-top:4px;background:#4c7585}
+.working .lamp{background:#ff5c9a;animation:p 1.4s infinite}.done .lamp{background:#8fd9f0}.blocked .lamp{background:none;border:3px solid #ff5c9a}
+@keyframes p{50%{box-shadow:0 0 0 6px #ff5c9a44}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}
+button,.b{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button[aria-pressed=true],.main{background:var(--btn);color:var(--btnink)}button:disabled,.b[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,textarea{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;margin:0;accent-color:var(--pink)}#q{flex:1 1 200px;width:auto}
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:20px;align-items:start}
+#list{max-height:760px;overflow-y:auto;background:var(--card);border:1px solid var(--line)}
+#list button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);padding:12px 16px;font-weight:400}
+#list strong{display:block;overflow-wrap:anywhere}#list small{font-size:14px;color:var(--soft)}#list [aria-pressed=true] small{color:inherit}
+#detail{background:var(--card);border:1px solid var(--line);padding:clamp(16px,2.5vw,28px)}#detail h2{font-size:30px}
+#detail p{margin:.5em 0}.check{display:flex;gap:10px;align-items:center;min-height:44px;margin:12px 0;font-weight:600}
+.way{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}.way h3{font-size:20px;margin-bottom:10px}textarea{height:210px;resize:vertical}.short{height:120px}
+iframe{width:100%;height:440px;border:1px solid var(--line);background:#fff}
+a{color:inherit}#log{list-style:none;padding:0;margin:16px 0 0}#log li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}#log time{color:var(--soft);font-size:14px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:16px}.set label{font-weight:600}.note{color:var(--soft);font-size:15px}
+#msg{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:var(--btn);color:var(--btnink);padding:12px 16px}#msg:empty{display:none}
+.two h2{font-size:28px}
+@media(max-width:860px){.top .wrap,.desk{grid-template-columns:minmax(0,1fr)}#list{max-height:340px}}
+@media(max-width:560px){.set{grid-template-columns:minmax(0,1fr)}.funnel{gap:10px}.funnel span{font-size:13px}#log li{grid-template-columns:minmax(0,1fr);gap:0}}
+</style></head><body>
+<header class="top band"><div class="wrap"><div><h1>Outreach desk</h1><p id="sum">Loading your leads.</p><div class="funnel" id="funnel"></div></div>
+<div><ul class="agents" id="agents" aria-label="Agents"></ul><p style="font-size:14px">Each line is the agent's own last report, with the time it was made.</p></div></div></header>
+<main>
+<section class="band"><div class="wrap"><div class="bar" id="tabs"></div>
+<div class="bar"><input id="q" type="search" placeholder="Search name or street" aria-label="Search leads"></div>
+<div class="desk"><div id="list"></div><div id="detail"></div></div></div></section>
+<section class="band two" style="background:var(--card)"><div class="wrap"><h2>Your details</h2><p class="note">These fill in the messages above. US law requires a postal address in every sales email.</p>
+<div class="set" id="set"></div></div></section>
+<section class="band two"><div class="wrap"><h2>Activity</h2><ul id="log"></ul></div></section></main><div id="msg" role="status"></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SET=[['name','Your name'],['business','Your business name'],['address','Postal address'],['offer','Your price'],];
+const TABS={call:['Call or text',l=>open(l)&&l.phone],email:['Email',l=>open(l)&&l.email],none:['No contact details',l=>open(l)&&!l.phone&&!l.email],sent:['Contacted',l=>l.status==='contacted'],reply:['Replied',l=>['replied','won'].includes(l.status)],closed:['Closed',l=>['no','skipped'].includes(l.status)]};
+const ORDER=['finder','copy','design','qa','mailer','texter'];
+const open=l=>!l.status||l.status==='ready';
+let db,leads=[],agents={},events=[],me={},tab='call',sel='',shown='',drafts={};
+const when=t=>t?new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+let mt;const say=t=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',5000)};
+const cur=()=>leads.find(l=>l.id===sel);
+function head(){
+ const n=f=>leads.filter(f).length,all=leads.length,got=l=>['contacted','replied','won','no'].includes(l.status)&&l.contactedAt;
+ const steps=[['Found',all],['Built',n(l=>l.built)],['Contacted',n(got)],['Replied',n(l=>got(l)&&l.status!=='contacted')],['Won',n(l=>l.status==='won')]];
+ $('funnel').innerHTML=steps.map(([t,c],i)=>`<div><b>${c}</b><span>${t}</span><div class="dots ${i>1?'hot':''}" aria-hidden="true">${leads.map((_,k)=>`<i class="${k<c?'on':''}"></i>`).join('')}</div></div>`).join('');
+ if(all)$('sum').textContent=`${n(l=>open(l)&&l.checked&&l.email)} businesses are checked and ready to email, and ${n(l=>open(l)&&l.checked&&l.phone)} are checked with a phone number.`;
+}
+function crew(){const word={working:'Working now',done:'Done',idle:'Idle',blocked:'Needs setup'};
+ $('agents').innerHTML=ORDER.filter(k=>agents[k]).map(k=>{const a=agents[k],old=a.state==='working'&&Date.now()-a.at>36e5,s=old?'idle':a.state;
+ return `<li class="${esc(s)}"><span class="lamp"></span><h3>${esc(a.name)}</h3><em>${old?'No recent report':esc(word[s]||s)}</em><p>${esc(a.note)} ${esc(when(a.at))}</p></li>`}).join('')}
+function rows(){
+ $('tabs').innerHTML=Object.entries(TABS).map(([k,[t,f]])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${t} (${leads.filter(f).length})</button>`).join('');
+ const q=$('q').value.toLowerCase(),r=leads.filter(l=>TABS[tab][1](l)&&(l.name+' '+l.street).toLowerCase().includes(q));
+ if(!r.some(l=>l.id===sel))sel=r[0]?.id||'';
+ const y=$('list').scrollTop;
+ $('list').innerHTML=r.map(l=>`<button data-id="${esc(l.id)}" aria-pressed="${l.id===sel}"><strong>${esc(l.name)}</strong><small>${esc([l.niche,l.street||l.city].filter(Boolean).join(', '))}</small></button>`).join('')||'<p style="padding:16px;margin:0">Nothing here yet.</p>';
+ $('list').scrollTop=y;detail();
+}
+const who=()=>me.name||'[your name]';
+const texts=l=>({
+ sms:`Hi, is this ${l.name}? I'm ${who()}. I couldn't find a website for you, so I made a draft of one. Want me to send it over? If not, no problem, I won't text again.`,
+ call:`"Hi, is this ${l.name}? My name's ${who()}. I build websites for local businesses. I looked for yours and couldn't find one, so I made a draft. Can I text or email it to you?"\n\nIf yes: ask where to send it.\nIf they ask the price: ${me.offer||'[your price]'}.\nIf no: thank them, then press "Said no".`,
+ subject:`A website draft for ${l.name}`,
+ email:`Hi ${l.name},\n\nI looked for your website and couldn't find one, so I made a draft for you. Reply and I'll send it over.\n\nIt uses the details from your public listing. I'd swap in your own photos and wording.${me.offer?`\n\nIf you want it, the price is ${me.offer}.`:''}\n\n${who()}\n\n--\n${me.business||'[your business]'}\n${me.address||'[postal address]'}\nThis is a business offer. Reply "no" and I won't email you again.`});
+function detail(force){
+ const l=cur(),key=JSON.stringify([l,me]);if(!force&&key===shown)return;shown=key;
+ if(!l){$('detail').innerHTML='<h2>No business selected</h2><p>Pick another list above.</p>';return}
+ const t={...texts(l),...drafts[l.id]},tel=String(l.phone||'').replace(/[^\d+]/g,''),ok=l.checked,isOpen=open(l);
+ const ready=me.name&&me.business&&me.address,q=encodeURIComponent(l.name+' '+(l.city||''));
+ const off=x=>x?'':'aria-disabled="true"';
+ let h=`<h2>${esc(l.name)}</h2><p>${esc([l.niche,l.street,l.city].filter(Boolean).join(', '))}</p><p>${l.phone?`Phone <strong>${esc(l.phone)}</strong>`:'No phone listed'} · ${l.email?`Email <strong>${esc(l.email)}</strong>`:'No email listed'}</p>`;
+ if(isOpen){h+=`<p><a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Search for their website</a></p><label class="check"><input type="checkbox" id="chk" ${ok?'checked':''}> Checked: no website found</label>`;
+  if(!ok)h+='<p class="note">The map data can be out of date. Tick this to unlock the messages.</p>';
+  if(ok&&l.phone)h+=`<div class="way"><h3>Call</h3><textarea class="short" id="call" readonly>${esc(t.call)}</textarea><div class="bar"><a class="b main" href="tel:${esc(tel)}">Call ${esc(l.phone)}</a><button data-sent="call">I called them</button></div></div>
+  <div class="way"><h3>Text</h3><textarea class="short" id="sms">${esc(t.sms)}</textarea><div class="bar"><a class="b main" id="smsgo" ${off(me.name)} href="${me.name?`sms:${esc(tel)}?&body=${esc(encodeURIComponent(t.sms))}`:'#set'}">Open in messages</a><button data-copy="sms">Copy</button><button data-sent="text">I texted them</button></div>${me.name?'':'<p class="note">Add your name under Your details first.</p>'}</div>`;
+  if(ok)h+=l.email?`<div class="way"><h3>Email</h3><input id="subject" aria-label="Subject" value="${esc(t.subject)}"><textarea id="email" aria-label="Message">${esc(t.email)}</textarea><div class="bar"><a class="b main" id="mailgo" ${off(ready)} href="${ready?`mailto:${esc(encodeURIComponent(l.email))}?subject=${esc(encodeURIComponent(t.subject))}&body=${esc(encodeURIComponent(t.email))}`:'#set'}">Open in email</a><button data-copy="email">Copy</button><button data-sent="email" ${ready?'':'disabled'}>I emailed them</button></div>${ready?'':'<p class="note">Fill in Your details first.</p>'}</div>`
+   :`<div class="way"><h3>Add an email</h3><div class="bar"><input id="addmail" type="email" aria-label="Email address" placeholder="Try their Facebook page" style="flex:1 1 200px;width:auto"><button id="savemail">Save</button></div></div>`;
+  h+=`<div class="bar"><button data-st="skipped">Skip this one</button></div>`;
+ }else{
+  h+=`<p>${l.why?esc(l.why):l.contactedAt?`Contacted by ${esc(l.via)} on ${esc(when(l.contactedAt))}.`:'Not contacted.'} ${{replied:'They replied.',won:'You won the job.',no:'They said no. Do not contact them again.',skipped:'Skipped.'}[l.status]||''}</p><div class="bar">`;
+  const b=(s,t,m)=>`<button data-st="${s}" class="${m||''}">${t}</button>`;
+  h+={contacted:b('replied','They replied','main')+b('no','Said no')+b('ready','Undo, not sent'),replied:b('won','Won the job','main')+b('no','Said no'),won:'',no:'',skipped:b('ready','Move back')}[l.status]||'';h+='</div>'}
+ const niche=['barber','salon','tattoo','restaurant','auto','trades'].includes(l.niche)?l.niche:'';
+ if(niche)h+=`<div class="way"><h3>The design they get</h3><iframe title="Sample of the ${niche} design" src="samples/${niche}/index.html" loading="lazy"></iframe><p class="note">Shown with a made-up business. Theirs has its own name, address and hours.</p></div>`;
+ $('detail').innerHTML=h;
+}
+async function save(l,patch,text){
+ if(!db)return say('Not connected, so nothing was saved.');
+ try{await db.doc('leads/'+l.id).update(patch);if(text)await db.doc('events/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)).set({at:Date.now(),text})}
+ catch(e){say('That did not save. Try again.')}}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const l=cur(),d=b.dataset;
+ if(b.getAttribute('aria-disabled')){e.preventDefault();$('set').scrollIntoView({block:'center'});$('set-name').focus({preventScroll:true});return}
+ if(d.tab){tab=d.tab;sel='';rows()}else if(d.id){sel=d.id;rows();if(innerWidth<861)$('detail').scrollIntoView()}
+ else if(d.copy){navigator.clipboard.writeText($(d.copy).value).then(()=>say('Copied.'),()=>{$(d.copy).select();say('Select the text and copy it.')})}
+ else if(d.sent&&l)save(l,{status:'contacted',via:d.sent,contactedAt:Date.now()},`You contacted ${l.name} by ${d.sent}.`);
+ else if(d.st&&l)save(l,d.st==='ready'?{status:'ready',contactedAt:0,via:''}:{status:d.st},`${l.name}: ${{replied:'replied',won:'won the job',no:'said no',skipped:'skipped',ready:'moved back to ready'}[d.st]}.`);
+ else if(b.id==='savemail'&&l){const v=$('addmail').value.trim().toLowerCase();if(!/^[^\s@,;?&]+@[^\s@,;?&]+\.[a-z]{2,}$/.test(v))return say('That is not a valid email address.');
+  const x=leads.find(o=>o.email===v&&o.id!==l.id);if(x)return say(`${x.name} already uses that address.`);save(l,{email:v},`Added an email for ${l.name}.`)}});
+document.addEventListener('change',e=>{if(e.target.id==='chk'&&cur())save(cur(),{checked:e.target.checked});
+ if(e.target.id.startsWith('set-')&&db){me={...me,[e.target.id.slice(4)]:e.target.value.trim()};db.doc('settings/me').set(me).then(()=>say('Saved.'),()=>say('That did not save. Try again.'));detail(true)}});
+document.addEventListener('input',e=>{const i=e.target.id,l=cur();if(i==='q')return rows();if(!l||!['sms','email','subject'].includes(i))return;
+ (drafts[l.id]??={})[i]=e.target.value;const t={...texts(l),...drafts[l.id]};
+ if(i==='sms'&&me.name)$('smsgo').href=`sms:${String(l.phone).replace(/[^\d+]/g,'')}?&body=${encodeURIComponent(t.sms)}`;
+ if(i!=='sms'&&me.address&&me.name&&me.business)$('mailgo').href=`mailto:${encodeURIComponent(l.email)}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.email)}`});
+$('set').innerHTML=SET.map(([k,t])=>`<label for="set-${k}">${t}<input id="set-${k}" autocomplete="off"></label>`).join('');
+const start=async d=>{({tab='call',sel='',drafts={}}=d||{});if(!TABS[tab])tab='call';head();rows();
+ const bad=()=>{$('sum').textContent='Your leads could not be loaded. Check that you are signed in, then reload.'};const slow=setTimeout(bad,10000);
+ db=await window.claude?.use?.('db');if(!db){clearTimeout(slow);return bad()}
+ const err=()=>{clearTimeout(slow);bad()};
+ db.collection('leads').limit(1000).onSnapshot(s=>{clearTimeout(slow);leads=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>!!b.phone-!!a.phone||a.name.localeCompare(b.name));head();rows();if(!leads.length)$('sum').textContent='No leads yet. Ask Claude to find some for a city and a type of business.'},err);
+ db.collection('agents').onSnapshot(s=>{agents=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));crew()},()=>{});
+ db.collection('events').orderBy('at','desc').limit(40).onSnapshot(s=>{$('log').innerHTML=s.docs.map(x=>x.data()).map(v=>`<li><time>${esc(when(v.at))}</time><span>${esc(v.text)}</span></li>`).join('')||'<li style="display:block">Nothing has happened yet.</li>'},()=>{});
+ db.doc('settings/me').onSnapshot(s=>{me=s.exists?{...s.data()}:{};for(const[k]of SET)if(document.activeElement!==$('set-'+k))$('set-'+k).value=me[k]||'';detail()},()=>{});
+ setInterval(crew,60000)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,sel,drafts}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script></body></html>

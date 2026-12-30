@@ -1,0 +1,27 @@
+{
+  "headline": "Threading and waxing",
+  "lede": "A threading and wax bar in {city}. Call to book or ask about a service.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Brow threading",
+      "text": "Brows shaped and tidied to suit your face."
+    },
+    {
+      "name": "Face threading",
+      "text": "Lip, chin and sides, done with cotton thread."
+    },
+    {
+      "name": "Waxing",
+      "text": "Call to ask which areas are offered."
+    },
+    {
+      "name": "First visit",
+      "text": "New to threading or waxing? Ask what to expect."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} offers threading and waxing in {city}. Say what shape you like before you start, and mention any skin products or sensitivities so they can be taken into account.",
+  "visit_title": "Find us"
+}

@@ -1,0 +1,59 @@
+body{--cobalt:#1f3fa6;--tomato:#b92e16;--mustard:#f2b229;--white:#fbf8ef;--ink:#14193a;background:var(--white);color:var(--ink);font:400 1.0625rem/1.55 "Work Sans","Segoe UI",sans-serif;overflow-wrap:break-word}
+h1,h2,.brand{font-family:Shrikhand,"Cooper Black",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+h3{margin:0;font-weight:700;font-size:1.25rem;line-height:1.3}
+h2{font-size:clamp(2.2rem,5vw,3.4rem);text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 7px var(--mustard)}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem 1.5rem;padding:.6rem clamp(1rem,4vw,3rem);background:var(--tomato);color:var(--white)}
+.brand{font-size:1.7rem;text-decoration:none;display:flex;align-items:center;min-height:44px;min-width:0}
+.name-long .brand{font-size:1.3rem}
+.top nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.top nav a{display:flex;align-items:center;min-height:44px;min-width:44px;font-weight:600;text-underline-offset:6px}
+
+/* laid table across the full width, words on a solid block */
+.hero{display:flex;flex-direction:column;border-bottom:14px solid var(--mustard)}
+.hero-art{order:-1;height:clamp(250px,52vw,560px);min-width:0}
+.hero-art svg{width:100%;height:100%;max-width:none}
+.hero-text{background:var(--cobalt);color:var(--white);padding:clamp(1.75rem,5vw,3rem) clamp(1.25rem,5vw,3rem);min-width:0}
+h1{font-size:clamp(2.4rem,7vw,3.9rem);line-height:1.12;text-wrap:balance}
+.lede{margin-top:1.1rem;font-size:1.2rem;max-width:34rem}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:1.75rem}
+@media(min-width:1240px){
+.hero{display:grid;grid-template-columns:minmax(0,1fr)}
+.hero-art,.hero-text{grid-area:1/1}
+.hero-art{order:0;height:100%;min-height:640px;position:relative}
+.hero-art svg{position:absolute;inset:0}
+.hero-text{position:relative;z-index:1;align-self:center;justify-self:start;width:min(31rem,42%);margin:3rem 0;padding:3rem}
+}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:.7rem 1.6rem;background:var(--mustard);color:var(--ink);font-weight:700;text-decoration:none}
+.btn:hover{background:var(--white)}
+.link{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-weight:600;text-underline-offset:6px}
+
+/* the menu */
+.services{padding:clamp(3rem,8vw,6rem) clamp(1rem,5vw,3rem);max-width:66rem;margin:auto}
+.services h2{color:var(--tomato);text-align:center;padding-bottom:1.5rem;border-bottom:6px double var(--cobalt)}
+.services li{display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem 2.5rem;padding:1.4rem 0;border-bottom:2px dotted var(--cobalt);align-items:baseline}
+.services li:last-child{border-bottom:6px double var(--cobalt)}
+.services h3{color:var(--cobalt);font-size:1.4rem;min-width:0}
+.services li p{min-width:0}
+@media(min-width:700px){.services li{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+
+.about{background:var(--mustard);padding:clamp(3rem,7vw,5rem) clamp(1.25rem,8vw,6rem);display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem 4rem;align-items:center}
+.about>*{min-width:0}
+.about p{font-size:1.2rem;max-width:36rem}
+@media(min-width:900px){.about{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.visit{background:var(--cobalt);color:var(--white);padding:clamp(3rem,7vw,5rem) clamp(1.25rem,8vw,6rem);border-top:28px solid transparent;border-image:repeating-linear-gradient(90deg,var(--tomato) 0 28px,var(--white) 28px 56px) 28 0 0 0}
+.visit dl{display:flex;flex-wrap:wrap;gap:1.5rem 3rem;margin:2rem 0}
+.visit dl div{flex:1 1 14rem;min-width:0;border-top:4px solid var(--mustard);padding-top:.75rem}
+.visit dt{font:1.4rem/1.3 Shrikhand,Georgia,serif;color:var(--mustard);margin-bottom:.25rem}
+.visit dd a{display:inline-flex;align-items:center;min-height:44px}
+.visit a:focus-visible{outline-color:var(--white)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:1.5rem clamp(1rem,4vw,3rem);background:var(--tomato);color:var(--white);font-weight:600}
+.foot span{min-width:0}
+
+/* long names and long headlines */
+.name-long .about h2{font-size:clamp(1.65rem,7.4vw,3rem)}
+@media(min-width:1240px){h1{font-size:3.5rem}}

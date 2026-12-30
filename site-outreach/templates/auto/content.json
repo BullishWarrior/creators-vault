@@ -1,0 +1,35 @@
+{
+  "headline": "Car repair, maintenance and diagnostics",
+  "lede": "An auto repair shop in {city}. Call to describe the problem or schedule a visit.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Diagnostics",
+      "text": "Warning light or strange noise? Call to have the fault checked."
+    },
+    {
+      "name": "Maintenance",
+      "text": "Oil, filters, fluids and the routine checks your car needs."
+    },
+    {
+      "name": "Brakes",
+      "text": "Pads, rotors and fluid for squealing, grinding or a soft pedal."
+    },
+    {
+      "name": "Tires",
+      "text": "Replacement, flat repairs and balancing."
+    },
+    {
+      "name": "Batteries",
+      "text": "Testing and replacement for slow starts and dead batteries."
+    },
+    {
+      "name": "Suspension",
+      "text": "Knocks, rattles and uneven steering checked and repaired."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is an auto repair shop in {city}. When you call, say what the car is doing, when it started and any lights on the dash. That helps figure out what to check first. Ask for the price to be explained before work goes ahead.",
+  "visit_title": "Find us"
+}

@@ -1,0 +1,16 @@
+{
+  "sender_name": "",
+  "business_name": "",
+  "postal_address": "",
+  "from_email": "",
+  "phone": "",
+  "offer": "$500 to set up, then $40 a month for hosting and changes",
+  "demo_base_url": "",
+  "allowed_countries": ["us"],
+  "daily_limit": 15,
+  "seconds_between_emails": 90,
+  "followup_after_days": 4,
+  "smtp_host": "",
+  "smtp_port": 587,
+  "smtp_user": ""
+}

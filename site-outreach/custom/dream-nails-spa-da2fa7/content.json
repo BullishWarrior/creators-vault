@@ -1,0 +1,27 @@
+{
+  "headline": "Nails done the way you like",
+  "lede": "A nail salon in {city}. Call to book and tell us what you have in mind.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Manicures",
+      "text": "Shape, cuticle care and polish in the color you pick."
+    },
+    {
+      "name": "Pedicures",
+      "text": "A soak, tidy and polish for tired feet."
+    },
+    {
+      "name": "Nail color",
+      "text": "Bring a picture or choose a shade when you get here."
+    },
+    {
+      "name": "Repairs",
+      "text": "Broke one? Call to ask about a fix."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is a nail salon in {city}. Call to check what is open today, or book ahead for a time that suits you. Bring a picture if you have a style in mind.",
+  "visit_title": "Find us"
+}

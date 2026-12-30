@@ -1,0 +1,27 @@
+{
+  "headline": "Truck repair in Houston",
+  "lede": "A truck shop in {city}. Call to describe the problem or schedule a visit.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Diagnostics",
+      "text": "Warning light or loss of power? Call to have it checked."
+    },
+    {
+      "name": "Maintenance",
+      "text": "Oil, filters, fluids and routine checks."
+    },
+    {
+      "name": "Brakes",
+      "text": "Checks and repairs when stopping feels wrong."
+    },
+    {
+      "name": "Electrical",
+      "text": "Starting, charging and lighting faults traced."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is a truck shop in {city}. When you call, say what the truck is doing, when it started and any lights on the dash. Ask for the price to be explained before work goes ahead.",
+  "visit_title": "Find us"
+}

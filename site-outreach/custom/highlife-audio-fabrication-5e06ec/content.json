@@ -1,0 +1,27 @@
+{
+  "headline": "Car audio, built to fit",
+  "lede": "A car audio shop in {city}. Call to talk through the sound you want.",
+  "cta": "Call the shop",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Speakers and subs",
+      "text": "Upgrades matched to your car and your music."
+    },
+    {
+      "name": "Amplifiers",
+      "text": "Fitted and wired to suit the rest of the system."
+    },
+    {
+      "name": "Head units",
+      "text": "New stereos fitted to your dash."
+    },
+    {
+      "name": "Custom fabrication",
+      "text": "Boxes and panels made to fit your car."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} works on car audio in {city}. When you call, say what you drive, what is in it now and roughly what you want to spend. That makes it easier to suggest a system that fits.",
+  "visit_title": "Find us"
+}

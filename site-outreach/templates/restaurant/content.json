@@ -1,0 +1,27 @@
+{
+  "headline": "Something good to eat",
+  "lede": "Food and drink in {city}. Call to ask about today's menu or place an order.",
+  "cta": "Call us",
+  "services_title": "Food",
+  "services": [
+    {
+      "name": "The menu",
+      "text": "Call to hear what is cooking and what is on today."
+    },
+    {
+      "name": "Groups",
+      "text": "Feeding a group? Call ahead and ask about your options."
+    },
+    {
+      "name": "Takeout",
+      "text": "Call to ask about ordering food for pickup."
+    },
+    {
+      "name": "Dietary needs",
+      "text": "Tell us about allergies or diets before you order."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} serves food in {city}. Whether you are feeding just yourself or a few friends, a phone call is the easiest way to check what is available. Ask about the menu, hours and anything you cannot eat.",
+  "visit_title": "Find us"
+}

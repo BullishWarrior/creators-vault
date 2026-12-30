@@ -1,0 +1,31 @@
+{
+  "headline": "Help with your home and property",
+  "lede": "Home and property work in {city}. Call to describe the job and arrange a time to talk it over.",
+  "cta": "Call about a job",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Repairs",
+      "text": "Something broken, worn or damaged? Describe it and ask about fixing it."
+    },
+    {
+      "name": "New work",
+      "text": "Installing, building or replacing, planned around your space."
+    },
+    {
+      "name": "Maintenance",
+      "text": "Routine upkeep that helps stop small problems from growing."
+    },
+    {
+      "name": "Larger projects",
+      "text": "Talk through the stages, materials and timing of a bigger job."
+    },
+    {
+      "name": "Quotes",
+      "text": "Ask for a price before you decide to go ahead."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} takes on home and property jobs in {city}. A short phone call is the best place to start. Say what needs doing, where it is and when you would like it done. Photos can help too, so ask where to send them.",
+  "visit_title": "Get in touch"
+}

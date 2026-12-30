@@ -1,0 +1,27 @@
+{
+  "headline": "Custom tattoos, drawn for your skin",
+  "lede": "A tattoo studio in {city}. Bring your idea, a rough sketch or some references, and call to talk it through.",
+  "cta": "Call to book",
+  "services_title": "Tattoos",
+  "services": [
+    {
+      "name": "Custom designs",
+      "text": "Artwork drawn from your idea, sized to fit where it will sit."
+    },
+    {
+      "name": "Flash",
+      "text": "Predrawn designs you can pick and have tattooed."
+    },
+    {
+      "name": "Cover ups",
+      "text": "New artwork planned around an old tattoo you want hidden."
+    },
+    {
+      "name": "Consultations",
+      "text": "Talk through placement, size and detail before you commit."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is a tattoo studio in {city}. A tattoo stays with you, so take time over the idea. Tell us what you want, where you want it and roughly how big. Reference pictures help. Call to ask about booking and what to do before your session.",
+  "visit_title": "Visit the studio"
+}

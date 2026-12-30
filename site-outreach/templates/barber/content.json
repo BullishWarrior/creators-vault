@@ -1,0 +1,27 @@
+{
+  "headline": "Haircuts, fades and beard trims",
+  "lede": "A barbershop in {city} for short cuts, sharp fades and neat beards. Call to book your chair.",
+  "cta": "Call to book",
+  "services_title": "Services",
+  "services": [
+    {
+      "name": "Haircut",
+      "text": "Scissors or clippers, cut to the length and shape you ask for."
+    },
+    {
+      "name": "Skin fade",
+      "text": "Taken down to the skin and blended cleanly into the top."
+    },
+    {
+      "name": "Beard trim",
+      "text": "Shaped and evened out, with the cheek and neck lines cleaned up."
+    },
+    {
+      "name": "Kids' cuts",
+      "text": "A neat, comfortable cut for younger customers."
+    }
+  ],
+  "about_title": "About {name}",
+  "about": "{name} is a barbershop in {city}. Bring a photo or just describe what you want, and your barber will talk it through before starting. Whether it is a quick cleanup or a change of style, call ahead to set up a time.",
+  "visit_title": "Find us"
+}
