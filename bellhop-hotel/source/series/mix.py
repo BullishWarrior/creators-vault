@@ -154,4 +154,5 @@ for e in TL:
     else: continue
     if HQ and f.get('vote') and os.path.isdir(f'{UI}/vote{P}'): seq(f'vote{P}',fr(t)); continue
     inp+=['-loop',1,'-framerate',24,'-t',f'{TOT:.3f}','-i',im]; fc+=f"[{ix}:v]scale={W}:{H},format=rgba,{fade}null[o{ix}];[{last}][o{ix}]overlay=enable='between(t,{t:.3f},{z-.02:.3f})':eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1
+if os.path.exists(f'{CARDS}/text{P}.png'): inp+=['-loop',1,'-framerate',24,'-t',f'{TOT:.3f}','-i',f'{CARDS}/text{P}.png']; fc+=f"[{ix}:v]scale={W}:{H},format=rgba[o{ix}];[{last}][o{ix}]overlay=eof_action=pass[v{ix}];"; last=f'v{ix}'; ix+=1 # words that stay up the whole time
 ff(*inp,'-filter_complex',fc+f"[{last}]ass={TMP}/c.ass[v]",'-map','[v]','-map','1:a','-c:v','libx264','-preset','veryfast' if DRAFT else 'medium','-crf',24 if DRAFT else 15,'-maxrate','24M','-bufsize','48M','-pix_fmt','yuv420p','-r',24,'-c:a','aac','-b:a','192k','-t',f'{TOT:.3f}','-movflags','+faststart',OUT); shutil.rmtree(TMP); print('wrote',OUT,round(TOT,1),'s')

@@ -282,6 +282,7 @@ def p1_painting():
     return up
 exec(compile(open(HERE+'/part2.py').read(),'part2','exec'))
 exec(compile(open(HERE+'/part3.py').read(),'part3','exec'))
+exec(compile(open(HERE+'/luggage.py').read(),'luggage','exec'))
 # ================================================================ PART 3
 def stack(P,t,times,z0=3.25,sc_=1.25):
     for i,(o,k) in enumerate(zip(P,times)): u=min(max((t-k+.28)/.28,0),1); o.hide_render=t<k-.28; o.location=(0,-22,z0+(1-u*u)*4.5); o.scale=(sc_,)*3; o.rotation_euler=(0,0,(1-u)*3)

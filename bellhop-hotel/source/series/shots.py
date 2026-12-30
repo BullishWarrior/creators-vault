@@ -70,7 +70,15 @@ PARTS={
    S('p3_stop',24,[L('14_2',.2),F('heart',0,.34,d=4,fi=.4),F('clunk',2.93,.4),F('clunk',3.06,.4),F('clunk',3.19,.6),F('clunk',3.42,.85)],.5,'night'),
    S('p3_vote',24,[L('14_3',.3),F('tap',.4,.35,d=4.6),F('tick',3.95,.45,d=3.3,fo=.2)],2.2,'night',music=('dance',.30,800),vote=(3,'14_3',0)),
    S('p3_end',24,[F('stopm',-.02,.6),F('crack',.36,.9),F('crack',.71,1),F('crack',1.01,1.1),F('flicker',.95,.5,d=.4),F('clunk',1.29,1),F('chuckle',1.42,.9),F('sting',2.30,.7),F('bigbell',2.32,1.2)],-2.75,'night',black=2.34),
-   S('endcard',0,[F('boom',0,.8)],-2.4,None,card=(0,'TO BE CONTINUED'))]}
+   S('endcard',0,[F('boom',0,.8)],-2.4,None,card=(0,'TO BE CONTINUED'))],
+4:[S('lg_dance',24,[F('squeaks',.155+.5*i,(1,.75,.4)[i%3],s=(.78,1.48,1.78)[i%3],d=.24,pan=.25) for i in range(8)],-4.25,music=('dance',1,None)),
+   S('lg_fall',24,[F('squeaks',.155,.75,s=1.48,d=.24,pan=.25),F('whoosh',.50,.6),F('burst',1.22,1.2,s=1.32,d=2.2,fo=.6),F('boom',1.25,.8),F('puff',1.27,.5),F('duck',2.12,.9,pan=-.1)],-2.75,music=('dance',1,None),musicend=1.25),
+   S('lg_freeze',24,[F('hum',0,.35),F('crack',.95,.55,pan=-.3),F('crack',1.7,.65,pan=-.3),F('crack',2.62,1,pan=-.3),F('sting',2.66,.55)],-3.25,None),
+   S('lg_zip',24,[F('whimper',.10,.7),F('clunk',.98,.45),F('zip',1.0,1.2,s=.33),F('tap',2.72,.4),F('squeaks',3.26,.5,s=1.48,d=.24)],-4.1666,None),
+   S('lg_pick',24,[F('heavystep',.28,1.1),F('heavystep',.60,1.15),F('heavystep',.93,1.2),F('heavystep',1.25,1.3),F('rattle',1.88,.8,d=.5),F('gasp',2.0,.45),F('chuckle',2.2,.8)],-3.1666,None),
+   S('lg_carry',24,[F('heavystep',.20+.435*i,1.1-.13*i) for i in range(7)]+[F('whimper',.35,.55),F('clunk',.75,.7),F('clunk',1.35,.75),F('clunk',1.95,.8),F('clunk',2.45,.9)],-3.0,None),
+   S('lg_end',24,[F('bite',.12,1.3),F('duck',.32,.6),F('whoosh',.90,.35),F('tap',1.70,.9),F('bigbell',2.46,1.2)],-2.8333,None,black=2.5)],
+9:[S('lg_sheet',24,[],-1,None)]}
 def timeline(p):
     """-> [(shot, start, length, lines=[(id,t0,t1)] , fx=[(name,t,vol)])], every start on the 24 fps grid (12 for the slower shots)"""
     T=0; out=[]; prev=None; gs=off=0
